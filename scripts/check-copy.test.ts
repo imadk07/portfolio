@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { findHardcodedCopy, findScenesOutside } from './check-copy.ts';
+
+describe('findHardcodedCopy', () => {
+  it('flags literal JSX text and literal accessible-name attributes', () => {
+    expect(findHardcodedCopy('const a = <p>Hello there</p>;')).toEqual(['Hello there']);
+    expect(findHardcodedCopy('const a = <button aria-label="Open menu" />;')).toEqual(['Open menu']);
+    expect(findHardcodedCopy("const a = <img alt={'A cat'} />;")).toEqual(['A cat']);
+  });
+
+  it('flags multi-line JSX text', () => {
+    expect(findHardcodedCopy('const a = (\n  <p>\n    Some words\n  </p>\n);')).toEqual(['Some words']);
+  });
+
+  it('allows content references and structural attributes', () => {
+    const ok = `
+      const a = (
+        <section id="hero" className="text-body" aria-hidden="true" aria-labelledby={id} role="list">
+          <p>{content.hook}</p>
+          <a href="#about">{content.scrollCue}{' '}<span>{x}</span></a>
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z" /></svg>
+          {items.map((t) => (<li key={t}>{t}</li>))}
+        </section>
+      );
+      const [s] = useState<string>(null);
+      const f = (a: number) => a > 1 && b < 2;
+    `;
+    expect(findHardcodedCopy(ok)).toEqual([]);
+  });
+
+  it('ignores copy inside comments', () => {
+    expect(findHardcodedCopy('// <p>Hello there</p>\n/* <p>Hi there</p> */')).toEqual([]);
+  });
+});
+
+describe('findScenesOutside', () => {
+  const files = [
+    { path: 'src/scenes/Stage.tsx', source: '<Canvas>{useFrame(() => {})}</Canvas>' },
+    { path: 'src/sections/Hero.tsx', source: 'const a = <Canvas />;' },
+    { path: 'src/App.test.tsx', source: 'useFrame(() => {});' },
+    { path: 'src/App.tsx', source: 'const CanvasSize = 1; <CanvasLike />' },
+  ];
+  it('reports files outside src/scenes with Canvas or useFrame, tests included', () => {
+    expect(findScenesOutside(files)).toEqual(['src/sections/Hero.tsx', 'src/App.test.tsx']);
+  });
+});
