@@ -6,8 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: { manifest: true },
   test: {
-    environment: 'jsdom',
-    setupFiles: ['src/test/setup.ts'],
+    environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
   },
 });
