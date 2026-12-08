@@ -111,7 +111,7 @@ Performance comes first: a slow 3D site loses visitors faster than a plain one. 
 | --- | --- | --- | --- |
 | N1 | Frame rate | At least 50 fps on a mid-range laptop, at least 30 fps on a mid-range phone | Browser performance panel, real phone |
 | N2 | Adaptive quality | Quality (pixel ratio, particle count, effects) drops automatically when frame rate falls | Throttle CPU in dev tools |
-| N3 | Load | Text content readable in under 2 seconds on 4G; 3D loads after text | Lighthouse, network throttling |
+| N3 | Load | Text content readable quickly on 4G: Lighthouse mobile LCP of 2.5 s or less, Google's "good" threshold (D18); 3D loads after text | Lighthouse, network throttling |
 | N4 | Bundle | Initial JavaScript under 500 KB gzipped | Build output |
 | N5 | Reduced motion | With reduced motion on, show a single static frame and no scroll animation | OS setting toggled |
 | N6 | Fallback | Without WebGL, the page still shows all content with a static image | WebGL disabled in browser |
@@ -152,3 +152,5 @@ Version 1 is done when every Must requirement passes its check and these hold:
 | D15 | Selective bloom and light grain, lowered or off on phones |
 | D16 | The custom cursor is a Must (A6) |
 | D17 | 8 December 2026: LinkedIn is removed from the site and the docs. The contact links are GitHub and email (0x3mad.ai@gmail.com) only. This changes G4, P5, S5, N9 and D8 |
+| D18 | 8 December 2026: the N3 load budget is Lighthouse mobile LCP of 2.5 s or less, Google's published "good" threshold (web.dev/articles/lcp), instead of 2 s. The hero serif stays preloaded with font-display: swap |
+| D19 | 8 December 2026: tests only where they protect something real: the ML maths golden tests, one e2e smoke file, one accessibility check, the bundle, privacy and copy gates, and Lighthouse. No unit tests for basic things such as token values, content shape or a component rendering a string |

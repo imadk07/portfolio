@@ -313,7 +313,7 @@ Action pins (re-check with `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`
 | gitleaks/gitleaks-action | v3.0.0 | `e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e` |
 
 - [ ] **Step 1:** `ci.yml`, `on: pull_request` and `push: branches: [main]`, top-level `permissions: contents: read`, `concurrency` cancelling stale PR runs. Job `checks` (Node from `.nvmrc`, `npm ci`), steps in DESIGN 10.3 order: typecheck, lint, test, build, check:bundle, Lighthouse (`configPath: ./lighthouserc.json`, `uploadArtifacts: true`, never `temporaryPublicStorage`), `npx playwright install --with-deps chromium` then test:e2e with the report uploaded as an artifact, check:privacy (no secrets anywhere in CI), check:copy, `npm audit --audit-level=high`, gitleaks (`fetch-depth: 0`).
-- [ ] **Step 2:** `lighthouserc.json`: `staticDistDir: ./dist`, 3 runs, default mobile preset with simulated 4G; assertions `categories:accessibility >= 0.9`, `largest-contentful-paint <= 2000`, `cumulative-layout-shift <= 0.1`, all at `error`.
+- [ ] **Step 2:** `lighthouserc.json`: `staticDistDir: ./dist`, 3 runs, default mobile preset with simulated 4G; assertions `categories:accessibility >= 0.9`, `largest-contentful-paint <= 2500` (D18), `cumulative-layout-shift <= 0.1`, all at `error`.
 - [ ] **Step 3:** `dependabot.yml`: `npm` and `github-actions`, weekly, grouped minor and patch updates.
 - [ ] **Step 4:** Check locally: `grep -nE 'uses: [^@]+@[^0-9a-f]' .github/workflows/*.yml` prints nothing (every `uses:` is a SHA), and `grep -n pull_request_target .github -r` prints nothing.
 - [ ] **Step 5:** Commit `ci: add CI with type, lint, test, build, bundle, Lighthouse, e2e, privacy, audit and secret scans`, push, open the draft PR, and watch the first run.

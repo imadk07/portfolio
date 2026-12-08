@@ -528,7 +528,7 @@ Both follow P1 to P4: first name, age, no employer, location UK.
 | --- | --- | --- |
 | N1 Frame rate | A dev-only FPS readout comes from PerformanceMonitor's averages. Manual runs in the Chrome performance panel on Imad's laptop, and on a real mid-range phone through remote debugging, are logged in `docs/perf-log.md` with device, quality level and fps per section. Target: 50 fps laptop, 30 fps phone. | Manual, before each release |
 | N2 Adaptive quality | A unit test of the quality store: simulated low averages step High to Medium to Low and lock after 3 flip-flops. A manual Chrome run with 6x CPU throttle confirms the readout drops level. | Vitest in CI, plus manual |
-| N3 Load | Lighthouse CI on mobile with 4G throttling asserts LCP under 2 s with the hero text as the LCP element. A Playwright test asserts the 3D chunk is requested only after the hero text has rendered. | CI on every PR |
+| N3 Load | Lighthouse CI on mobile with 4G throttling asserts LCP of 2.5 s or less (D18) with the hero text as the LCP element. A Playwright test asserts the 3D chunk is requested only after the hero text has rendered. | CI on every PR |
 | N4 Bundle | `scripts/check-bundle.ts` reads the Vite manifest and sums gzipped JS for the entry and its static imports. It fails above 500 KB. Expected: initial chunk about 150 KB, 3D chunk about 380 KB, loaded lazily (5.6). | CI on every PR |
 | N5 Reduced motion | Playwright with `reducedMotion: 'reduce'` asserts that no canvas is mounted, the stills are visible, Lenis is off and no ScrollTrigger scrubs. A manual check toggles the macOS and iOS settings. | CI, plus manual |
 | N6 No WebGL | Playwright starts Chromium with `--disable-webgl --disable-3d-apis`. It asserts all S1 to S5 text is present, the stills show, and the console has no errors. | CI |
@@ -686,6 +686,8 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D15 | Post-processing is selective bloom plus light grain, lowered or off on phones. |
 | D16 | The custom cursor is a Must (A6). |
 | D17 | 8 December 2026: the contact links are GitHub and email only. See D17 in `REQUIREMENTS.md`. |
+| D18 | 8 December 2026: the N3 budget is Lighthouse mobile LCP of 2.5 s or less. See D18 in `REQUIREMENTS.md`. |
+| D19 | 8 December 2026: tests only where they protect something real. See D19 in `REQUIREMENTS.md`. |
 
 ## 12. Before launch (outside the code)
 
