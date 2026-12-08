@@ -17,7 +17,10 @@
     "check:bundle": "node scripts/check-bundle.ts",
     "check:privacy": "node scripts/privacy-check.ts",
     "check:copy": "node scripts/check-copy.ts",
-    "check:all": "npm run typecheck && npm run lint && npm run test && npm run build && npm run check:bundle && npm run check:copy && npm run check:privacy"
+    "check:all": "npm run typecheck && npm run lint && npm run test && npm run build && npm run check:bundle && npm run check:copy && npm run check:privacy && npm run check:models",
+    "models:blender": "for f in hero_core token; do /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python assets/blender/$f.py || exit 1; done",
+    "models:optimize": "mkdir -p public/models && for f in build/*.glb; do gltf-transform optimize \"$f\" \"public/models/$(basename \"$f\")\" --compress meshopt || exit 1; done",
+    "check:models": "node scripts/check-models.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "5.3.0",
