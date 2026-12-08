@@ -4,7 +4,7 @@ import { content } from '../content';
 // spans the width, fading out to the right on wider screens where the text sits in the left column.
 export function Hero() {
   return (
-    <section id="hero" className="bg-bg/70 md:bg-linear-to-r md:from-bg/70 md:to-transparent">
+    <section id="hero" className="max-md:bg-bg/70 md:bg-linear-to-r md:from-bg/70 md:to-transparent">
       <div className="mx-auto flex min-h-svh max-w-[76rem] flex-col justify-center px-(--gutter) py-(--section-pad)">
         <h1 className="font-serif text-hero text-text">{content.name}</h1>
         <p className="mt-6 font-sans text-lead text-text-secondary">{content.role}</p>
