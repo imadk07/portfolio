@@ -46,11 +46,11 @@ describe('pointerToInput', () => {
   const { x, y } = weights.inputRange;
 
   it('maps the unit square corners to the input range (y up)', () => {
-    expectClose(pointerToInput(weights, 0, 0), [x[0], y[1]]);
-    expectClose(pointerToInput(weights, 1, 1), [x[1], y[0]]);
+    expect(pointerToInput(weights, 0, 0)).toEqual([expect.closeTo(x[0], 9), expect.closeTo(y[1], 9)]);
+    expect(pointerToInput(weights, 1, 1)).toEqual([expect.closeTo(x[1], 9), expect.closeTo(y[0], 9)]);
   });
 
   it('clamps pointer positions outside the unit square', () => {
-    expectClose(pointerToInput(weights, -3, 4), [x[0], y[0]]);
+    expect(pointerToInput(weights, -3, 4)).toEqual([expect.closeTo(x[0], 9), expect.closeTo(y[0], 9)]);
   });
 });
