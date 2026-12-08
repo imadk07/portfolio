@@ -60,6 +60,9 @@ describe('Projects', () => {
       const card = screen.getByRole('article', { name: p.title });
       expect(within(card).getByText(p.decision.choice)).toBeTruthy();
       expect(within(card).getByText(p.decision.reason)).toBeTruthy();
+      expect(
+        within(card).getByRole('link', { name: `${content.ui.projectGithub} ${p.title}` }),
+      ).toBeTruthy();
       for (const tag of p.tags) expect(within(card).getByText(tag)).toBeTruthy();
     }
   });
