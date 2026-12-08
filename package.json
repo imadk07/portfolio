@@ -1,10 +1,10 @@
 {
-  "name": "foundation",
+  "name": "portfolio",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.22.2"
   },
   "scripts": {
     "dev": "vite",
