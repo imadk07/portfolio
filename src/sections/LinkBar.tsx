@@ -23,7 +23,7 @@ export function LinkBar() {
   return (
     <header
       data-scrolled={scrolled}
-      className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-(--gutter) py-2 font-sans transition-colors duration-(--dur-base) ease-(--ease-out) data-[scrolled=true]:bg-bg/90"
+      className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-(--gutter) py-2 font-sans border-b border-transparent transition-colors duration-(--dur-base) ease-(--ease-out) data-[scrolled=true]:border-line data-[scrolled=true]:bg-bg/80 data-[scrolled=true]:backdrop-blur-md"
     >
       <a
         href="#hero"
