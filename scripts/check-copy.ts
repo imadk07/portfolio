@@ -1,28 +1,64 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-
-function stripComments(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-}
+import { parseAst } from 'vite';
 
 // Attributes whose value is read aloud or shown to people.
-const COPY_ATTRIBUTES = /\b(?:aria-label|aria-description|aria-placeholder|alt|title|placeholder)=(?:"([^"]*)"|\{\s*['"`]([^'"`]*)['"`]\s*\})/g;
-// Text between a closing `>` and the next tag. `=>` and `->` are not tag ends. Text holding `;` or `=` is
-// code between a tag and a generic (`</div>; useState<`), not copy, so it is skipped.
-const JSX_TEXT = /(?<![=-])>([^<>{};=]+)<(?=[/A-Za-z>])/g;
+const COPY_ATTRIBUTES = new Set(['aria-label', 'alt', 'title', 'placeholder', 'aria-roledescription']);
 
-/** Literal user-facing strings in a TSX source: JSX text and accessible-name attributes. */
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+function decodeEntities(text: string): string {
+  return text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (whole, dec?: string, hex?: string, name?: string) => {
+    if (dec) return String.fromCodePoint(Number(dec));
+    if (hex) return String.fromCodePoint(parseInt(hex, 16));
+    return ENTITIES[(name ?? '').toLowerCase()] ?? whole;
+  });
+}
+
+type Node = { type: string; [key: string]: unknown };
+const isNode = (v: unknown): v is Node => typeof v === 'object' && v !== null && typeof (v as Node).type === 'string';
+
+/** The string a node holds when it is a plain string literal or an expression-free template literal. */
+function staticString(node: unknown): string | undefined {
+  if (!isNode(node)) return undefined;
+  if (node.type === 'Literal' && typeof node.value === 'string') return node.value;
+  if (node.type === 'TemplateLiteral' && (node.expressions as unknown[]).length === 0) {
+    const quasi = (node.quasis as { value: { cooked?: string | null } }[])[0];
+    return quasi?.value.cooked ?? undefined;
+  }
+  return undefined;
+}
+
+const hasCopy = (text: string): boolean => (text.match(/[A-Za-z]/g)?.length ?? 0) >= 2;
+
+/** Literal user-facing strings in a TSX source, found by parsing it: JSX text, literal JSX children, and accessible-name attributes. */
 export function findHardcodedCopy(tsxSource: string): string[] {
-  const source = stripComments(tsxSource);
   const found: string[] = [];
-  for (const m of source.matchAll(JSX_TEXT)) {
-    const text = (m[1] ?? '').replace(/&\w+;|&#\d+;/g, '').trim();
-    if (/[A-Za-z]/.test(text)) found.push((m[1] ?? '').trim());
-  }
-  for (const m of source.matchAll(COPY_ATTRIBUTES)) {
-    const value = m[1] ?? m[2] ?? '';
-    if (value.trim() !== '') found.push(value);
-  }
+  const add = (text: string): void => {
+    const trimmed = text.trim();
+    if (hasCopy(trimmed)) found.push(trimmed);
+  };
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) return value.forEach(visit);
+    if (!isNode(value)) return;
+    if (value.type === 'JSXText') add(decodeEntities(String(value.value)));
+    if (value.type === 'JSXElement' || value.type === 'JSXFragment') {
+      for (const child of value.children as Node[]) {
+        const text = child.type === 'JSXExpressionContainer' ? staticString(child.expression) : undefined;
+        if (text !== undefined) add(text);
+      }
+    }
+    if (value.type === 'JSXAttribute') {
+      const name = value.name as Node;
+      if (name.type === 'JSXIdentifier' && COPY_ATTRIBUTES.has(String(name.name))) {
+        const attr = value.value as Node | null;
+        const text =
+          attr?.type === 'JSXExpressionContainer' ? staticString(attr.expression) : staticString(attr);
+        if (text !== undefined) add(decodeEntities(text));
+      }
+    }
+    for (const child of Object.values(value)) visit(child);
+  };
+  visit(parseAst(tsxSource, { lang: 'tsx' }));
   return found;
 }
 

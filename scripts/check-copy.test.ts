@@ -12,6 +12,21 @@ describe('findHardcodedCopy', () => {
     expect(findHardcodedCopy('const a = (\n  <p>\n    Some words\n  </p>\n);')).toEqual(['Some words']);
   });
 
+  it('flags mixed text and expressions, entities, semicolons, literal children and // in attributes', () => {
+    expect(findHardcodedCopy('const a = <p>Hello {name}</p>;')).toEqual(['Hello']);
+    expect(findHardcodedCopy('const a = <p>{a} world</p>;')).toEqual(['world']);
+    expect(findHardcodedCopy('const a = <p>Tom &amp; Jerry</p>;')).toEqual(['Tom & Jerry']);
+    expect(findHardcodedCopy('const a = <p>Hi; bye</p>;')).toEqual(['Hi; bye']);
+    expect(findHardcodedCopy("const a = <p>{'Hello'}</p>;")).toEqual(['Hello']);
+    expect(findHardcodedCopy('const a = <p>{`Hello`}</p>;')).toEqual(['Hello']);
+    expect(findHardcodedCopy('const a = <a href="//x">Hello there</a>;')).toEqual(['Hello there']);
+    expect(findHardcodedCopy('const a = <b aria-roledescription="slide" title={`Tip`} placeholder="Name" />;')).toEqual([
+      'slide',
+      'Tip',
+      'Name',
+    ]);
+  });
+
   it('allows content references and structural attributes', () => {
     const ok = `
       const a = (
@@ -30,6 +45,7 @@ describe('findHardcodedCopy', () => {
 
   it('ignores copy inside comments', () => {
     expect(findHardcodedCopy('// <p>Hello there</p>\n/* <p>Hi there</p> */')).toEqual([]);
+    expect(findHardcodedCopy("const a = <p>{x}{' '}</p>;")).toEqual([]);
   });
 });
 

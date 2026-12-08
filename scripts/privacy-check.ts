@@ -7,8 +7,9 @@ export type Finding = { rule: 'phone' | 'email'; match: string; where: string };
 
 // UK shapes only (+44 or leading 0), so version numbers, colours and minified digit runs do not match.
 const PHONE_PATTERNS = [
-  /(?<![\w.])(?:\+44[ -]?\(?0?\)?|0)7\d{3}[ -]?\d{6}(?!\w|\.\d)/g, // mobile: 07xxx xxxxxx
+  /(?<![\w.])(?:\+44[ -]?\(?0?\)?|0)7\d{3}[ -]?\d{3}[ -]?\d{3}(?!\w|\.\d)/g, // mobile: 07xxx xxxxxx or 07xxx xxx xxx
   /(?<![\w.])(?:\+44[ -]?\(?0?\)?|0)[123]\d{1,3}[ -]?\d{3,4}[ -]?\d{3,4}(?!\w|\.\d)/g, // landline: 020 7946 0958
+  /(?<![\w.])\+(?!44)\d{1,3}[ -]?\(?\d{2,4}\)?[ -]?\d{3,4}[ -]?\d{3,4}(?!\w|\.\d)/g, // international: +1 555 123 4567
 ];
 const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
 
@@ -23,7 +24,8 @@ export function scanText(text: string, where: string): Finding[] {
     }
   }
   for (const [match] of text.matchAll(EMAIL_PATTERN)) {
-    if (match.toLowerCase() === CONTACT_EMAIL) continue;
+    if (match.toLowerCase() === CONTACT_EMAIL || seen.has(match)) continue;
+    seen.add(match);
     findings.push({ rule: 'email', match, where });
   }
   return findings;
