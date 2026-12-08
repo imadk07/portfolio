@@ -122,7 +122,7 @@ describe('createQualityStore (N2)', () => {
 
   it('notifies subscribers once per real change and stops after unsubscribe', () => {
     const q = createQualityStore('high');
-    const fn = vi.fn();
+    const fn = vi.fn<(level: string) => void>();
     const off = q.subscribe(fn);
     q.incline(); // already high: no change
     expect(fn).not.toHaveBeenCalled();
