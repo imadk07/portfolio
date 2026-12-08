@@ -24,7 +24,8 @@ These apply to every task in every feature plan.
 - **Copy:** all user-facing strings in `src/content.ts`. No em dashes in copy, docs or messages shown to Imad.
 - **Third-party requests:** none at run time. Fonts, models, decoders and images are self-hosted.
 - **Blender:** headless only, `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python <script>`. The Blender MCP server is never used.
-- **Model download:** `scripts/attention/extract.py` runs only after Imad says go.
+- **Model download:** `scripts/attention/extract.py` runs only after Imad says go. He gave the go-ahead on 8 December 2026.
+- **Tests (D19):** only the ML maths golden tests, one e2e smoke file, one accessibility check, the bundle, privacy and copy gates, and Lighthouse. No tests for basic things such as token values, content shape or a component rendering a string. Time goes into how the site looks and feels.
 - **Skills:** only those already in `.claude/skills/`. Nothing new installed without asking. The project-local `verify-portfolio` skill is written by us in `feat/foundation` and is not an install.
 - **Budgets:** initial JS under 500 KB gzipped (N4); each `.glb` at most 200 KB, all models at most 1 MB (R5); at most 2 transmission objects (D11).
 
@@ -81,11 +82,11 @@ Work may start early in a parallel worktree where files do not overlap, but merg
 
 ## Steps that need Imad
 
-Updated 8 December 2026 after Imad's changes: no private deny-list (contact is the email `0x3mad.ai@gmail.com` plus the GitHub link; D17 removed the other social link), and no deploy until the end stage.
+Updated 8 December 2026 after Imad's changes: contact is the email `0x3mad.ai@gmail.com` plus the GitHub link (D17 removed the other social link), no deploy until the end stage, and a lighter test suite (D19).
 
 1. Done: approved this roadmap and the foundation plan, and confirmed the public repo `imadk07/portfolio` (created). Terraform and gitleaks were installed with Homebrew.
 2. Look at the site locally whenever you like: the `site` entry in `.claude/launch.json` runs the dev server at http://localhost:5173.
 3. Review the foundation milestone screenshots at 1280 px and 360 px.
 4. Look at the hero core and token Blender previews in `docs/previews/` (`feat/look`).
-5. Give the go-ahead for the SmolLM2-135M download (`feat/ml-data`).
+5. Done: gave the go-ahead for the SmolLM2-135M download (8 December 2026), so `feat/ml-data` may run it.
 6. At the end stage (`feat/resilience`): create the Terraform state bucket and the GitHub OIDC provider by hand (DESIGN 9), run `terraform apply` in `infra/` with your own AWS credentials, then set the repository variables from its outputs.

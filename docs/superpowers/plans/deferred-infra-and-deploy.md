@@ -15,3 +15,12 @@ Moved out of `feat/foundation` on 8 December 2026 because Imad said: "I don't wa
 - [ ] **Step 6:** `infra/README.md`: the one-time manual steps (state bucket, OIDC provider, `terraform apply`, setting `AWS_ROLE_ARN`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID` and `SITE_DOMAIN` as repository variables) with the exact commands.
 - [ ] **Step 7:** Commit `feat(infra): add Terraform for S3, CloudFront, OIDC deploy role and budget, plus deploy workflow`.
 
+## Custom domain (later)
+
+Imad will buy a domain later, from a registrar not yet chosen. Nothing is built or bought now. When it happens:
+
+- Request an ACM certificate in `us-east-1` (CloudFront only reads certificates from there), with DNS validation records added at the registrar.
+- Add the domain to the CloudFront distribution as an `aliases` entry, with `viewer_certificate` using that certificate (`ssl_support_method = "sni-only"`, `minimum_protocol_version = "TLSv1.2_2021"`).
+- DNS: a CNAME for `www` at the registrar. For the apex, use the registrar's ALIAS or ANAME record, or make Route 53 the DNS host.
+- Add a Terraform variable `domain_name` defaulting to `null`, so the plain CloudFront domain keeps working until then.
+- Update the N10 smoke test and the CSP to the new origin.
