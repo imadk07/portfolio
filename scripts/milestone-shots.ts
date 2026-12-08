@@ -1,7 +1,13 @@
 /**
- * Milestone screenshots and a rough fps reading of the built site.
- * Start the server first: `npm run build && npm run preview`, then
- * `node scripts/milestone-shots.ts <out-dir>` (default docs/milestones/look).
+ * Hero and full-page screenshots plus a rough fps reading of the built site,
+ * with the 360 px run emulating a phone (touch, coarse pointer, DPR 2) so the
+ * stage takes its phone path. The verify-portfolio skill's milestone.ts covers
+ * per-section shots at desktop pointer settings; this covers the phone path.
+ *
+ * Start the server first: `npm run build && npx vite preview --port 4175 --strictPort`, then
+ * `node scripts/milestone-shots.ts <out-dir> [name] [base-url]`.
+ * `name` prefixes the viewport shots (default `hero`); full-page shots are only
+ * taken with the default name.
  *
  * Chromium runs WebGL through SwiftShader (software), so the fps here is a
  * floor for CI-like machines, not a reading for real hardware.
@@ -9,8 +15,9 @@
 import { mkdirSync } from 'node:fs';
 import { chromium, type BrowserContextOptions } from '@playwright/test';
 
-const BASE = 'http://localhost:4173';
 const outDir = process.argv[2] ?? 'docs/milestones/look';
+const shotName = process.argv[3] ?? 'hero';
+const BASE = process.argv[4] ?? 'http://localhost:4175';
 const fpsWindowMs = 5000;
 
 const viewports: { name: string; context: BrowserContextOptions }[] = [
@@ -41,8 +48,17 @@ for (const { name, context: options } of viewports) {
 
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-quality] canvas', { timeout: 60_000 });
-  // Give the model, the environment cube and the transmission pass time to settle.
-  await page.waitForTimeout(6000);
+  // Shoot once the model has loaded and a few frames have drawn, before the slow
+  // software renderer makes PerformanceMonitor step the level down.
+  await page.waitForFunction(
+    () => performance.getEntriesByType('resource').some((e) => e.name.endsWith('/models/hero_core.glb')),
+    undefined,
+    { timeout: 60_000 },
+  );
+  await page.waitForTimeout(2500);
+  const shotLevel = await page.getAttribute('[data-quality]', 'data-quality');
+  await page.screenshot({ path: `${outDir}/${shotName}-${name}.png` });
+  await page.waitForTimeout(3500);
 
   const fps = await page.evaluate(async (windowMs) => {
     let frames = 0;
@@ -62,9 +78,10 @@ for (const { name, context: options } of viewports) {
     performance.getEntriesByType('resource').some((e) => e.name.endsWith('/models/hero_core.glb')),
   );
 
-  await page.screenshot({ path: `${outDir}/hero-${name}.png` });
-  await page.screenshot({ path: `${outDir}/page-${name}.png`, fullPage: true, scale: 'css' });
-  results.push({ width: name, fps, level, modelRequested, foreign, errors });
+  if (shotName === 'hero') {
+    await page.screenshot({ path: `${outDir}/page-${name}.png`, fullPage: true, scale: 'css' });
+  }
+  results.push({ width: name, shotLevel, fps, level, modelRequested, foreign, errors });
   await context.close();
 }
 
