@@ -17,24 +17,10 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: ['**/no-webgl.spec.ts', '**/reduced-motion.spec.ts'],
       use: {
         ...devices['Desktop Chrome'],
         launchOptions: { args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] },
       },
-    },
-    {
-      name: 'no-webgl',
-      testMatch: '**/no-webgl.spec.ts',
-      use: {
-        ...devices['Desktop Chrome'],
-        launchOptions: { args: ['--disable-webgl', '--disable-3d-apis'] },
-      },
-    },
-    {
-      name: 'reduced',
-      testMatch: '**/reduced-motion.spec.ts',
-      use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' },
     },
   ],
 });

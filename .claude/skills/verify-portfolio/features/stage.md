@@ -10,7 +10,7 @@ Load the page in a browser with WebGL and no reduced-motion preference.
 
 ## Driving it with Playwright
 
-`await expect(page.locator('canvas')).toHaveCount(1)`. For fps, count `requestAnimationFrame` callbacks over 5 s (see `milestone.ts`). Projects `no-webgl` and `reduced` in `playwright.config.ts` cover the fallbacks.
+`await expect(page.locator('canvas')).toHaveCount(1)`. For fps, count `requestAnimationFrame` callbacks over 5 s (see `milestone.ts`). `e2e/smoke.spec.ts` covers the no-WebGL and reduced-motion fallbacks.
 
 ## Gotchas
 

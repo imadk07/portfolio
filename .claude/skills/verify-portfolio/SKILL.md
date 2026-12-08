@@ -18,7 +18,7 @@ npx vite preview --port 4174 --strictPort --host 127.0.0.1 &   # note the PID: P
 
 `npm run preview` uses port 4173 and is what `.claude/launch.json` `preview` runs. Another worktree may already own 4173, and `--strictPort` then fails with "Port 4173 is already in use". Run the doctor first; if 4173 is taken by a different checkout, use 4174 as above and never kill the other process.
 
-Ready means `curl -s http://127.0.0.1:4174/ | grep -c 'id="hero"'` prints 1 (prerendered HTML, no JS needed). The dev server (`site` in launch.json, port 5173) is for editing, not for proof: it is not prerendered.
+Wait until it answers, then check the HTML: `for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4174/ && break; sleep 1; done; curl -s http://127.0.0.1:4174/ | grep -c 'id="hero"'` must print 1 (prerendered HTML, no JS needed). The dev server (`site` in launch.json, port 5173) is for editing, not for proof: it is not prerendered.
 
 ## Doctor
 
@@ -26,8 +26,8 @@ Read-only. Confirms the port is ours and the build is current.
 
 ```bash
 PORT=4174
-PID=$(lsof -tiTCP:$PORT -sTCP:LISTEN); echo "pid=$PID"
-lsof -p "$PID" | grep cwd          # must be this checkout, not another worktree
+PID=$(lsof -tiTCP:$PORT -sTCP:LISTEN || true); echo "pid=${PID:-none}"
+[ -n "$PID" ] && lsof -p "$PID" | grep cwd          # must be this checkout, not another worktree
 ls -l dist/index.html              # newer than the last edit under src/
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:$PORT/   # 200
 ```
@@ -43,7 +43,7 @@ If cwd points at another checkout, you would verify the wrong code. Pick a free 
    import { defineConfig } from '@playwright/test';
    export default defineConfig({ ...base, use: { baseURL: 'http://127.0.0.1:4174' }, webServer: undefined });
    ```
-   Run `npx playwright test -c playwright.verify.config.ts`, then delete that file. Expect 12 tests across the chromium, no-webgl and reduced projects.
+   Run `npx playwright test -c playwright.verify.config.ts`, then delete that file. All specs must pass (`e2e/smoke.spec.ts` and `e2e/a11y.spec.ts`, one `chromium` project).
 3. Screenshots and fps: `node .claude/skills/verify-portfolio/milestone.ts <outDir> [baseURL]`, for example
    `node .claude/skills/verify-portfolio/milestone.ts docs/milestones/foundation http://127.0.0.1:4174`.
    It writes `<section>-1280.png` and `<section>-360.png` for the section ids `hero`, `about`, `projects`, `stack`, `contact` (viewport shots after scrolling each section to the top), prints horizontal overflow per width, then counts `requestAnimationFrame` callbacks for 5 s at 1280x800 and prints the mean fps, the WebGL renderer string and the Chromium version. It needs `@playwright/test` (already a dev dependency) and uses the same SwiftShader flags as the Playwright config.

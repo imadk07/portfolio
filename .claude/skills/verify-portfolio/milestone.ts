@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
 const outDir = process.argv[2];
-const baseURL = process.argv[3] ?? 'http://localhost:4173';
+const baseURL = process.argv[3] ?? 'http://127.0.0.1:4173';
 if (!outDir) {
   console.error('usage: node milestone.ts <outDir> [baseURL]');
   process.exit(2);

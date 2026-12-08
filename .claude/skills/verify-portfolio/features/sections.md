@@ -10,7 +10,7 @@ Open the site and scroll, or use the "Scroll to the work" cue in the hero.
 
 ## Driving it with Playwright
 
-`page.locator('#about').evaluate((el) => el.scrollIntoView({ block: 'start' }))` then `page.screenshot()`. Ids: `hero`, `about`, `projects`, `stack`, `contact`. `milestone.ts` does this for both widths. Specs: `e2e/anchors.spec.ts`, `e2e/responsive.spec.ts`, `e2e/a11y.spec.ts`, `e2e/no-js.spec.ts`.
+`page.locator('#about').evaluate((el) => el.scrollIntoView({ block: 'start' }))` then `page.screenshot()`. Ids: `hero`, `about`, `projects`, `stack`, `contact`. `milestone.ts` does this for both widths. Specs: `e2e/smoke.spec.ts` (including no JavaScript) and `e2e/a11y.spec.ts`.
 
 ## Gotchas
 
