@@ -42,10 +42,6 @@ describe('parseWeights', () => {
   });
 });
 
-function expectClose(actual: number[], expected: number[]) {
-  actual.forEach((v, i) => expect(v).toBeCloseTo(expected[i]!, 9));
-}
-
 describe('pointerToInput', () => {
   const { x, y } = weights.inputRange;
 
