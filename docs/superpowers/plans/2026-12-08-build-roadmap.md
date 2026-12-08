@@ -81,7 +81,7 @@ Work may start early in a parallel worktree where files do not overlap, but merg
 
 ## Steps that need Imad
 
-Updated 8 December 2026 after Imad's changes: no private deny-list (contact is the email `0x3mad.ai@gmail.com` only, with the GitHub and LinkedIn links as they are), and no deploy until the end stage.
+Updated 8 December 2026 after Imad's changes: no private deny-list (contact is the email `0x3mad.ai@gmail.com` plus the GitHub link; D17 removed the other social link), and no deploy until the end stage.
 
 1. Done: approved this roadmap and the foundation plan, and confirmed the public repo `imadk07/portfolio` (created). Terraform and gitleaks were installed with Homebrew.
 2. Look at the site locally whenever you like: the `site` entry in `.claude/launch.json` runs the dev server at http://localhost:5173.

@@ -8,14 +8,14 @@ The site proves that Imad builds real ML and AI systems, and uses 3D animation t
 
 **Primary audience:** hiring managers and engineers screening for applied ML and AI engineering roles. They scan quickly and look for evidence of judgement: problem framing, data work, metric choice, trade-offs.
 
-**Secondary audience:** engineers and anyone sent the link from a CV or LinkedIn. Recruiters are not a target.
+**Secondary audience:** engineers and anyone sent the link from a CV or a profile. Recruiters are not a target.
 
 **Goals**
 
 - G1: In under 10 seconds, a visitor knows the name, the role (applied ML and AI engineer) and the hook.
 - G2: In under 2 minutes, a visitor has seen at least 2 real projects and why the key decisions were made.
 - G3: The 3D work signals craft, and each visual explains a real ML concept rather than generic "AI" decoration.
-- G4: A visitor can reach GitHub, LinkedIn or email in one click from anywhere on the page.
+- G4: A visitor can reach GitHub or email in one click from anywhere on the page.
 
 **Success measure:** the site is linked from the CV, and an interviewer could pick a project from it to ask about.
 
@@ -45,7 +45,7 @@ The site is a single scrolling page with 5 sections and no backend. Anything bey
 | P2 Age | 19 | Date of birth |
 | P3 Work | What he does: builds AI and automation solutions on enterprise systems as an apprentice engineer | Employer or client names |
 | P4 Location | UK | Town, address |
-| P5 Contact | Links to GitHub, LinkedIn, email | Phone number |
+| P5 Contact | Links to GitHub and email | Phone number |
 | P6 Projects | Generic descriptions of work projects | Internal data, screenshots or company systems |
 
 ## Sections and content
@@ -58,7 +58,7 @@ The page has 5 sections in this order: Hero, About, Projects, Stack, Contact. Pr
 | S2 | About | 3 to 4 sentences: 19, self-taught, apprentice engineer building AI and automation on enterprise systems, aiming at applied ML in production | Must |
 | S3 | Projects | 2 to 4 project cards. Each card: problem, approach, key decision and why, result or metric, stack tags, GitHub link | Must |
 | S4 | Stack | Tools grouped into ML and data, deep learning, AI engineering and agents, web and backend, cloud. Learning items labelled as such | Must |
-| S5 | Contact | GitHub, LinkedIn, email; one line on what he is open to | Must |
+| S5 | Contact | GitHub and email; one line on what he is open to | Must |
 | S6 | Now learning | A short live list (for example PyTorch MLP, then CNN) | Could |
 | S7 | CV download | PDF link with the same privacy rules applied | Could |
 
@@ -117,7 +117,7 @@ Performance comes first: a slow 3D site loses visitors faster than a plain one. 
 | N6 | Fallback | Without WebGL, the page still shows all content with a static image | WebGL disabled in browser |
 | N7 | Accessibility | Keyboard navigable, visible focus, text contrast at WCAG AA, images and canvas have text alternatives | Lighthouse accessibility score of 90 or more |
 | N8 | Responsive | Works from 360 px wide phones to 2560 px wide screens | Dev tools device modes |
-| N9 | SEO and sharing | Page title, description and a share image for LinkedIn and other link previews | Link preview check |
+| N9 | SEO and sharing | Page title, description and a share image for link previews | Link preview check |
 | N10 | Hosting | Static hosting with HTTPS on Vercel or on S3 with CloudFront (chosen in design); custom domain optional | Live URL |
 | N11 | Maintainability | Content in one data file; each 3D scene in its own component | Code review |
 
@@ -142,7 +142,7 @@ Version 1 is done when every Must requirement passes its check and these hold:
 | D5 | Hosting: Vercel or S3 with CloudFront, chosen in design; no domain name yet |
 | D6 | Visual direction A, Portrait: palette from Imad's GitHub avatar, serif name, avatar in a crimson ring linking to GitHub |
 | D7 | Overrides C1 and the learning labels in S4: every Stack tool is listed as one Imad uses; S6 is dropped from v1 |
-| D8 | P1 covers the site and the repo; the contact email is the surname-free 0x3mad.ai@gmail.com; LinkedIn may show the surname |
+| D8 | P1 covers the site and the repo; the contact email is the surname-free 0x3mad.ai@gmail.com (contact links changed by D17) |
 | D9 | Hosting: S3 plus CloudFront with Terraform on Imad's AWS account (settles D5) |
 | D10 | Stack shown as 3D tool tokens with co-usage lines (now A5) |
 | D11 | Look: dark studio, glass and chrome, Lightformer lighting, at most 2 transmission objects, AgX tone mapping, materials set in code |
@@ -151,3 +151,4 @@ Version 1 is done when every Must requirement passes its check and these hold:
 | D14 | Interactions run real ML: trained MLP weights, real gradient descent, real attention from SmolLM2-135M |
 | D15 | Selective bloom and light grain, lowered or off on phones |
 | D16 | The custom cursor is a Must (A6) |
+| D17 | 8 December 2026: LinkedIn is removed from the site and the docs. The contact links are GitHub and email (0x3mad.ai@gmail.com) only. This changes G4, P5, S5, N9 and D8 |

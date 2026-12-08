@@ -170,7 +170,7 @@ export type Project = {
   problem: string; approach: string; decision: Decision; result: string;
   tags: readonly StackItem[]; github: string;
 };
-export type Link = { label: 'GitHub' | 'LinkedIn' | 'Email'; href: string; display: string };
+export type Link = { label: 'GitHub' | 'Email'; href: string; display: string };
 export const content: {
   name: string; role: string; hook: string; scrollCue: string;
   about: readonly string[]; projects: readonly Project[];
@@ -188,7 +188,7 @@ export const content: {
   - `content.about.length` is 3 or 4
   - two projects, ids `pr1` and `pr2`, each with a non-empty `decision.choice` and `decision.reason`
   - stack group names in order: `ML and data`, `Deep learning`, `AI engineering and agents`, `Web and backend`, `Cloud and delivery`
-  - links: GitHub `https://github.com/imadk07`, LinkedIn `https://www.linkedin.com/in/imad-k-28976b375`, Email `mailto:0x3mad.ai@gmail.com`
+  - links: GitHub `https://github.com/imadk07` and Email `mailto:0x3mad.ai@gmail.com` only (D17)
   - walking every string in `content`: none contains U+2014 (the em dash), none matches a phone pattern, and the only email is `0x3mad.ai@gmail.com`
 
   `content.typecheck.ts` holds two `// @ts-expect-error` cases: a `Project` with no `decision`, and a `Project` tagged `'Rust'`.
@@ -252,7 +252,7 @@ export function attachPointer(target?: Window): () => void;
 
 These are semantic, readable shells laid out per DESIGN 4.1 and 4.2; later features add the 3D and the polish. Section ids: `hero`, `about`, `projects`, `stack`, `contact`.
 
-- [ ] **Step 1: Failing unit tests** `sections.test.tsx`: the link bar has links named GitHub, LinkedIn and Email with the hrefs from `content.links` (accessible names hold on phones, where they become 24px icons with screen-reader text); there are exactly four h2s with `content.sections` text; each project card shows its decision choice and reason, and every tag; the stack renders five groups as lists.
+- [ ] **Step 1: Failing unit tests** `sections.test.tsx`: the link bar has links named GitHub and Email with the hrefs from `content.links` (accessible names hold on phones, where they become 24px icons with screen-reader text); there are exactly four h2s with `content.sections` text; each project card shows its decision choice and reason, and every tag; the stack renders five groups as lists.
 - [ ] **Step 2: Failing e2e tests.** `playwright.config.ts` runs against `npm run preview` with three projects: `chromium` (launch args `--enable-unsafe-swiftshader`, `--use-angle=swiftshader`), `no-webgl` (`--disable-webgl`, `--disable-3d-apis`, runs only `no-webgl.spec.ts`), `reduced` (`reducedMotion: 'reduce'`, runs only `reduced-motion.spec.ts`).
   - `responsive`: at widths 360, 768, 1280, 2560, `document.documentElement.scrollWidth === innerWidth`; attaches a full-page screenshot.
   - `anchors`: click the scroll cue; the `#about` h2's `getBoundingClientRect().top` is greater than the link bar's `bottom`.

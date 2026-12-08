@@ -155,7 +155,7 @@ The cursor is a DOM element above the page, not a canvas object, so it stays sha
 
 ### 4.1 Persistent link bar (G4)
 
-A small fixed bar holds "Imad" on the left and GitHub, LinkedIn and Email links on the right.
+A small fixed bar holds "Imad" on the left and GitHub and Email links on the right (D17).
 - It is transparent over the hero and gets a `bg` scrim after 80px of scroll.
 - On phones it stays at the top, the links become 24px icons with visible text labels for screen readers, and each has a 44px hit area.
 - This keeps contact one click away from anywhere on the page.
@@ -167,7 +167,7 @@ A small fixed bar holds "Imad" on the left and GitHub, LinkedIn and Email links 
 ```
 Desktop                                              Phone (360)
 +--------------------------------------------------+ +----------------------+
-| Imad                         GitHub LinkedIn Mail| | Imad          gh in @ |
+| Imad                             GitHub   Email  | | Imad             gh @ |
 |                                                  | |  (portrait 136px)    |
 | Imad              o--o--o--o                     | |  github.com/imadk07  |
 |                   o\/o\/o\/o---->  ( portrait )  | |                      |
@@ -222,8 +222,8 @@ Desktop                                              Phone (360)
 
 ```
 | Open to ... (one line)                                      |   | Open to ...      |
-| GitHub   LinkedIn   Email          whole pipeline, small   |   | GitHub           |
-|                                                             |   | LinkedIn         |
+| GitHub   Email                     whole pipeline, small   |   | GitHub           |
+|                                                             |   | Email            |
 | footer: built with ..., source on GitHub                    |   | Email            |
 ```
 
@@ -510,7 +510,6 @@ Both follow P1 to P4: first name, age, no employer, location UK.
 - **Open to (S5):** "Open to applied ML and AI engineering roles: working out what a business actually needs, then building the agents, integrations and models that deliver it, and evals that prove they do."
 - **Links (P5):**
   - GitHub: https://github.com/imadk07
-  - LinkedIn: https://www.linkedin.com/in/imad-k-28976b375
   - Email: 0x3mad.ai@gmail.com (surname-free; decision D8)
 
 **Stack.** This covers S4. Imad named JavaScript, Node.js, React, Express, Next.js and Jupyter notebooks; the rest were added from his GitHub and the two projects, and he can trim them. Every item is listed as a tool he uses, with no learning labels (decision D7).
@@ -535,7 +534,7 @@ Both follow P1 to P4: first name, age, no employer, location UK.
 | N6 No WebGL | Playwright starts Chromium with `--disable-webgl --disable-3d-apis`. It asserts all S1 to S5 text is present, the stills show, and the console has no errors. | CI |
 | N7 Accessibility | Lighthouse CI asserts accessibility of 90 or more. `@axe-core/playwright` runs with zero serious violations, including colour contrast over the scrims. A Playwright test tabs through the link bar, cards, stack list and contact links, checking each focus ring is visible. | CI |
 | N8 Responsive | Playwright screenshots at 360, 768, 1280 and 2560 px wide assert `scrollWidth` equals the viewport width (no sideways scroll). Imad reviews the screenshots. | CI artifact |
-| N9 SEO and sharing | A test checks the title, description, canonical, Open Graph and Twitter card tags and that `og.png` is 1200 x 630. The LinkedIn Post Inspector is checked manually after the first deploy. | CI, plus manual |
+| N9 SEO and sharing | A test checks the title, description, canonical, Open Graph and Twitter card tags and that `og.png` is 1200 x 630. A link preview inspector is checked manually after the first deploy. | CI, plus manual |
 | N10 Hosting | The post-deploy job curls the live URL and asserts HTTP 200 over HTTPS, the security headers below, and the redirect from HTTP. | CI on main |
 | N11 Maintainability | A check fails if any file in `src/sections/` contains user-facing string literals not read from `content.ts`, or if a scene is defined outside `src/scenes/`. Also covered by supervisor review. | CI, plus review |
 
@@ -567,11 +566,11 @@ The deny-list is itself private, so it lives only in a GitHub Actions secret and
 
 | Rule | Where it applies in this design |
 | --- | --- |
-| P1 Name | "Imad" only, in the hero, link bar, title tag and share image. The surname appears nowhere on the site or in the repo, including the email address and commit metadata. LinkedIn, one click away, may show it (decision D8). The GitHub display name "3mad" is already surname-free. |
+| P1 Name | "Imad" only, in the hero, link bar, title tag and share image. The surname appears nowhere on the site or in the repo, including the email address and commit metadata. The GitHub display name "3mad" is already surname-free. |
 | P2 Age | "19" in About only. No date of birth anywhere, including metadata. |
 | P3 Work | "Apprentice engineer building AI and automation on enterprise systems". No employer or client names in copy, alt text, commit messages or the share image. |
 | P4 Location | "UK" in About only. No town in copy, metadata or image EXIF; the build strips EXIF from every image. |
-| P5 Contact | GitHub, LinkedIn and email (0x3mad.ai@gmail.com) links only. No phone number. The email is a `mailto:` link, not a form. |
+| P5 Contact | GitHub and email (0x3mad.ai@gmail.com) links only (D17). No phone number. The email is a `mailto:` link, not a form. |
 | P6 Projects | Generic descriptions only. No screenshots of company systems; the 3D scenes use synthetic data. |
 
 ## 9. Hosting
@@ -677,7 +676,7 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | --- | --- |
 | D6 | Visual direction A, Portrait: a palette taken from Imad's GitHub avatar, a large serif name, and the avatar in a crimson ring linking to GitHub. |
 | D7 | Overrides C1 and the "learning items labelled" part of S4. The Stack lists every tool as one Imad uses, with no learning labels, whether or not it appears in a listed project. S6 Now learning is dropped from v1. |
-| D8 | P1 covers the site and the repo: no surname anywhere in either. The contact email is the surname-free 0x3mad.ai@gmail.com. LinkedIn may show the surname. |
+| D8 | P1 covers the site and the repo: no surname anywhere in either. The contact email is the surname-free 0x3mad.ai@gmail.com. |
 | D9 | Hosting is S3 plus CloudFront, managed with Terraform, on Imad's existing AWS account. This settles D5. |
 | D10 | The Stack becomes a 3D token constellation: hovering draws co-usage lines between tools. In revision 2 this is A5, built from the Blender chrome token, and A4 is the attention block. |
 | D11 | The look is a dark studio with glass and chrome: Lightformer softboxes, physical chrome, at most 2 transmission objects, AgX tone mapping, materials set in code. |
@@ -686,6 +685,7 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D14 | Interactions run real ML: a trained MLP from committed weights, real gradient descent with a learning-rate slider, and real attention weights from SmolLM2-135M, including grouped-query attention. |
 | D15 | Post-processing is selective bloom plus light grain, lowered or off on phones. |
 | D16 | The custom cursor is a Must (A6). |
+| D17 | 8 December 2026: the contact links are GitHub and email only. See D17 in `REQUIREMENTS.md`. |
 
 ## 12. Before launch (outside the code)
 
