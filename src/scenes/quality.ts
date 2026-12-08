@@ -1,0 +1,166 @@
+/**
+ * Adaptive quality (DESIGN 5.6, N1, N2). A plain module store: `useFrame`
+ * code reads `quality.preset` every frame, and only the few scene components
+ * that must swap structure (the effect chain, the glass material) subscribe.
+ * The DOM sections never re-render on a level change.
+ */
+
+export type QualityLevel = 'high' | 'medium' | 'low';
+
+export interface QualityPreset {
+  /** Particle count for the GPGPU simulation (feat/particles-hero). */
+  particles: number;
+  /** `transmission` is drei MeshTransmissionMaterial; `physical` is MeshPhysicalMaterial with transmission. */
+  glass: 'transmission' | 'physical';
+  glassSamples: number;
+  glassResolution: number;
+  /** Transmission objects allowed on screen at once (D11 caps this at 2). */
+  maxGlass: number;
+  /** Post-processing on at all. Off means the renderer applies AgX itself. */
+  post: boolean;
+  bloomResolutionScale: number;
+  bloomIntensity: number;
+  grain: boolean;
+  /** Upper bound on the device pixel ratio. */
+  maxDpr: number;
+  /** Environment cube re-renders: Infinity lets the Lightformers drift, 1 bakes them once. */
+  envFrames: number;
+}
+
+export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = Object.freeze({
+  high: Object.freeze({
+    particles: 65_536,
+    glass: 'transmission',
+    glassSamples: 6,
+    glassResolution: 512,
+    maxGlass: 2,
+    post: true,
+    bloomResolutionScale: 1,
+    bloomIntensity: 0.8,
+    grain: true,
+    maxDpr: 2,
+    envFrames: Infinity,
+  }),
+  medium: Object.freeze({
+    particles: 16_384,
+    glass: 'transmission',
+    glassSamples: 4,
+    glassResolution: 256,
+    maxGlass: 1,
+    post: true,
+    bloomResolutionScale: 0.5,
+    bloomIntensity: 0.5,
+    grain: false,
+    maxDpr: 1.5,
+    envFrames: Infinity,
+  }),
+  low: Object.freeze({
+    particles: 16_384,
+    glass: 'physical',
+    glassSamples: 0,
+    glassResolution: 0,
+    maxGlass: 1,
+    post: false,
+    bloomResolutionScale: 0,
+    bloomIntensity: 0,
+    grain: false,
+    maxDpr: 1.5,
+    envFrames: 1,
+  }),
+});
+
+const ORDER: readonly QualityLevel[] = ['low', 'medium', 'high'];
+
+export function isPhone(env: { coarsePointer: boolean; viewportWidth: number }): boolean {
+  return env.coarsePointer && env.viewportWidth < 768;
+}
+
+export function initialLevel(env: { phone: boolean }): QualityLevel {
+  return env.phone ? 'medium' : 'high';
+}
+
+export interface QualityStore {
+  readonly level: QualityLevel;
+  readonly preset: QualityPreset;
+  /** True once the monitor has flip-flopped too often or fallen back: Low for the rest of the visit. */
+  readonly locked: boolean;
+  decline(): void;
+  incline(): void;
+  fallback(): void;
+  subscribe(listener: (level: QualityLevel) => void): () => void;
+}
+
+/**
+ * A flip-flop is a level change in the opposite direction to the one before it.
+ * After `maxFlipFlops` of them the store locks Low, matching drei
+ * PerformanceMonitor's `flipflops={3}` and `onFallback` (DESIGN 5.6).
+ */
+export function createQualityStore(initial: QualityLevel, maxFlipFlops = 3): QualityStore {
+  let index = ORDER.indexOf(initial);
+  let locked = false;
+  let lastDirection: -1 | 0 | 1 = 0;
+  let flipFlops = 0;
+  const listeners = new Set<(level: QualityLevel) => void>();
+
+  const current = (): QualityLevel => ORDER[index] ?? 'low';
+
+  const setIndex = (next: number): void => {
+    if (next === index) return;
+    index = next;
+    const level = current();
+    listeners.forEach((fn) => fn(level));
+  };
+
+  const lockLow = (): void => {
+    locked = true;
+    setIndex(0);
+  };
+
+  const step = (direction: -1 | 1): void => {
+    if (locked) return;
+    const next = Math.min(ORDER.length - 1, Math.max(0, index + direction));
+    if (next === index) return;
+    if (lastDirection !== 0 && direction !== lastDirection) flipFlops += 1;
+    lastDirection = direction;
+    if (flipFlops >= maxFlipFlops) {
+      lockLow();
+      return;
+    }
+    setIndex(next);
+  };
+
+  return {
+    get level() {
+      return current();
+    },
+    get preset() {
+      return QUALITY_PRESETS[current()];
+    },
+    get locked() {
+      return locked;
+    },
+    decline: () => step(-1),
+    incline: () => step(1),
+    fallback: lockLow,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
+function detectPhone(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return isPhone({
+    coarsePointer: window.matchMedia('(pointer: coarse)').matches,
+    viewportWidth: window.innerWidth,
+  });
+}
+
+/** Whether this visit is on a phone; read once, since it decides the glass material (DESIGN 5.3). */
+export const phone: boolean = detectPhone();
+
+/** The one store the Stage reads. */
+export const quality: QualityStore = createQualityStore(initialLevel({ phone }));
