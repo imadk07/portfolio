@@ -3,7 +3,7 @@ import { SectionShell } from './SectionShell';
 
 export function Stack() {
   return (
-    <SectionShell id="stack" heading={content.sections.stack}>
+    <SectionShell id="stack" tone="deep" heading={content.sections.stack}>
       <div className="mt-8 max-w-[60ch] space-y-8">
         {content.stack.map((group) => (
           <div key={group.group}>

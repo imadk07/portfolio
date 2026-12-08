@@ -5,6 +5,7 @@ export function Contact() {
   return (
     <SectionShell
       id="contact"
+      tone="deep"
       heading={content.sections.contact}
       footer={
         <footer className="mx-auto mt-16 flex max-w-[76rem] flex-wrap items-center justify-between gap-4 px-(--gutter) py-8 font-sans text-small text-text-muted">
