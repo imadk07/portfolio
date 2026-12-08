@@ -41,6 +41,7 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     background: var(--color-bg);
     color: var(--color-text);
   }
