@@ -37,7 +37,7 @@ export type Project = {
   tags: readonly StackItem[];
   github: string;
 };
-export type Link = { label: 'GitHub' | 'LinkedIn' | 'Email'; href: string; display: string };
+export type Link = { label: 'GitHub' | 'Email'; href: string; display: string };
 
 type Content = {
   name: string;
@@ -108,11 +108,6 @@ export const content = {
   stack,
   links: [
     { label: 'GitHub', href: 'https://github.com/imadk07', display: 'github.com/imadk07' },
-    {
-      label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/imad-k-28976b375',
-      display: 'linkedin.com/in/imad-k-28976b375',
-    },
     { label: 'Email', href: 'mailto:0x3mad.ai@gmail.com', display: '0x3mad.ai@gmail.com' },
   ],
   openTo:

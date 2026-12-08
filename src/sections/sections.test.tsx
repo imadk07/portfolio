@@ -7,7 +7,7 @@ import { Stack } from './Stack';
 import { App } from '../App';
 
 describe('LinkBar', () => {
-  it('has GitHub, LinkedIn and Email links with the content hrefs', () => {
+  it('has GitHub and Email links with the content hrefs', () => {
     render(<LinkBar />);
     const nav = screen.getByRole('navigation', { name: content.ui.navLabel });
     for (const link of content.links) {

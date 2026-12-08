@@ -38,12 +38,17 @@ describe('content', () => {
     ]);
   });
 
-  it('has the three contact links', () => {
+  it('has exactly the GitHub and Email contact links', () => {
     expect(content.links.map((l) => [l.label, l.href])).toEqual([
       ['GitHub', 'https://github.com/imadk07'],
-      ['LinkedIn', 'https://www.linkedin.com/in/imad-k-28976b375'],
       ['Email', 'mailto:0x3mad.ai@gmail.com'],
     ]);
+  });
+
+  it('has only the GitHub and Email links and no mention of the removed network', () => {
+    const removed = ['linked', 'in'].join('');
+    expect(content.links.map((l) => l.label)).toEqual(['GitHub', 'Email']);
+    for (const s of strings(content)) expect(s.toLowerCase()).not.toContain(removed);
   });
 
   it('has interface labels for the link bar and project cards', () => {
