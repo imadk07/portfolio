@@ -1,6 +1,10 @@
 export function hasWebGL2(doc: Document = document): boolean {
   try {
-    return doc.createElement('canvas').getContext('webgl2') !== null;
+    const gl = doc.createElement('canvas').getContext('webgl2');
+    if (!gl) return false;
+    // Release the probe context so it does not count against the browser's WebGL context limit.
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
   } catch {
     return false;
   }
