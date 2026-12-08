@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { content } from '../content';
 import { LinkBar } from './LinkBar';
@@ -17,10 +17,30 @@ describe('LinkBar', () => {
     }
   });
 
-  it('is not a heading and marks scroll state only on crossing 80px', () => {
-    const { container } = render(<LinkBar />);
+  it('names the home link with its visible text and is not a heading', () => {
+    render(<LinkBar />);
     expect(screen.queryByRole('heading')).toBeNull();
+    const home = screen.getByRole('link', { name: new RegExp(content.name) });
+    expect(home.getAttribute('href')).toBe('#hero');
+    expect(home.getAttribute('aria-label')).toBeNull();
+    expect(home.textContent).toContain(content.name);
+  });
+
+  it('flips data-scrolled only when scrollY crosses 80px', () => {
+    const { container } = render(<LinkBar />);
     const header = container.querySelector('header');
+    const scrollTo = (y: number) => {
+      act(() => {
+        Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+        window.dispatchEvent(new Event('scroll'));
+      });
+    };
+    expect(header?.getAttribute('data-scrolled')).toBe('false');
+    scrollTo(79);
+    expect(header?.getAttribute('data-scrolled')).toBe('false');
+    scrollTo(81);
+    expect(header?.getAttribute('data-scrolled')).toBe('true');
+    scrollTo(0);
     expect(header?.getAttribute('data-scrolled')).toBe('false');
   });
 });

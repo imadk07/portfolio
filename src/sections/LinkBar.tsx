@@ -31,8 +31,8 @@ export function LinkBar() {
         href="#hero"
         className="inline-flex min-h-11 items-center font-serif text-h3 text-text hover:text-link"
       >
-        <span aria-hidden="true">{content.name}</span>
-        <span className="sr-only">{content.ui.homeLabel}</span>
+        {content.name}
+        <span className="sr-only">, {content.ui.homeLabel}</span>
       </a>
       <nav aria-label={content.ui.navLabel}>
         <ul className="flex items-center gap-1 md:gap-6">
