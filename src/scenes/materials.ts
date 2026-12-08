@@ -102,6 +102,7 @@ export function createChromeMaterial(level: QualityLevel): MeshPhysicalMaterial 
     // three multiplies roughness by the map's G channel, so 1 lets the map carry the 0.12 to 0.26 range.
     roughness: 1,
     roughnessMap: brushedTexture(),
+    envMapIntensity: 1.6,
   });
 }
 
@@ -115,8 +116,19 @@ export type GlassPreset =
       backside: false;
       roughness: number;
       ior: number;
+      envMapIntensity: number;
     }
-  | { kind: 'physical'; transmission: 1; roughness: number; thickness: number; ior: number };
+  | {
+      kind: 'physical';
+      transmission: 1;
+      roughness: number;
+      thickness: number;
+      ior: number;
+      envMapIntensity: number;
+      clearcoat: number;
+      clearcoatRoughness: number;
+      specularIntensity: number;
+    };
 
 /**
  * Glass per level (DESIGN 5.3 and 5.6). Phones always get MeshPhysicalMaterial
@@ -124,7 +136,20 @@ export type GlassPreset =
  */
 export function glassPreset(level: QualityLevel, phone: boolean): GlassPreset {
   if (phone || level === 'low') {
-    return { kind: 'physical', transmission: 1, roughness: 0.05, thickness: 0.4, ior: 1.5 };
+    // Clearcoat and full specular give the cheap glass the crisp second highlight it otherwise lacks.
+    return {
+      kind: 'physical',
+      transmission: 1,
+      roughness: 0.05,
+      thickness: 0.4,
+      // A denser glass than the transmission path: more Fresnel and a stronger bend, so the
+      // facets still read without MeshTransmissionMaterial's extra pass.
+      ior: 1.7,
+      envMapIntensity: 3,
+      clearcoat: 1,
+      clearcoatRoughness: 0.04,
+      specularIntensity: 1,
+    };
   }
   const high = level === 'high';
   return {
@@ -132,10 +157,12 @@ export function glassPreset(level: QualityLevel, phone: boolean): GlassPreset {
     samples: high ? 6 : 4,
     resolution: high ? 512 : 256,
     thickness: 0.4,
-    chromaticAberration: 0.04,
+    // Chromatic aberration only where there are samples to spare.
+    chromaticAberration: high ? 0.04 : 0,
     backside: false,
     roughness: 0.05,
     ior: 1.5,
+    envMapIntensity: 1.4,
   };
 }
 

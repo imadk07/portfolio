@@ -44,6 +44,7 @@ export function Studio() {
     <Environment resolution={256} frames={QUALITY_PRESETS[level].envFrames}>
       <group ref={strips}>{byRole('strip')}</group>
       <group ref={overhead}>{byRole('overhead')}</group>
+      {byRole('key')}
       {byRole('rim')}
     </Environment>
   );

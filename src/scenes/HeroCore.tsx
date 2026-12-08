@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { MeshTransmissionMaterial, useGLTF } from '@react-three/drei';
 import { Mesh, type Group } from 'three';
 import { createChromeMaterial, glassPreset, trackTransmission } from './materials';
 import { phone } from './quality';
 import { driftOffset } from './lighting';
 import { useQualityLevel } from './useQuality';
+import { GlowCard } from './GlowCard';
 
 export const HERO_CORE_URL = '/models/hero_core.glb';
 
 /** Ring diameter in CSS pixels: about the portrait medallion plus its glow (DESIGN 4.2). */
 const RING_PX = { desktop: 360, phone: 150 } as const;
+/** Glow card depth behind the ring, in ring units, and the camera's distance from z = 0. */
+const CARD_DEPTH = 0.9;
+const CAMERA_Z = 4;
 
 /**
  * Where the ring sits until the portrait projection lands (feat/particles-hero):
@@ -45,6 +49,7 @@ function Glass() {
         backside={glass.backside}
         roughness={glass.roughness}
         ior={glass.ior}
+        envMapIntensity={glass.envMapIntensity}
         anisotropicBlur={0.1}
         distortion={0}
         color="#f4f1ff"
@@ -57,6 +62,10 @@ function Glass() {
       roughness={glass.roughness}
       thickness={glass.thickness}
       ior={glass.ior}
+      envMapIntensity={glass.envMapIntensity}
+      clearcoat={glass.clearcoat}
+      clearcoatRoughness={glass.clearcoatRoughness}
+      specularIntensity={glass.specularIntensity}
       color="#f4f1ff"
     />
   );
@@ -71,18 +80,26 @@ export function HeroCore() {
   const { nodes } = useGLTF(HERO_CORE_URL, false, true);
   const level = useQualityLevel();
   const group = useRef<Group>(null);
+  const ring = useRef<Group>(null);
+  const card = useRef<Mesh>(null);
+  // The phone ring is small, so give its glow a little more reach around it.
+  const narrow = useThree((s) => s.size.width < 768);
 
   const chrome = useMemo(() => createChromeMaterial(level), [level]);
   useEffect(() => () => chrome.dispose(), [chrome]);
 
   useFrame(({ clock, viewport, size }) => {
     const g = group.current;
-    if (!g) return;
+    const r = ring.current;
+    if (!g || !r) return;
     const { x, y, scale } = layout(viewport, size);
     const t = clock.elapsedTime;
     g.position.set(x, y + driftOffset(t, 10, 0.015 * scale), 0);
     g.scale.setScalar(scale);
-    g.rotation.set(driftOffset(t, 12, 0.12, Math.PI / 2), driftOffset(t, 9, 0.22), 0);
+    // The card sits behind the ring, so offset it outwards by the parallax it would
+    // otherwise show; its bright core then lines up with the ring from the camera.
+    card.current?.position.set((x * CARD_DEPTH) / CAMERA_Z, (y * CARD_DEPTH) / CAMERA_Z, -CARD_DEPTH);
+    r.rotation.set(driftOffset(t, 12, 0.12, Math.PI / 2), driftOffset(t, 9, 0.22), 0);
   });
 
   const glass = nodes.HeroCore_Glass;
@@ -93,6 +110,8 @@ export function HeroCore() {
 
   return (
     <group ref={group}>
+      <GlowCard ref={card} size={narrow ? 3.6 : 3.2} />
+      <group ref={ring}>
       {/* Meshopt quantisation stores a scale and offset on each node, so keep the node transforms. */}
       <mesh geometry={glass.geometry} position={glass.position} quaternion={glass.quaternion} scale={glass.scale}>
         <Glass />
@@ -104,6 +123,7 @@ export function HeroCore() {
         quaternion={chromeMesh.quaternion}
         scale={chromeMesh.scale}
       />
+      </group>
     </group>
   );
 }
