@@ -11,7 +11,7 @@
     "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.ts",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
-    "lint": "oxlint --deny-warnings src scripts",
+    "lint": "oxlint --deny-warnings src scripts e2e",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },

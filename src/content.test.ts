@@ -46,6 +46,13 @@ describe('content', () => {
     ]);
   });
 
+  it('has interface labels for the link bar and project cards', () => {
+    expect(content.ui.navLabel).not.toBe('');
+    expect(content.ui.homeLabel).not.toBe('');
+    expect(Object.values(content.ui.projectFields)).toHaveLength(4);
+    expect(content.ui.projectGithub).not.toBe('');
+  });
+
   it('contains no em dash, no phone number and only the one email', () => {
     const all = strings(content);
     expect(all.length).toBeGreaterThan(20);

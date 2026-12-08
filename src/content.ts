@@ -52,6 +52,12 @@ type Content = {
   sections: { about: string; projects: string; stack: string; contact: string };
   captions: { a1: string; a3: string; a4: string; a11: string; a5: string };
   footer: { built: string; sourceLabel: string; sourceHref: string };
+  ui: {
+    navLabel: string;
+    homeLabel: string;
+    projectFields: { problem: string; approach: string; decision: string; result: string };
+    projectGithub: string;
+  };
 };
 
 export const content = {
@@ -123,5 +129,16 @@ export const content = {
     built: 'Built with React, Three.js and real ML.',
     sourceLabel: 'Source on GitHub',
     sourceHref: 'https://github.com/imadk07/portfolio',
+  },
+  ui: {
+    navLabel: 'Site links',
+    homeLabel: 'Back to the top',
+    projectFields: {
+      problem: 'Problem',
+      approach: 'Approach',
+      decision: 'Key decision',
+      result: 'Result',
+    },
+    projectGithub: 'Project on GitHub',
   },
 } satisfies Content;
