@@ -1,3 +1,10 @@
+import { StageGate } from './scenes/StageGate';
+
 export function App() {
-  return <h1>Imad</h1>;
+  return (
+    <>
+      <StageGate />
+      <h1>Imad</h1>
+    </>
+  );
 }
