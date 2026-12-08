@@ -1,0 +1,21 @@
+import { QUALITY_PRESETS, type QualityLevel } from './quality';
+
+export interface EffectSettings {
+  bloom: { luminanceThreshold: 1; mipmapBlur: true; intensity: number; resolutionScale: number };
+  noise: { opacity: 0.04 } | null;
+  toneMapping: 'agx';
+}
+
+/**
+ * The post chain per level (DESIGN 5.5): bloom only above luminance 1, so only
+ * HDR colours such as the signals glow; film grain at 0.04; AgX last. Low has none.
+ */
+export function effectSettings(level: QualityLevel): EffectSettings | null {
+  const p = QUALITY_PRESETS[level];
+  if (!p.post) return null;
+  return {
+    bloom: { luminanceThreshold: 1, mipmapBlur: true, intensity: p.bloomIntensity, resolutionScale: p.bloomResolutionScale },
+    noise: p.grain ? { opacity: 0.04 } : null,
+    toneMapping: 'agx',
+  };
+}

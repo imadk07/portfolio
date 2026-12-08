@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { quality } from './quality';
 import { QualityBridge } from './QualityBridge';
 import { Studio } from './Studio';
+import { Effects } from './Effects';
 
 export default function Stage() {
   const wrapper = useRef<HTMLDivElement>(null);
@@ -17,6 +18,7 @@ export default function Stage() {
         <color attach="background" args={['#100d26']} />
         <QualityBridge wrapper={wrapper} />
         <Studio />
+        <Effects />
       </Canvas>
     </div>
   );
