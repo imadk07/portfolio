@@ -37,13 +37,7 @@ If cwd points at another checkout, you would verify the wrong code. Pick a free 
 ## Drive
 
 1. Gate: `npm run check:all` (typecheck, lint, unit tests, build, bundle budget, copy and privacy checks). Must exit 0.
-2. e2e: `npx playwright test`. The config starts its own server with `npm run build && npm run preview` and reuses anything already on 4173 when not in CI. If another checkout owns 4173 you would test its build. In that case run the suite against your own preview with a throwaway config beside `playwright.config.ts`:
-   ```ts
-   import base from './playwright.config.ts';
-   import { defineConfig } from '@playwright/test';
-   export default defineConfig({ ...base, use: { baseURL: 'http://127.0.0.1:4174' }, webServer: undefined });
-   ```
-   Run `npx playwright test -c playwright.verify.config.ts`, then delete that file. All specs must pass (`e2e/smoke.spec.ts` and `e2e/a11y.spec.ts`, one `chromium` project).
+2. e2e: `npx playwright test`. The config builds, then starts its own `vite preview` on `E2E_PORT` (default 4173) with `--strictPort`, and never reuses a running server. If another checkout owns 4173, the run fails fast instead of testing its build: run `E2E_PORT=4174 npx playwright test`. All specs must pass (`e2e/smoke.spec.ts` and `e2e/a11y.spec.ts`, one `chromium` project).
 3. Screenshots and fps: `node .claude/skills/verify-portfolio/milestone.ts <outDir> [baseURL]`, for example
    `node .claude/skills/verify-portfolio/milestone.ts docs/milestones/foundation http://127.0.0.1:4174`.
    It writes `<section>-1280.png` and `<section>-360.png` for the section ids `hero`, `about`, `projects`, `stack`, `contact` (viewport shots after scrolling each section to the top), prints horizontal overflow per width, then counts `requestAnimationFrame` callbacks for 5 s at 1280x800 and prints the mean fps, the WebGL renderer string and the Chromium version. It needs `@playwright/test` (already a dev dependency) and uses the same SwiftShader flags as the Playwright config.
