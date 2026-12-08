@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findHardcodedCopy, findScenesOutside } from './check-copy.ts';
+import { findEmDashes, findHardcodedCopy, findScenesOutside } from './check-copy.ts';
 
 describe('findHardcodedCopy', () => {
   it('flags literal JSX text and literal accessible-name attributes', () => {
@@ -58,5 +58,16 @@ describe('findScenesOutside', () => {
   ];
   it('reports files outside src/scenes with Canvas or useFrame, tests included', () => {
     expect(findScenesOutside(files)).toEqual(['src/sections/Hero.tsx', 'src/App.test.tsx']);
+  });
+});
+
+describe('findEmDashes', () => {
+  it('reports path:line for each line holding an em dash', () => {
+    const dash = String.fromCharCode(0x2014);
+    const files = [
+      { path: 'docs/a.md', source: `fine\nbad ${dash} here\nfine` },
+      { path: 'src/b.ts', source: 'clean' },
+    ];
+    expect(findEmDashes(files)).toEqual(['docs/a.md:2']);
   });
 });

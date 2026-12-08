@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseAst } from 'vite';
 
@@ -69,12 +69,33 @@ export function findScenesOutside(files: readonly { path: string; source: string
     .map(({ path }) => path);
 }
 
+const EM_DASH = String.fromCharCode(0x2014);
+
+/** `path:line` for every line that holds an em dash. */
+export function findEmDashes(files: readonly { path: string; source: string }[]): string[] {
+  return files.flatMap(({ path, source }) =>
+    source.split('\n').flatMap((line, i) => (line.includes(EM_DASH) ? [`${path}:${i + 1}`] : [])),
+  );
+}
+
+const SKIPPED_DIRS = new Set(['node_modules', '.superpowers', 'dist']);
+
 function* walk(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) yield* walk(path);
+    if (entry.isDirectory()) {
+      if (!SKIPPED_DIRS.has(entry.name)) yield* walk(path);
+    }
     else yield path;
   }
+}
+
+/** Files that must stay free of em dashes: src code and styles, index.html, docs markdown and root markdown. */
+function emDashTargets(): string[] {
+  const root = readdirSync('.').filter((p) => p.endsWith('.md'));
+  const docs = existsSync('docs') ? [...walk('docs')].filter((p) => p.endsWith('.md')) : [];
+  const src = [...walk('src')].filter((p) => /\.(tsx?|css)$/.test(p));
+  return [...src, 'index.html', ...docs, ...root];
 }
 
 if (import.meta.main) {
@@ -87,6 +108,9 @@ if (import.meta.main) {
     for (const text of findHardcodedCopy(source)) problems.push(`hardcoded copy in ${path}: "${text}"`);
   }
   for (const path of findScenesOutside(files)) problems.push(`scene code outside src/scenes/: ${path}`);
+
+  const dashFiles = emDashTargets().map((path) => ({ path, source: readFileSync(path, 'utf8') }));
+  for (const where of findEmDashes(dashFiles)) problems.push(`em dash at ${where}`);
 
   for (const p of problems) console.error(p);
   if (problems.length > 0) process.exit(1);
