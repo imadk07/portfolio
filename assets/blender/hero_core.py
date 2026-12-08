@@ -71,8 +71,46 @@ def build():
     return [glass, chrome]
 
 
+def glow_card() -> None:
+    """Preview only, never exported: the site's glow card (src/scenes/GlowCard.tsx), an
+    emissive radial gradient behind the ring that the glass refracts."""
+    import bpy
+
+    bpy.ops.mesh.primitive_plane_add(size=3.2, location=(0.0, 0.9, 0.0), rotation=(math.pi / 2, 0.0, 0.0))
+    card = bpy.context.active_object
+    card.name = "PreviewGlowCard"
+    mat = bpy.data.materials.new("preview_glow")
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nodes.clear()
+    coord = nodes.new("ShaderNodeTexCoord")
+    centre = nodes.new("ShaderNodeVectorMath")
+    centre.operation = "MULTIPLY_ADD"
+    centre.inputs[1].default_value = (2.0, 2.0, 0.0)
+    centre.inputs[2].default_value = (-1.0, -1.0, 0.0)
+    links.new(coord.outputs["Generated"], centre.inputs[0])
+    grad = nodes.new("ShaderNodeTexGradient")
+    grad.gradient_type = "SPHERICAL"
+    links.new(centre.outputs[0], grad.inputs["Vector"])
+    ramp = nodes.new("ShaderNodeValToRGB")
+    elems = ramp.color_ramp.elements
+    elems[0].position, elems[0].color = 0.0, (*studio.BG_DEEP, 1.0)
+    elems[1].position, elems[1].color = 1.0, (0.3, 0.28, 0.45, 1.0)  # pale lavender core
+    mid = elems.new(0.55)
+    mid.color = (0.05, 0.056, 0.2, 1.0)  # lifted indigo, a little under #4a4f92 in linear
+    edge = elems.new(0.2)
+    edge.color = (0.012, 0.011, 0.04, 1.0)  # close to the canvas colour, as on the site
+    links.new(grad.outputs["Fac"], ramp.inputs["Fac"])
+    emit = nodes.new("ShaderNodeEmission")
+    links.new(ramp.outputs["Color"], emit.inputs["Color"])
+    out = nodes.new("ShaderNodeOutputMaterial")
+    links.new(emit.outputs[0], out.inputs["Surface"])
+    card.data.materials.append(mat)
+
+
 def main() -> None:
     meshes = build()
+    glow_card()
     studio.studio_world()
     studio.camera_at((0.75, -3.1, 0.45), (0.0, 0.0, 0.0), lens=85)
     print("preview:", studio.render_preview("hero_core").relative_to(studio.ROOT))
