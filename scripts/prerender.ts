@@ -10,9 +10,9 @@ const { render } = (await import(pathToFileURL('dist-ssr/entry-server.js').href)
 const app = render();
 if (!app.includes('<h1')) throw new Error('Prerender failed: output has no <h1');
 
-const fonts = readdirSync('dist/assets').filter((f) => /^newsreader-latin-opsz-normal-.*\.woff2$/.test(f));
+const fonts = readdirSync('dist/assets').filter((f) => /^newsreader-opsz-400-subset-.*\.woff2$/.test(f));
 if (fonts.length !== 1) {
-  throw new Error(`Prerender failed: expected one Newsreader Latin woff2 in dist/assets, found ${fonts.length}`);
+  throw new Error(`Prerender failed: expected one Newsreader subset woff2 in dist/assets, found ${fonts.length}`);
 }
 const preload = `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${fonts[0]}" />`;
 
