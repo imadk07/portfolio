@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { content } from './content';
 
+const EM_DASH = String.fromCharCode(0x2014);
+
 function strings(value: unknown): string[] {
   if (typeof value === 'string') return [value];
   if (Array.isArray(value)) return value.flatMap(strings);
@@ -48,7 +50,7 @@ describe('content', () => {
     const all = strings(content);
     expect(all.length).toBeGreaterThan(20);
     for (const s of all) {
-      expect(s).not.toContain('—');
+      expect(s).not.toContain(EM_DASH);
       expect(s).not.toMatch(/\+?\d[\d\s().-]{8,}\d/);
     }
     const emails = all.flatMap((s) => s.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g) ?? []);
