@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A deployable, fully tested skeleton: the whole page's text renders from `src/content.ts` in the theme, an empty 3D stage loads after the text, and CI enforces every gate the later features rely on.
+**Goal:** A fully tested skeleton: the whole page's text renders from `src/content.ts` in the theme, an empty 3D stage loads after the text, and CI enforces every gate the later features rely on.
 
 **Architecture:** Vite builds a React client and a small server entry. A prerender script writes the rendered HTML into `dist/index.html`, so the text is in the HTML at first paint (DESIGN 3.4), and the client hydrates it. After hydration, `StageGate` checks WebGL2 and reduced motion and only then lazy-imports `Stage`, the one R3F canvas. Quality gates are small Node scripts with pure, unit-tested cores.
 
@@ -22,7 +22,7 @@
 
 1. **JavaScript slow or off.** Text must still be there, because it is prerendered. Pinned by `e2e/no-js.spec.ts` (Task 7).
 2. **WebGL2 present but context creation throws or returns null** (blocklisted GPU, lost context). The page must stay text-only with no console error. Pinned by `webgl.test.ts` "returns false when getContext throws" (Task 6).
-3. **Privacy secret missing in CI** (Dependabot or fork PRs get no secrets). The gate must fail loudly, not pass with an empty deny-list. Pinned by `privacy.test.ts` "fails in CI without a deny-list" (Task 8).
+3. **A stray email address in the built bundle** (a library licence comment or a copied example). The only email allowed in shipped files is the contact address. Pinned by `privacy.test.ts` "flags any email except the contact address" (Task 8).
 4. **Late web fonts shifting the layout.** Pinned by the Lighthouse assertion `cumulative-layout-shift <= 0.1` (Task 9).
 5. **In-page links landing under the fixed link bar.** Pinned by `e2e/anchors.spec.ts`: after the scroll cue is clicked, the About heading's top is below the link bar's bottom (Task 7).
 
@@ -269,7 +269,7 @@ These are semantic, readable shells laid out per DESIGN 4.1 and 4.2; later featu
 ### Task 8: Quality-gate scripts
 
 **Files:**
-- Create: `scripts/check-bundle.ts`, `scripts/privacy-check.ts`, `scripts/check-copy.ts`, a `.test.ts` beside each, `.env.example` (`PRIVACY_DENYLIST=`)
+- Create: `scripts/check-bundle.ts`, `scripts/privacy-check.ts`, `scripts/check-copy.ts`, a `.test.ts` beside each
 
 **Interfaces:**
 - Produces:
@@ -280,9 +280,9 @@ export type Manifest = Record<string, { file: string; imports?: string[]; dynami
 export function initialChunkFiles(manifest: Manifest): string[];   // entry plus static imports, recursively
 export const LIMIT_BYTES = 500 * 1024;
 // privacy-check.ts
-export type Finding = { rule: 'phone' | 'postcode' | 'dob' | 'denylist'; match: string; where: string };
-export function scanText(text: string, where: string, denylist: readonly string[]): Finding[];
-export function denylistFromEnv(env: NodeJS.ProcessEnv): { list: string[]; error?: string };
+export const CONTACT_EMAIL = '0x3mad.ai@gmail.com';
+export type Finding = { rule: 'phone' | 'email'; match: string; where: string };
+export function scanText(text: string, where: string): Finding[];
 // check-copy.ts
 export function findHardcodedCopy(tsxSource: string): string[];
 export function findScenesOutside(files: readonly { path: string; source: string }[]): string[];
@@ -290,10 +290,10 @@ export function findScenesOutside(files: readonly { path: string; source: string
 
 - [ ] **Step 1: Failing tests.**
   - bundle: entry importing `a`, `a` importing `b`, entry dynamically importing `c` gives `[entry, a, b]` without `c`.
-  - privacy: `+44 7700 900123` and `07700 900123` are `phone`; `SW1A 1AA` is `postcode`; `03/04/2007` is `dob`; "Imad", "19", "UK" and `#e84773` give no findings; deny-list matching ignores case and matches whole words only; **fails in CI without a deny-list**: `denylistFromEnv({ CI: 'true' })` returns an `error`; locally with no list it returns an empty list and a warning, not an error.
+  - privacy: `+44 7700 900123` and `07700 900123` are `phone`; "Imad", "19", "UK", `#e84773` and a 6-digit hex colour give no findings; `0x3mad.ai@gmail.com` gives no finding; **flags any email except the contact address**: `someone@example.com` is `email`. No secret or environment variable is read.
   - copy: `<p>Hello there</p>` and `aria-label="Open menu"` are flagged; `<p>{content.hook}</p>` and `className="text-body"` are not; a file outside `src/scenes/` that contains `<Canvas` or `useFrame(` is reported.
 - [ ] **Step 2:** Run. Expected: FAIL.
-- [ ] **Step 3:** Implement the cores, then each CLI under `if (import.meta.main)`. The bundle CLI gzips each initial file from `dist/` and fails over the limit, printing the total. The privacy CLI reads `.env.local` if present, scans text files under `src/`, `public/`, `dist/` and the output of `git log --format=%an%n%ae%n%cn%n%ce%n%B`, scans images as Latin-1 bytes for deny-list words (this catches EXIF text), prints findings without echoing deny-list words, and exits 1 on any finding. The copy CLI scans `src/sections/*.tsx` and all of `src/`.
+- [ ] **Step 3:** Implement the cores, then each CLI under `if (import.meta.main)`. The bundle CLI gzips each initial file from `dist/` and fails over the limit, printing the total. The privacy CLI scans text files under `src/`, `public/` and `dist/` (skipping `src/**/*.test.ts`, which hold the test fixtures) and exits 1 on any finding. It needs no secret. Imad decided on 8 December 2026 that no private deny-list is used. The copy CLI scans `src/sections/*.tsx` and all of `src/`.
 - [ ] **Step 4:** Run tests, then `npm run build && npm run check:bundle && npm run check:copy && npm run check:privacy`. Expected: all PASS; the bundle total printed is under 500 KB.
 - [ ] **Step 5:** Commit `feat(ci): add bundle, privacy and copy gates`.
 
@@ -311,35 +311,25 @@ Action pins (re-check with `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`
 | actions/upload-artifact | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
 | treosh/lighthouse-ci-action | 12.6.2 | `3e7e23fb74242897f95c0ba9cabad3d0227b9b18` |
 | gitleaks/gitleaks-action | v3.0.0 | `e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e` |
-| hashicorp/setup-terraform | v4.0.1 | `dfe3c3f87815947d99a8997f908cb6525fc44e9e` |
 
-- [ ] **Step 1:** `ci.yml`, `on: pull_request` and `push: branches: [main]`, top-level `permissions: contents: read`, `concurrency` cancelling stale PR runs. Job `checks` (Node from `.nvmrc`, `npm ci`), steps in DESIGN 10.3 order: typecheck, lint, test, build, check:bundle, Lighthouse (`configPath: ./lighthouserc.json`, `uploadArtifacts: true`, never `temporaryPublicStorage`), `npx playwright install --with-deps chromium` then test:e2e with the report uploaded as an artifact, check:privacy with `PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}`, check:copy, `npm audit --audit-level=high`, gitleaks (`fetch-depth: 0`). Job `infra`: `terraform fmt -check -recursive`, `terraform init -backend=false`, `terraform validate` in `infra/`.
+- [ ] **Step 1:** `ci.yml`, `on: pull_request` and `push: branches: [main]`, top-level `permissions: contents: read`, `concurrency` cancelling stale PR runs. Job `checks` (Node from `.nvmrc`, `npm ci`), steps in DESIGN 10.3 order: typecheck, lint, test, build, check:bundle, Lighthouse (`configPath: ./lighthouserc.json`, `uploadArtifacts: true`, never `temporaryPublicStorage`), `npx playwright install --with-deps chromium` then test:e2e with the report uploaded as an artifact, check:privacy (no secrets anywhere in CI), check:copy, `npm audit --audit-level=high`, gitleaks (`fetch-depth: 0`).
 - [ ] **Step 2:** `lighthouserc.json`: `staticDistDir: ./dist`, 3 runs, default mobile preset with simulated 4G; assertions `categories:accessibility >= 0.9`, `largest-contentful-paint <= 2000`, `cumulative-layout-shift <= 0.1`, all at `error`.
 - [ ] **Step 3:** `dependabot.yml`: `npm` and `github-actions`, weekly, grouped minor and patch updates.
 - [ ] **Step 4:** Check locally: `grep -nE 'uses: [^@]+@[^0-9a-f]' .github/workflows/*.yml` prints nothing (every `uses:` is a SHA), and `grep -n pull_request_target .github -r` prints nothing.
 - [ ] **Step 5:** Commit `ci: add CI with type, lint, test, build, bundle, Lighthouse, e2e, privacy, audit and secret scans`, push, open the draft PR, and watch the first run.
 
-### Task 10: Terraform and deploy workflow
+### Task 10: Moved to feat/resilience
 
-**Files:**
-- Create: `infra/versions.tf`, `infra/backend.tf`, `infra/main.tf`, `infra/iam.tf`, `infra/budget.tf`, `infra/variables.tf`, `infra/outputs.tf`, `infra/.terraform.lock.hcl`, `infra/backend.hcl.example`, `infra/README.md`, `.github/workflows/deploy.yml`
-
-- [ ] **Step 1:** `versions.tf`: `required_version = ">= 1.10"`, AWS provider pinned to the newest release at least 7 days old, plus an aliased `us-east-1` provider. `backend.tf`: partial `s3` backend with `key = "portfolio/terraform.tfstate"`, `use_lockfile = true`, `encrypt = true`; bucket and region come from the git-ignored `backend.hcl`.
-- [ ] **Step 2:** `main.tf`: private bucket with all public access blocked, `BucketOwnerEnforced`, SSE-S3 and versioning; Origin Access Control (`sigv4`, always); bucket policy allowing only `cloudfront.amazonaws.com` with `AWS:SourceArn` equal to the distribution; distribution with `default_root_object = "index.html"`, `redirect-to-https`, HTTP/2 and HTTP/3, `PriceClass_100`, the managed `CachingOptimized` policy, and a response headers policy carrying exactly the four headers and the CSP string from DESIGN 9.
-- [ ] **Step 3:** `iam.tf`: `data "aws_iam_openid_connect_provider"` for `token.actions.githubusercontent.com` (made by hand); role trusted only for `sub = "repo:imadk07/portfolio:ref:refs/heads/main"` and `aud = "sts.amazonaws.com"`; inline policy allowing `s3:ListBucket` on the bucket, `s3:PutObject` and `s3:DeleteObject` on its objects, and `cloudfront:CreateInvalidation` on the distribution, nothing else. `budget.tf`: a $1 monthly cost budget emailing `var.budget_email` (default `0x3mad.ai@gmail.com`) at 80% actual and 100% forecast. Outputs: bucket name, distribution id, distribution domain, role ARN.
-- [ ] **Step 4:** Validate: `terraform -chdir=infra init -backend=false && terraform -chdir=infra validate && terraform fmt -check -recursive infra`. Expected: "Success! The configuration is valid." Commit the generated `.terraform.lock.hcl`.
-- [ ] **Step 5:** `deploy.yml`: on push to `main` and `workflow_dispatch`; job-level `if: vars.AWS_ROLE_ARN != ''`; permissions `id-token: write`, `contents: read`; steps: checkout, Node, `npm ci`, build, `aws-actions/configure-aws-credentials` pinned by SHA with `role-to-assume: ${{ vars.AWS_ROLE_ARN }}`, `aws s3 sync dist s3://$S3_BUCKET --delete` with `public, max-age=31536000, immutable` for `assets/` and `no-cache` for `index.html`, an invalidation of `/*`, then the N10 smoke test: `curl -sSI https://$SITE_DOMAIN/` shows 200 and all four security headers, and `curl -sI http://$SITE_DOMAIN/` shows a 301 to HTTPS.
-- [ ] **Step 6:** `infra/README.md`: the one-time manual steps (state bucket, OIDC provider, `terraform apply`, setting `AWS_ROLE_ARN`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID` and `SITE_DOMAIN` as repository variables) with the exact commands.
-- [ ] **Step 7:** Commit `feat(infra): add Terraform for S3, CloudFront, OIDC deploy role and budget, plus deploy workflow`.
+Imad deferred hosting to the end stage. The Terraform and deploy task now lives in `docs/superpowers/plans/deferred-infra-and-deploy.md`. Nothing in this branch creates AWS resources or a deploy workflow.
 
 ### Task 11: `verify-portfolio` skill, milestone and merge
 
 **Files:**
 - Create: `.claude/skills/verify-portfolio/SKILL.md`, `docs/perf-log.md`, `docs/milestones/foundation/` screenshots
-- Modify: `.claude/launch.json` (add a `preview` configuration on port 4173)
+- Modify: `.claude/launch.json` (keep the `site` entry for the dev server on port 5173; add a `preview` configuration on port 4173)
 
 - [ ] **Step 1:** Use the installed `create-verification-skill` to write `verify-portfolio`: build, preview, run `check:all` and the e2e suite, take screenshots at 1280 and 360 px with `webapp-testing`, log fps to `docs/perf-log.md`.
 - [ ] **Step 2:** Run it. Save `hero`, `about`, `projects`, `stack` and `contact` screenshots at 1280 and 360 px into `docs/milestones/foundation/`, look at every one, and record the frame rate of the empty stage in `docs/perf-log.md`.
 - [ ] **Step 3:** Dispatch `supervisor` and `security-auditor` on the branch. Fix every `CHANGES` finding, one commit each, until both say `APPROVE`.
-- [ ] **Step 4:** Mark the PR ready. When CI is green, apply branch protection on `main` (required checks `checks` and `infra`, `required_linear_history`, no force pushes, no deletions, enforced for admins) with `gh api -X PUT repos/imadk07/portfolio/branches/main/protection`, then `gh pr merge --squash` with the title `feat: foundation scaffold, content, theme, CI and infra`.
+- [ ] **Step 4:** Mark the PR ready. When CI is green, apply branch protection on `main` (required check `checks`, `required_linear_history`, no force pushes, no deletions, enforced for admins) with `gh api -X PUT repos/imadk07/portfolio/branches/main/protection`, then `gh pr merge --squash` with the title `feat: foundation scaffold, content, theme, CI and infra`.
 - [ ] **Step 5:** Confirm the `main` run is green, and show Imad the screenshots for review.
