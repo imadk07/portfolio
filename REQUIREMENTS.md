@@ -1,0 +1,153 @@
+# Portfolio Website: Requirements
+
+Signed off 8 December 2026 by Imad. Phase 1 of the SDLC (requirements). Revised 8 December 2026 with A1 to A11, R5 to R7 and D6 to D16, derived from Imad's visual system prompt; approved by Imad on 8 December 2026 together with docs/DESIGN.md revision 2.
+
+## Purpose and goals
+
+The site proves that Imad builds real ML and AI systems, and uses 3D animation to make that proof memorable. A visitor should leave knowing what he builds, how he thinks, and how to reach him.
+
+**Primary audience:** hiring managers and engineers screening for applied ML and AI engineering roles. They scan quickly and look for evidence of judgement: problem framing, data work, metric choice, trade-offs.
+
+**Secondary audience:** engineers and anyone sent the link from a CV or LinkedIn. Recruiters are not a target.
+
+**Goals**
+
+- G1: In under 10 seconds, a visitor knows the name, the role (applied ML and AI engineer) and the hook.
+- G2: In under 2 minutes, a visitor has seen at least 2 real projects and why the key decisions were made.
+- G3: The 3D work signals craft, and each visual explains a real ML concept rather than generic "AI" decoration.
+- G4: A visitor can reach GitHub, LinkedIn or email in one click from anywhere on the page.
+
+**Success measure:** the site is linked from the CV, and an interviewer could pick a project from it to ask about.
+
+## Scope
+
+The site is a single scrolling page with 5 sections and no backend. Anything beyond that waits for version 2.
+
+**In scope (v1)**
+
+- One page, scroll-driven, with a 3D scene behind or alongside the content
+- Static content stored in one data file (projects, stack, links), so text changes never touch 3D code
+- Desktop and mobile layouts
+- A reduced-motion version and a no-WebGL fallback
+
+**Out of scope (v1)**
+
+- Blog, CMS, login, database or contact form backend
+- Multiplayer, physics engines or game-like navigation (spring-back dragging written by hand is allowed)
+- Blender models beyond the scripted assets allowed by R5 (changed by D13)
+- Live in-browser model inference (candidate for v2)
+
+**Privacy rules (hard requirements)**
+
+| Rule | Shown | Not shown |
+| --- | --- | --- |
+| P1 Name | First name only: Imad | Surname |
+| P2 Age | 19 | Date of birth |
+| P3 Work | What he does: builds AI and automation solutions on enterprise systems as an apprentice engineer | Employer or client names |
+| P4 Location | UK | Town, address |
+| P5 Contact | Links to GitHub, LinkedIn, email | Phone number |
+| P6 Projects | Generic descriptions of work projects | Internal data, screenshots or company systems |
+
+## Sections and content
+
+The page has 5 sections in this order: Hero, About, Projects, Stack, Contact. Projects sits before Stack because evidence matters more to the audience than a list of tools.
+
+| ID | Section | Must contain | Priority |
+| --- | --- | --- | --- |
+| S1 | Hero | "Imad", the line "Applied ML and AI engineer", one sentence hook, a scroll cue, the main 3D scene | Must |
+| S2 | About | 3 to 4 sentences: 19, self-taught, apprentice engineer building AI and automation on enterprise systems, aiming at applied ML in production | Must |
+| S3 | Projects | 2 to 4 project cards. Each card: problem, approach, key decision and why, result or metric, stack tags, GitHub link | Must |
+| S4 | Stack | Tools grouped into ML and data, deep learning, AI engineering and agents, web and backend, cloud. Learning items labelled as such | Must |
+| S5 | Contact | GitHub, LinkedIn, email; one line on what he is open to | Must |
+| S6 | Now learning | A short live list (for example PyTorch MLP, then CNN) | Could |
+| S7 | CV download | PDF link with the same privacy rules applied | Could |
+
+**Projects for S3:** 2 projects, shown as placeholder cards in v1. The layout and card format are built now; real content replaces the placeholders when each project is finished.
+
+| ID | Project | What makes it more than a tutorial |
+| --- | --- | --- |
+| PR1 | Predictive maintenance in production | Model served behind an API, alert threshold set by the cost of a missed failure versus a false alarm, drift monitoring, and a write-up of what failed |
+| PR2 | Eval-driven local agent harness | A small local model with native tool calling, built test-first: an eval set is written before the agent, and every change is judged by its score |
+
+**Content rules**
+
+- C1: Every stack item must have been used in at least one listed project or labelled "learning".
+- C2: Each project card states one decision and the reason for it, in one or two sentences.
+- C3: All copy lives in one data file and is plain text, so it can be edited without touching components.
+
+## 3D and animation
+
+Every 3D visual must show a real ML concept that Imad understands, not generic "AI" decoration. Requirements say what each visual must do; the design phase decides how it looks.
+
+| ID | Where | Requirement | Concept shown | Priority |
+| --- | --- | --- | --- | --- |
+| A1 | Hero | A trained MLP (real weights from a toy 2D dataset) that runs a forward pass on the pointer position each frame, lights nodes by activation, sends a pulse on click and boots up node by node on first load | Forward pass through an MLP | Must |
+| A2 | Whole page | One GPGPU particle system that morphs between the network, the loss surface, the attention block and the token cloud as the page scrolls, swirling with curl noise and pushed by the pointer; the camera flies one path through the scene | Visual continuity | Must |
+| A3 | Projects | A loss surface with at least two minima; a click drops a ball that descends by real gradient descent and leaves a trail; a learning-rate slider shows overshoot and divergence; momentum toggle optional | Gradient descent | Must |
+| A4 | Between Projects and Stack | Real attention weights from a small open model for one fixed sentence, stepped through by scroll: tokens, Q K V, scores, scaling, softmax, weighted sum, then heads fanning out; hovering a token highlights its row | Transformer attention | Must |
+| A5 | Stack | One chrome token mesh instanced per tool; the group tilts toward the pointer; pointing at a token draws lines to the tools used with it most; tokens can be dragged and spring back | Tools used together | Should |
+| A6 | Whole page | Custom cursor: a dot in a ring with magnetic, "drag" and "view" states; desktop pointers only; off for touch and reduced motion | UI feedback | Must |
+| A7 | Projects | Clicking a project card flies the camera through a chrome portal into the case-study view | UI feedback | Should |
+| A8 | Cards | Small hover and reveal animations on project cards and links | UI feedback | Should |
+| A9 | Whole page | Sound, off by default | Atmosphere | Could |
+| A10 | Whole page | An easter egg key combination | Delight | Could |
+| A11 | Attention block | A toggle that shows grouped-query attention, where heads share keys and values | Grouped-query attention | Should |
+
+**Animation rules**
+
+- R1: Text must stay readable over any 3D scene (contrast checked).
+- R2: No animation blocks reading. Content appears within 1 second of a section entering view.
+- R3: Scenes are built from code (geometry, particles, shaders); hand-shaped objects may come from Blender under R5 and R7 (changed by D13).
+- R4: Each 3D concept gets one plain-language caption, so non-ML visitors still understand it.
+- R5: Blender assets come only from committed Python scripts run headless; each model is at most 200 KB and all models together at most 1 MB; no models, textures, HDRIs or add-ons are downloaded.
+- R6: Build order: the look and lighting, the particle system with the hero, the loss surface, the attention block, the cursor, then the Should and Could items.
+- R7: Anything that shows maths or data is generated in code from real computations; Blender is used only where hand-shaped geometry looks clearly better.
+
+## Non-functional requirements
+
+Performance comes first: a slow 3D site loses visitors faster than a plain one. Each target below is testable.
+
+| ID | Area | Requirement | How it is checked |
+| --- | --- | --- | --- |
+| N1 | Frame rate | At least 50 fps on a mid-range laptop, at least 30 fps on a mid-range phone | Browser performance panel, real phone |
+| N2 | Adaptive quality | Quality (pixel ratio, particle count, effects) drops automatically when frame rate falls | Throttle CPU in dev tools |
+| N3 | Load | Text content readable in under 2 seconds on 4G; 3D loads after text | Lighthouse, network throttling |
+| N4 | Bundle | Initial JavaScript under 500 KB gzipped | Build output |
+| N5 | Reduced motion | With reduced motion on, show a single static frame and no scroll animation | OS setting toggled |
+| N6 | Fallback | Without WebGL, the page still shows all content with a static image | WebGL disabled in browser |
+| N7 | Accessibility | Keyboard navigable, visible focus, text contrast at WCAG AA, images and canvas have text alternatives | Lighthouse accessibility score of 90 or more |
+| N8 | Responsive | Works from 360 px wide phones to 2560 px wide screens | Dev tools device modes |
+| N9 | SEO and sharing | Page title, description and a share image for LinkedIn and other link previews | Link preview check |
+| N10 | Hosting | Static hosting with HTTPS on Vercel or on S3 with CloudFront (chosen in design); custom domain optional | Live URL |
+| N11 | Maintainability | Content in one data file; each 3D scene in its own component | Code review |
+
+## Acceptance criteria
+
+Version 1 is done when every Must requirement passes its check and these hold:
+
+- [ ] All 5 Must sections (S1 to S5) are live with real content; only the 2 S3 project cards may be placeholders
+- [ ] Privacy rules P1 to P6 pass a final read-through
+- [ ] A1 and A2 work on desktop and on a real phone
+- [ ] N1, N3, N5, N6 and N7 pass their checks
+- [ ] The site is deployed at a public URL and linked from the CV
+
+## Decisions
+
+| ID | Decision |
+| --- | --- |
+| D1 | Primary audience: ML and AI engineering hiring managers. Recruiters are not a target |
+| D2 | Projects: PR1 predictive maintenance in production and PR2 eval-driven local agent harness; placeholder cards in v1 |
+| D3 | Location shown as "UK" |
+| D4 | v1 deadline: live at a public URL by 31 January 2027 |
+| D5 | Hosting: Vercel or S3 with CloudFront, chosen in design; no domain name yet |
+| D6 | Visual direction A, Portrait: palette from Imad's GitHub avatar, serif name, avatar in a crimson ring linking to GitHub |
+| D7 | Overrides C1 and the learning labels in S4: every Stack tool is listed as one Imad uses; S6 is dropped from v1 |
+| D8 | P1 covers the site and the repo; the contact email is the surname-free 0x3mad.ai@gmail.com; LinkedIn may show the surname |
+| D9 | Hosting: S3 plus CloudFront with Terraform on Imad's AWS account (settles D5) |
+| D10 | Stack shown as 3D tool tokens with co-usage lines (now A5) |
+| D11 | Look: dark studio, glass and chrome, Lightformer lighting, at most 2 transmission objects, AgX tone mapping, materials set in code |
+| D12 | One GPGPU particle system for the whole page: 65,536 particles on desktop, 16,384 on phones; WebGL2 for v1 |
+| D13 | Blender for the hero core, stack token, case-study portal and optional plinth only, from headless scripts; Blender MCP not used |
+| D14 | Interactions run real ML: trained MLP weights, real gradient descent, real attention from SmolLM2-135M |
+| D15 | Selective bloom and light grain, lowered or off on phones |
+| D16 | The custom cursor is a Must (A6) |

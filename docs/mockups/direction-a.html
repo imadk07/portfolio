@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A: The forward pass ends in the eye</title>
+<style>
+  :root {
+    --night: #17152d; --abyss: #100d26; --indigo: #353e73; --plum: #281f32;
+    --smoke: #716d82; --mist: #cabdc4; --text: #ece6ee; --muted: #a9a2b8;
+    --geass: #e84773; --rose: #f95988;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--abyss); color: var(--text); }
+  body { font: 400 1.0625rem/1.65 var(--serif); }
+  a { color: var(--rose); text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; border-radius: 2px; }
+
+  .hero {
+    min-height: 100svh; position: relative; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center; padding: clamp(1.5rem, 5vw, 5rem);
+    background:
+      radial-gradient(60% 50% at 72% 45%, #2a2f5e 0%, transparent 70%),
+      linear-gradient(180deg, var(--night) 0%, var(--abyss) 100%);
+  }
+  .net { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .net line { stroke: var(--smoke); stroke-opacity: 0.28; stroke-width: 1; }
+  .net circle { fill: var(--mist); fill-opacity: 0.55; }
+  .net .hot { stroke: var(--geass); stroke-opacity: 0.95; stroke-width: 1.6;
+              stroke-dasharray: 6 400; animation: pulse 3.2s linear infinite; }
+  @keyframes pulse { from { stroke-dashoffset: 406; } to { stroke-dashoffset: 0; } }
+
+  .copy { position: relative; z-index: 1; max-width: 34rem; }
+  h1 { font: 400 clamp(4.5rem, 14vw, 10rem)/0.9 var(--serif); letter-spacing: -0.02em; }
+  .role { font: 500 clamp(1.05rem, 2vw, 1.35rem)/1.3 var(--sans); color: var(--mist); margin-top: 1.25rem; }
+  .hook { font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.55; margin-top: 1.5rem; max-width: 30ch; }
+  .cue { display: inline-block; margin-top: 3rem; font: 500 0.95rem var(--sans); color: var(--muted); }
+
+  .medallion { position: relative; z-index: 1; justify-self: center; text-align: center; text-decoration: none; color: var(--muted); }
+  .ring { width: clamp(11rem, 24vw, 19rem); aspect-ratio: 1; border-radius: 50%; padding: 6px;
+          background: conic-gradient(from 210deg, var(--geass), var(--plum) 35%, var(--indigo) 70%, var(--geass));
+          box-shadow: 0 0 60px -10px rgba(232, 71, 115, 0.45); }
+  .ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; border: 3px solid var(--night); }
+  .medallion span { display: block; margin-top: 1rem; font: 500 0.95rem var(--sans); }
+  .medallion:hover span, .medallion:focus-visible span { color: var(--rose); }
+  .caption { position: absolute; z-index: 1; left: clamp(1.5rem, 5vw, 5rem); bottom: 1.5rem;
+             font: 400 0.875rem/1.5 var(--sans); color: var(--muted); max-width: 46ch; }
+
+  .projects { padding: clamp(3rem, 8vw, 7rem) clamp(1.5rem, 5vw, 5rem); background: var(--abyss); }
+  .projects h2 { font: 400 clamp(2.25rem, 5vw, 3.5rem)/1.1 var(--serif); }
+  .card { margin-top: 2.5rem; max-width: 46rem; padding: 2rem 2rem 2rem 2.25rem;
+          background: linear-gradient(160deg, #221f3d, #1a1832); border: 1px solid #2f2b4b; border-radius: 4px; }
+  .card h3 { font: 400 1.75rem/1.2 var(--serif); }
+  .status { font: 500 0.9rem var(--sans); color: var(--muted); margin-top: 0.35rem; }
+  dl { margin-top: 1.5rem; display: grid; grid-template-columns: 9rem 1fr; gap: 0.9rem 1.5rem; }
+  dt { font: 600 0.95rem/1.65 var(--sans); color: var(--mist); }
+  dd { max-width: 60ch; }
+  .decision { border-left: 2px solid var(--geass); padding-left: 1rem; margin-left: -1.1rem; }
+  .tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.75rem; font: 500 0.875rem var(--sans); }
+  .tags li { padding: 0.2rem 0.7rem; border: 1px solid #3a3658; border-radius: 999px; color: var(--mist); }
+  .card .more { display: inline-block; margin-top: 1.5rem; font: 500 0.95rem var(--sans); }
+
+  .note { padding: 1.25rem clamp(1.5rem, 5vw, 5rem) 2.5rem; font: 400 0.85rem var(--sans); color: var(--muted); background: var(--abyss); }
+
+  @media (max-width: 760px) {
+    .net { opacity: 0.45; }
+    .hero { grid-template-columns: 1fr; align-content: center; gap: 2.5rem; padding-bottom: 6rem; }
+    .medallion { order: -1; justify-self: start; }
+    .ring { width: 8.5rem; }
+    .medallion span { text-align: left; }
+    dl { grid-template-columns: 1fr; gap: 0.2rem; }
+    dd { margin-bottom: 0.9rem; }
+    .decision { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .net .hot { animation: none; stroke-dasharray: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-labelledby="name">
+    <svg class="net" id="net" aria-hidden="true"></svg>
+    <div class="copy">
+      <h1 id="name">Imad</h1>
+      <p class="role">Applied ML and AI engineer</p>
+      <p class="hook">I build machine learning that holds up in production, and I can explain every decision in it.</p>
+      <a class="cue" href="#work">Scroll to the work</a>
+    </div>
+    <a class="medallion" href="https://github.com/imadk07" aria-label="Imad on GitHub">
+      <div class="ring"><img src="assets/avatar.jpg" alt="" width="400" height="400"></div>
+      <span>github.com/imadk07</span>
+    </a>
+    <p class="caption">A small neural network. Each red pulse is one input travelling forward through the layers to a prediction.</p>
+  </section>
+
+  <section class="projects" id="work" aria-labelledby="work-title">
+    <h2 id="work-title">Projects</h2>
+    <article class="card">
+      <h3>Predictive maintenance in production</h3>
+      <p class="status">In progress</p>
+      <dl>
+        <dt>Problem</dt><dd>Machines fail without warning, and an unplanned stop costs far more than a planned repair.</dd>
+        <dt>Approach</dt><dd>A failure-risk model trained on sensor history, served behind an API, with drift monitoring.</dd>
+        <dt>Key decision</dt><dd class="decision">The alert threshold comes from the cost of a missed failure against the cost of a false alarm, not from accuracy.</dd>
+        <dt>Result</dt><dd>Write-up in progress, including what failed.</dd>
+      </dl>
+      <ul class="tags" aria-label="Stack"><li>Python</li><li>scikit-learn</li><li>FastAPI</li><li>Docker</li></ul>
+      <a class="more" href="https://github.com/imadk07">Code on GitHub</a>
+    </article>
+  </section>
+  <p class="note">Mockup A. Static stand-in for the 3D scene; fonts are Mac system serifs for now. The network's last layer feeds into your portrait, so the forward pass ends in the eye.</p>
+</main>
+<script>
+  // Static SVG stand-in for scene A1: layers feed right, into the portrait.
+  const svg = document.getElementById('net');
+  const draw = () => {
+    const w = innerWidth, h = svg.clientHeight, mobile = w < 760;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const layers = mobile ? [4, 6, 6, 3] : [5, 8, 8, 4];
+    const x0 = mobile ? w * 0.2 : w * 0.38, x1 = mobile ? w * 0.85 : w * 0.66;
+    const pts = layers.map((n, i) => Array.from({ length: n }, (_, j) => [x0 + (x1 - x0) * i / (layers.length - 1), h * (0.2 + 0.55 * (j + 0.5) / n)]));
+    let out = '';
+    const hotPath = [1, 3, 5, 2];
+    pts.slice(0, -1).forEach((a, i) => a.forEach((p, j) => pts[i + 1].forEach((q, k) => {
+      const hot = hotPath[i] === j && hotPath[i + 1] === k;
+      out += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" ${hot ? `class="hot" style="animation-delay:${i * 0.5}s"` : ''}/>`;
+    })));
+    pts.flat().forEach(p => out += `<circle cx="${p[0]}" cy="${p[1]}" r="2.6"/>`);
+    svg.innerHTML = out;
+  };
+  draw(); addEventListener('resize', draw);
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C: Signal</title>
+<style>
+  :root {
+    --night: #17152d; --abyss: #100d26; --indigo: #353e73; --plum: #281f32;
+    --smoke: #716d82; --mist: #cabdc4; --text: #ece6ee; --muted: #a9a2b8;
+    --geass: #e84773; --rose: #f95988;
+    --display: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--abyss); color: var(--text); }
+  body { font: 400 1rem/1.6 var(--sans); }
+  a { color: var(--rose); text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; border-radius: 2px; }
+
+  .hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+          background: linear-gradient(100deg, var(--abyss) 0%, var(--night) 45%, #1d2148 100%); }
+  .copy { padding: clamp(1.5rem, 5vw, 4.5rem); display: flex; flex-direction: column; justify-content: flex-end; gap: 1.25rem; }
+  .sig { display: flex; align-items: center; gap: 0.9rem; text-decoration: none; color: var(--muted); font-size: 0.95rem; width: fit-content; }
+  .sig img { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--night), 0 0 0 3px var(--geass); }
+  .sig:hover, .sig:focus-visible { color: var(--rose); }
+  h1 { font: 700 clamp(5rem, 15vw, 12rem)/0.82 var(--display); letter-spacing: -0.02em; }
+  .role { font: 600 clamp(1.2rem, 2.4vw, 1.6rem)/1.2 var(--display); color: var(--mist); }
+  .hook { max-width: 32ch; font-size: 1.1rem; }
+  .cue { color: var(--muted); font-size: 0.95rem; }
+
+  .stage { position: relative; min-height: 60svh; border-left: 1px solid #2b2850; }
+  .net { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .net line { stroke: var(--smoke); stroke-opacity: 0.22; }
+  .net line.hot { stroke: var(--geass); stroke-opacity: 1; stroke-width: 2; }
+  .net circle { fill: var(--night); stroke: var(--mist); stroke-opacity: 0.6; }
+  .net circle.hot { fill: var(--geass); stroke: var(--rose); }
+  .net text { fill: var(--muted); font: 500 12px var(--sans); }
+  .net .lbl { fill: var(--mist); font: 600 13px var(--sans); }
+  .caption { position: absolute; left: 1.5rem; right: 1.5rem; bottom: 1.25rem; font-size: 0.875rem; color: var(--muted); max-width: 52ch; }
+
+  .projects { padding: clamp(3rem, 7vw, 6rem) clamp(1.5rem, 5vw, 4.5rem); background: var(--abyss); }
+  .projects h2 { font: 700 clamp(2.5rem, 6vw, 4rem)/1 var(--display); }
+  .card { margin-top: 2rem; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem;
+          padding: 2rem; background: var(--night); border-top: 3px solid var(--geass); }
+  .card h3 { font: 700 2rem/1.05 var(--display); }
+  .status { color: var(--muted); font-size: 0.9rem; margin-top: 0.3rem; }
+  .card p.field { margin-top: 1rem; max-width: 60ch; }
+  .card p.field b { color: var(--mist); font-weight: 600; }
+  .why { background: var(--plum); padding: 1.25rem; align-self: start; }
+  .why b { color: var(--rose); font-weight: 600; }
+  .why svg { width: 100%; height: auto; margin-top: 1rem; }
+  .why svg path { fill: none; stroke-width: 2; }
+  .why svg text { fill: var(--muted); font: 500 11px var(--sans); }
+  .tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 1.25rem; color: var(--mist); font-size: 0.9rem; }
+  .more { display: inline-block; margin-top: 1rem; }
+  .note { padding: 1rem clamp(1.5rem, 5vw, 4.5rem) 2.5rem; font-size: 0.85rem; color: var(--muted); background: var(--abyss); }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; }
+    .stage { order: -1; min-height: 46svh; border-left: 0; border-bottom: 1px solid #2b2850; }
+    .card { grid-template-columns: 1fr; padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-labelledby="name">
+    <div class="copy">
+      <a class="sig" href="https://github.com/imadk07" aria-label="Imad on GitHub"><img src="assets/avatar.jpg" alt="" width="400" height="400"><span>github.com/imadk07</span></a>
+      <h1 id="name">Imad</h1>
+      <p class="role">Applied ML and AI engineer</p>
+      <p class="hook">I build machine learning that holds up in production, and I can explain every decision in it.</p>
+      <a class="cue" href="#work">Scroll to the work</a>
+    </div>
+    <div class="stage">
+      <svg class="net" id="net" aria-hidden="true"></svg>
+      <p class="caption">A trained network reading 6 sensor values. The red path is where the strongest signal flows on the way to a failure-risk score.</p>
+    </div>
+  </section>
+
+  <section class="projects" id="work" aria-labelledby="work-title">
+    <h2 id="work-title">Projects</h2>
+    <article class="card">
+      <div>
+        <h3>Predictive maintenance in production</h3>
+        <p class="status">In progress</p>
+        <p class="field"><b>Problem.</b> Machines fail without warning, and an unplanned stop costs far more than a planned repair.</p>
+        <p class="field"><b>Approach.</b> A failure-risk model trained on sensor history, served behind an API, with drift monitoring.</p>
+        <p class="field"><b>Result.</b> Write-up in progress, including what failed.</p>
+        <ul class="tags" aria-label="Stack"><li>Python</li><li>scikit-learn</li><li>FastAPI</li><li>Docker</li></ul>
+        <a class="more" href="https://github.com/imadk07">Code on GitHub</a>
+      </div>
+      <aside class="why" aria-label="Key decision">
+        <p><b>Key decision.</b> The alert threshold comes from the cost of a missed failure against the cost of a false alarm, not from accuracy.</p>
+        <svg viewBox="0 0 240 120" role="img" aria-label="Total cost against alert threshold, lowest at the chosen threshold">
+          <path d="M10 20 C 60 95, 110 100, 130 98 S 200 70, 230 30" stroke="#e84773"/>
+          <path d="M10 108 H 232" stroke="#716d82" stroke-width="1"/>
+          <path d="M128 98 V 108" stroke="#f95988" stroke-dasharray="3 3"/>
+          <text x="10" y="12">Total cost</text><text x="160" y="118">Threshold</text><text x="104" y="92">Chosen</text>
+        </svg>
+      </aside>
+    </article>
+  </section>
+  <p class="note">Mockup C. Static stand-in for the 3D scene; fonts are Mac system fonts for now. Technical and annotated: the visuals carry real numbers from the project.</p>
+</main>
+<script>
+  // Static SVG stand-in for scene A1, annotated with layer roles and activations.
+  const svg = document.getElementById('net');
+  const draw = () => {
+    const w = svg.clientWidth, h = svg.clientHeight;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const layers = [6, 8, 8, 1], names = ['Sensors', 'Hidden 1', 'Hidden 2', 'Risk'];
+    const pts = layers.map((n, i) => Array.from({ length: n }, (_, j) => [w * (0.12 + 0.76 * i / (layers.length - 1)), h * (0.14 + 0.62 * (j + 0.5) / n)]));
+    const hot = [2, 5, 3, 0];
+    let out = '';
+    pts.slice(0, -1).forEach((a, i) => a.forEach((p, j) => pts[i + 1].forEach((q, k) => {
+      const isHot = hot[i] === j && hot[i + 1] === k;
+      out += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" ${isHot ? 'class="hot"' : ''}/>`;
+    })));
+    pts.forEach((layer, i) => {
+      layer.forEach((p, j) => out += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === 3 ? 9 : 5}" ${hot[i] === j ? 'class="hot"' : ''}/>`);
+      out += `<text class="lbl" x="${layer[0][0]}" y="${h * 0.09}" text-anchor="middle">${names[i]}</text>`;
+    });
+    const r = pts[3][0];
+    out += `<text x="${r[0] + 16}" y="${r[1] + 4}">0.83</text>`;
+    svg.innerHTML = out;
+  };
+  draw(); addEventListener('resize', draw);
+</script>
+</body>
+</html>

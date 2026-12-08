@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction B: Through the mist</title>
+<style>
+  :root {
+    --night: #17152d; --abyss: #100d26; --indigo: #353e73; --indigo-2: #2a3f73;
+    --smoke: #716d82; --mist: #cabdc4; --text: #ece6ee; --muted: #a9a2b8;
+    --geass: #e84773; --rose: #f95988;
+    --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--night); color: var(--text); }
+  body { font: 400 1.0625rem/1.6 var(--sans); }
+  a { color: var(--rose); text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; border-radius: 4px; }
+
+  .hero { min-height: 100svh; position: relative; overflow: hidden; display: grid; place-items: center; text-align: center;
+          padding: 4rem 1.25rem 7rem;
+          background: radial-gradient(80% 60% at 50% 30%, var(--indigo-2) 0%, var(--night) 60%, var(--abyss) 100%); }
+  .net { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.7; }
+  .net line { stroke: var(--mist); stroke-opacity: 0.16; }
+  .net circle { fill: var(--mist); fill-opacity: 0.45; }
+  .net .out { fill: var(--geass); fill-opacity: 1; filter: drop-shadow(0 0 8px var(--geass)); animation: glow 2.6s ease-in-out infinite; }
+  @keyframes glow { 50% { fill-opacity: 0.45; } }
+
+  .smoke { position: absolute; left: -20%; right: -20%; height: 38%; border-radius: 50%; filter: blur(40px); pointer-events: none; }
+  .smoke.one { bottom: -12%; background: rgba(202, 189, 196, 0.22); animation: drift 26s ease-in-out infinite alternate; }
+  .smoke.two { top: 8%; height: 22%; background: rgba(113, 109, 130, 0.25); animation: drift 34s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translateX(12%); } }
+
+  .copy { position: relative; z-index: 1; max-width: 40rem; }
+  .avatar { display: inline-block; border-radius: 50%; padding: 3px; background: linear-gradient(140deg, var(--mist), var(--indigo)); }
+  .avatar img { display: block; width: 7.5rem; height: 7.5rem; border-radius: 50%; object-fit: cover; }
+  .avatar:hover, .avatar:focus-visible { background: linear-gradient(140deg, var(--rose), var(--indigo)); }
+  .handle { display: block; margin-top: 0.6rem; font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+  h1 { font: 600 clamp(3.5rem, 11vw, 7rem)/1 var(--sans); letter-spacing: -0.035em; margin-top: 1.5rem; }
+  .role { font-size: clamp(1.1rem, 2.4vw, 1.4rem); color: var(--mist); margin-top: 0.75rem; }
+  .hook { font-size: clamp(1.05rem, 2vw, 1.2rem); color: var(--text); margin: 1.5rem auto 0; max-width: 34ch; }
+  .cue { display: inline-block; margin-top: 2.75rem; color: var(--muted); font-size: 0.95rem; text-decoration: none; }
+  .cue::after { content: ""; display: block; width: 1px; height: 2.5rem; margin: 0.6rem auto 0; background: linear-gradient(var(--mist), transparent); }
+  .caption { position: absolute; z-index: 1; bottom: 1.25rem; left: 50%; transform: translateX(-50%); width: min(90%, 44rem);
+             font-size: 0.875rem; color: var(--muted); }
+
+  .projects { padding: clamp(3rem, 8vw, 6rem) 1.25rem; background: linear-gradient(var(--abyss), var(--night)); }
+  .projects h2 { font: 600 clamp(2rem, 5vw, 3rem)/1.1 var(--sans); letter-spacing: -0.02em; text-align: center; }
+  .card { margin: 2.5rem auto 0; max-width: 44rem; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 20px;
+          background: rgba(202, 189, 196, 0.07); border: 1px solid rgba(202, 189, 196, 0.16);
+          backdrop-filter: blur(14px); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+  .card h3 { font: 600 1.5rem/1.25 var(--sans); }
+  .status { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+  .row { margin-top: 1.25rem; }
+  .row h4 { font: 600 0.95rem var(--sans); color: var(--mist); }
+  .row p { margin-top: 0.2rem; max-width: 62ch; }
+  .row.decision { padding: 1rem 1.1rem; border-radius: 12px; background: rgba(232, 71, 115, 0.09); }
+  .row.decision h4 { color: var(--rose); }
+  .tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; font-size: 0.875rem; }
+  .tags li { padding: 0.2rem 0.75rem; border-radius: 999px; background: rgba(53, 62, 115, 0.6); color: var(--mist); }
+  .more { display: inline-block; margin-top: 1.25rem; }
+  .note { padding: 1rem 1.25rem 2.5rem; font-size: 0.85rem; color: var(--muted); text-align: center; background: var(--night); }
+
+  @media (max-width: 760px) { .net { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .smoke, .net .out { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-labelledby="name">
+    <svg class="net" id="net" aria-hidden="true"></svg>
+    <div class="smoke two" aria-hidden="true"></div>
+    <div class="smoke one" aria-hidden="true"></div>
+    <div class="copy">
+      <a class="avatar" href="https://github.com/imadk07" aria-label="Imad on GitHub"><img src="assets/avatar.jpg" alt="" width="400" height="400"></a>
+      <a class="handle" href="https://github.com/imadk07" tabindex="-1" aria-hidden="true">github.com/imadk07</a>
+      <h1 id="name">Imad</h1>
+      <p class="role">Applied ML and AI engineer</p>
+      <p class="hook">I build machine learning that holds up in production, and I can explain every decision in it.</p>
+      <a class="cue" href="#work">See the work</a>
+    </div>
+    <p class="caption">A neural network seen through the mist. The red node is its prediction, lit by everything before it.</p>
+  </section>
+
+  <section class="projects" id="work" aria-labelledby="work-title">
+    <h2 id="work-title">Projects</h2>
+    <article class="card">
+      <h3>Predictive maintenance in production</h3>
+      <p class="status">In progress</p>
+      <div class="row"><h4>Problem</h4><p>Machines fail without warning, and an unplanned stop costs far more than a planned repair.</p></div>
+      <div class="row"><h4>Approach</h4><p>A failure-risk model trained on sensor history, served behind an API, with drift monitoring.</p></div>
+      <div class="row decision"><h4>Key decision</h4><p>The alert threshold comes from the cost of a missed failure against the cost of a false alarm, not from accuracy.</p></div>
+      <div class="row"><h4>Result</h4><p>Write-up in progress, including what failed.</p></div>
+      <ul class="tags" aria-label="Stack"><li>Python</li><li>scikit-learn</li><li>FastAPI</li><li>Docker</li></ul>
+      <a class="more" href="https://github.com/imadk07">Code on GitHub</a>
+    </article>
+  </section>
+  <p class="note">Mockup B. Static stand-in for the 3D scene; fonts are Mac system fonts for now. Soft, centred and calm: the mist from your avatar drifts over the network.</p>
+</main>
+<script>
+  // Static SVG stand-in for scene A1: a wide, faint network converging on one red output.
+  const svg = document.getElementById('net');
+  const draw = () => {
+    const w = innerWidth, h = svg.clientHeight;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const layers = w < 760 ? [5, 7, 5, 1] : [7, 10, 10, 6, 1];
+    const pts = layers.map((n, i) => Array.from({ length: n }, (_, j) => [w * (0.08 + 0.84 * i / (layers.length - 1)), h * (0.15 + 0.6 * (j + 0.5) / n)]));
+    let out = '';
+    pts.slice(0, -1).forEach((a, i) => a.forEach(p => pts[i + 1].forEach(q => out += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`)));
+    pts.forEach((layer, i) => layer.forEach(p => out += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 7 : 2.4}" ${i === pts.length - 1 ? 'class="out"' : ''}/>`));
+    svg.innerHTML = out;
+  };
+  draw(); addEventListener('resize', draw);
+</script>
+</body>
+</html>
