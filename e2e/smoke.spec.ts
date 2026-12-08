@@ -1,0 +1,59 @@
+import { test, expect, type Page } from '@playwright/test';
+import { content } from '../src/content';
+
+async function expectAllText(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { level: 1, name: content.name })).toBeVisible();
+  for (const title of Object.values(content.sections)) {
+    await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
+  }
+  for (const link of content.links) {
+    await expect(page.getByRole('link', { name: link.label }).first()).toBeVisible();
+  }
+}
+
+test('loads with no console errors or page errors', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  await page.goto('/');
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForLoadState('networkidle');
+  expect(problems).toEqual([]);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the text, sections and links are all present', async ({ page }) => {
+    await page.goto('/');
+    await expectAllText(page);
+  });
+});
+
+test('without WebGL no canvas is mounted and every section shows', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      if (type === 'webgl2' || type === 'webgl') return null;
+      return (original as (...a: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof original;
+  });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expectAllText(page);
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('no canvas is mounted and every section shows', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('canvas')).toHaveCount(0);
+    await expectAllText(page);
+  });
+});

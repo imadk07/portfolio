@@ -24,7 +24,8 @@ These apply to every task in every feature plan.
 - **Copy:** all user-facing strings in `src/content.ts`. No em dashes in copy, docs or messages shown to Imad.
 - **Third-party requests:** none at run time. Fonts, models, decoders and images are self-hosted.
 - **Blender:** headless only, `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python <script>`. The Blender MCP server is never used.
-- **Model download:** `scripts/attention/extract.py` runs only after Imad says go.
+- **Model download:** `scripts/attention/extract.py` runs only after Imad says go. He gave the go-ahead on 8 December 2026.
+- **Tests (D19):** only the ML maths golden tests, one e2e smoke file, one accessibility check, the bundle, privacy and copy gates, and Lighthouse. No tests for basic things such as token values, content shape or a component rendering a string. Time goes into how the site looks and feels.
 - **Skills:** only those already in `.claude/skills/`. Nothing new installed without asking. The project-local `verify-portfolio` skill is written by us in `feat/foundation` and is not an install.
 - **Budgets:** initial JS under 500 KB gzipped (N4); each `.glb` at most 200 KB, all models at most 1 MB (R5); at most 2 transmission objects (D11).
 
@@ -56,8 +57,8 @@ Work may start early in a parallel worktree where files do not overlap, but merg
 
 | Merge | Branch | Covers | Starts alongside |
 | --- | --- | --- | --- |
-| 0 | `feat/foundation` | Scaffold with exact pins, `content.ts` with all copy (DESIGN 7.4), theme tokens (3.1 to 3.4), fonts, link bar, text-only section shells S1 to S5, `scrollState`, `pointerState`, empty lazy `Stage`, WebGL and reduced-motion gate, quality-gate scripts, CI, deploy workflow, Terraform in `infra/`, agents, `verify-portfolio` skill | none |
-| 1 | `feat/look` | Lightformer studio, chrome and glass presets, `Effects.tsx`, quality store (N2 unit test), Blender pipeline, hero core and token models with previews shown to Imad | `feat/ml-data` |
+| 0 | `feat/foundation` | Scaffold with exact pins, `content.ts` with all copy (DESIGN 7.4), theme tokens (3.1 to 3.4), fonts, link bar, text-only section shells S1 to S5, `scrollState`, `pointerState`, empty lazy `Stage`, WebGL and reduced-motion gate, quality-gate scripts, CI, agents, `verify-portfolio` skill | none |
+| 1 | `feat/look` | Lightformer studio, chrome and glass presets, `Effects.tsx`, quality store (N2 unit test), Blender pipeline, hero core and token models; a PNG preview of each model rendered to `docs/previews/` and its path given to Imad | `feat/ml-data` |
 | 1b | `feat/ml-data` | `scripts/mlp/train.py`, `scripts/attention/extract.py` (download waits for Imad), committed JSON, `src/ml/` with golden tests | `feat/look` |
 | 2 | `feat/particles-hero` | GPGPU simulation behind `simulation.ts`, shape 1, A1 network, hero section with portrait and ring, boot sequence, first camera rig | none |
 | 3 | `feat/loss-surface` | A3 surface, ball, trail, learning-rate slider, shape 2, Projects section and cards (no hover polish) | `feat/attention`, `feat/cursor` |
@@ -68,23 +69,24 @@ Work may start early in a parallel worktree where files do not overlap, but merg
 | 8 | `feat/stack-tokens` | A5 instanced chrome tokens, name atlas, co-usage lines, drag springs | none |
 | 9 | `feat/should` | A7 portal and case studies, A8 card and link feedback, A11 grouped-query toggle | none |
 | 10 | `feat/could` | A9 sound, A10 easter egg | none |
-| 11 | `feat/resilience` | Quality presets tuned on real devices, stills for N5 and N6, final performance pass, release audit | none |
+| 11 | `feat/resilience` | Quality presets tuned on real devices, stills for N5 and N6, final performance pass, release audit, then hosting: Terraform in `infra/`, the CI `infra` job, `deploy.yml` and the first deploy (`deferred-infra-and-deploy.md`) | none |
 
 **Every milestone** (end of each branch): the worker uses `webapp-testing` to screenshot every section at 1280 px and 360 px, looks at them, and logs fps in `docs/perf-log.md`. The supervisor reads both before approving.
 
 ## CI/CD (DESIGN 10.3)
 
-- **`ci.yml`**, on every pull request and every push to `main`: `tsc --noEmit`, Oxlint, Vitest, `vite build`, bundle gate, Lighthouse CI, Playwright, privacy gate, `npm audit --audit-level=high`, gitleaks. A second job runs `terraform fmt -check` and `terraform validate` on `infra/`.
-- **`deploy.yml`**, on push to `main`: build, assume the AWS role through OIDC, `aws s3 sync --delete`, CloudFront invalidation, then the N10 smoke test. It skips cleanly until the repository variables `AWS_ROLE_ARN`, `S3_BUCKET` and `CLOUDFRONT_DISTRIBUTION_ID` exist, so `main` stays green before the infrastructure is applied.
+- **`ci.yml`**, on every pull request and every push to `main`: `tsc --noEmit`, Oxlint, Vitest, `vite build`, bundle gate, Lighthouse CI, Playwright, privacy gate, `npm audit --audit-level=high`, gitleaks. CI reads no secrets. The `infra` job joins in `feat/resilience`.
+- **`deploy.yml`** (added in `feat/resilience`, not before): build, assume the AWS role through OIDC, `aws s3 sync --delete`, CloudFront invalidation, then the N10 smoke test.
 - **Dependabot** for npm and GitHub Actions, weekly.
-- **Branch protection on `main`:** required status checks from `ci.yml`, linear history, squash merge only, no force pushes.
+- **Branch protection on `main`:** the required status check from `ci.yml`, linear history, squash merge only, no force pushes.
 
 ## Steps that need Imad
 
-1. Approve this roadmap and the foundation plan.
-2. Confirm creating the public repo `imadk07/portfolio`.
-3. Put the private deny-list (surname, town, employer and client names, comma-separated) in place yourself: `gh secret set PRIVACY_DENYLIST` for Actions, `gh secret set PRIVACY_DENYLIST --app dependabot` so Dependabot PRs pass too, and a git-ignored `.env.local` line `PRIVACY_DENYLIST=...`. Claude never sees or writes these values.
-3b. Approving this plan also approves installing two tools with Homebrew, `hashicorp/tap/terraform` and `gitleaks`, so Terraform's lock file and the secret scan can run locally before CI.
-4. Later, for the first deploy: create the Terraform state bucket and the GitHub OIDC provider by hand (DESIGN 9), then run `terraform apply` in `infra/` with your own AWS credentials, then set the three repository variables from its outputs.
-5. Approve the hero core and token Blender previews (`feat/look`).
-6. Give the go-ahead for the SmolLM2-135M download (`feat/ml-data`).
+Updated 8 December 2026 after Imad's changes: contact is the email `0x3mad.ai@gmail.com` plus the GitHub link (D17 removed the other social link), no deploy until the end stage, and a lighter test suite (D19).
+
+1. Done: approved this roadmap and the foundation plan, and confirmed the public repo `imadk07/portfolio` (created). Terraform and gitleaks were installed with Homebrew.
+2. Look at the site locally whenever you like: the `site` entry in `.claude/launch.json` runs the dev server at http://localhost:5173.
+3. Review the foundation milestone screenshots at 1280 px and 360 px.
+4. Look at the hero core and token Blender previews in `docs/previews/` (`feat/look`).
+5. Done: gave the go-ahead for the SmolLM2-135M download (8 December 2026), so `feat/ml-data` may run it.
+6. At the end stage (`feat/resilience`): create the Terraform state bucket and the GitHub OIDC provider by hand (DESIGN 9), run `terraform apply` in `infra/` with your own AWS credentials, then set the repository variables from its outputs.
