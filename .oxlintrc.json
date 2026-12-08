@@ -1,0 +1,4 @@
+{
+  "plugins": ["react", "typescript", "vitest"],
+  "categories": { "correctness": "error" }
+}
