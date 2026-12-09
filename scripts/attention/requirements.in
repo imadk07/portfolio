@@ -1,5 +1,7 @@
 # Direct dependencies of scripts/attention/extract.py (torch and transformers are the only third-party imports).
 # torch 2.15.0 is from 2026-10-28, transformers 5.24.1 from 2026-11-24.
+# Resolved for macOS on Apple silicon, where this one-off script is run. It never runs in CI.
+# On Linux, torch pulls in extra packages (nvidia, triton), so add --universal before installing there.
 # Regenerate requirements.txt with:
 #   uv pip compile scripts/attention/requirements.in --generate-hashes --exclude-newer 2026-12-01 --python-version 3.13 -o scripts/attention/requirements.txt
 torch==2.15.0
