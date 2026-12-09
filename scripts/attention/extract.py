@@ -1,10 +1,16 @@
 """Extract real attention numbers from SmolLM2-135M for the A4 and A11 scenes.
 
-Runs only with Imad's approval. Needs the packages pinned in
-scripts/attention/requirements.txt, in a venv outside the repository, and a
-temporary Hugging Face cache. Example:
+Model: HuggingFaceTB/SmolLM2-135M, licensed Apache-2.0.
 
-    HF_HOME=/path/to/tmp/hf-home python scripts/attention/extract.py
+This run was approved by Imad and done on 8 December 2026. The model was
+deleted afterwards. To reproduce it:
+
+    1. Create a venv outside the repository.
+    2. pip install --require-hashes -r scripts/attention/requirements.txt
+    3. Set a temporary HF_HOME outside the repository (the script aborts if it
+       is unset or inside the repository):
+           HF_HOME=/path/to/tmp/hf-home python scripts/attention/extract.py
+    4. Delete the temporary HF_HOME afterwards.
 
 Writes public/data/attention.json: the tokens, Q, K and V for one layer, and
 for every head the raw scores, scaled scores, softmax weights and weighted sums.
@@ -14,6 +20,8 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import sys
 from pathlib import Path
 
 import torch
@@ -35,9 +43,21 @@ def r(t: torch.Tensor) -> list:
     return json.loads(json.dumps(out.tolist()).replace("-Infinity", "null"))
 
 
+def check_hf_home() -> None:
+    """Abort unless HF_HOME is set and resolves to a path outside the repository."""
+    hf_home = os.environ.get("HF_HOME")
+    if not hf_home:
+        sys.exit("HF_HOME is not set. Set it to a temporary directory outside the repository.")
+    repo_root = Path(__file__).resolve().parents[2]
+    resolved = Path(hf_home).expanduser().resolve()
+    if resolved == repo_root or repo_root in resolved.parents:
+        sys.exit(f"HF_HOME ({resolved}) is inside the repository ({repo_root}). Use a path outside it.")
+
+
 def main() -> None:
+    check_hf_home()
     torch.manual_seed(0)
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=REVISION, use_fast=True)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=REVISION, use_fast=True, token=False)
     model = AutoModelForCausalLM.from_pretrained(
         MODEL_ID,
         revision=REVISION,
@@ -45,6 +65,7 @@ def main() -> None:
         attn_implementation="eager",
         use_safetensors=True,
         trust_remote_code=False,
+        token=False,
     ).eval()
 
     cfg = model.config
@@ -95,6 +116,7 @@ def main() -> None:
 
     data = {
         "model": MODEL_ID,
+        "license": "Apache-2.0",
         "revision": REVISION,
         "sentence": SENTENCE,
         "layer": LAYER,
