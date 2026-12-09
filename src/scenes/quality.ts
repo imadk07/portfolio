@@ -52,7 +52,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = Ob
     bloomIntensity: 0.5,
     grain: false,
     maxDpr: 1.5,
-    envFrames: Infinity,
+    envFrames: 1,
   }),
   low: Object.freeze({
     particles: 16_384,

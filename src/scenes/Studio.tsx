@@ -10,15 +10,19 @@ const [SLOW = 12, MID = 10, FAST = 8] = [...DRIFT_PERIODS].sort((a, b) => b - a)
 
 /**
  * Lighting built in code (DESIGN 5.3): Lightformer softboxes rendered once into a
- * 256 px environment cube. On High and Medium the cube re-renders every frame so
- * the drifting strips slide across the chrome; Low bakes it once.
+ * 256 px environment cube. On High the cube re-renders every frame so the drifting
+ * strips slide across the chrome; Medium (where phones start) and Low bake it once
+ * and skip the drift, which a baked cube would not show.
  */
 export function Studio() {
   const level = useQualityLevel();
+  const frames = QUALITY_PRESETS[level].envFrames;
+  const drift = frames === Infinity;
   const strips = useRef<Group>(null);
   const overhead = useRef<Group>(null);
 
   useFrame(({ clock }) => {
+    if (!drift) return;
     const t = clock.elapsedTime;
     if (strips.current) {
       strips.current.rotation.y = driftOffset(t, SLOW, 0.35);
@@ -41,7 +45,7 @@ export function Studio() {
     ));
 
   return (
-    <Environment resolution={256} frames={QUALITY_PRESETS[level].envFrames}>
+    <Environment resolution={256} frames={frames}>
       <group ref={strips}>{byRole('strip')}</group>
       <group ref={overhead}>{byRole('overhead')}</group>
       {byRole('key')}
