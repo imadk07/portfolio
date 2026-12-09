@@ -2,7 +2,7 @@
 
 /**
  * Row-wise softmax of `scale * score`. `-Infinity` entries (causal mask) get
- * zero weight. Each row subtracts its maximum first, so large scores are safe.
+ * zero weight, and a row of only `-Infinity` entries returns all zeros. Each row subtracts its maximum first, so large scores are safe.
  */
 export function softmaxRows(matrix: readonly (readonly number[])[], scale = 1): number[][] {
   return matrix.map((row) => {
@@ -10,6 +10,8 @@ export function softmaxRows(matrix: readonly (readonly number[])[], scale = 1): 
     const max = Math.max(...scaled);
     const exps = scaled.map((v) => (v === Number.NEGATIVE_INFINITY ? 0 : Math.exp(v - max)));
     const sum = exps.reduce((a, b) => a + b, 0);
+    // A fully masked row (all -Infinity) has no valid weights: return zeros, not NaN.
+    if (max === Number.NEGATIVE_INFINITY || sum === 0) return exps.map(() => 0);
     return exps.map((e) => e / sum);
   });
 }
