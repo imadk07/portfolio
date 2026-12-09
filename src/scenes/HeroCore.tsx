@@ -84,15 +84,19 @@ export function HeroCore() {
   const card = useRef<Mesh>(null);
   // The phone ring is small, so give its glow a little more reach around it.
   const narrow = useThree((s) => s.size.width < 768);
+  // R3F replaces `size` and `viewport` on resize, so this runs then and not every frame.
+  const size = useThree((s) => s.size);
+  const viewport = useThree((s) => s.viewport);
+  const place = useMemo(() => layout(viewport, size), [viewport, size]);
 
   const chrome = useMemo(() => createChromeMaterial(level), [level]);
   useEffect(() => () => chrome.dispose(), [chrome]);
 
-  useFrame(({ clock, viewport, size }) => {
+  useFrame(({ clock }) => {
     const g = group.current;
     const r = ring.current;
     if (!g || !r) return;
-    const { x, y, scale } = layout(viewport, size);
+    const { x, y, scale } = place;
     const t = clock.elapsedTime;
     g.position.set(x, y + driftOffset(t, 10, 0.015 * scale), 0);
     g.scale.setScalar(scale);
