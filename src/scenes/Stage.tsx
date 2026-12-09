@@ -16,7 +16,6 @@ export default function Stage() {
         camera={{ position: [0, 0, 4], fov: 35, near: 0.1, far: 50 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
-        <color attach="background" args={['#100d26']} />
         <QualityBridge wrapper={wrapper} />
         <Studio />
         <Suspense fallback={null}>
