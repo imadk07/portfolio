@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import data from '../../public/data/attention.json';
-import { softmaxRows } from './attention';
+import { coUsageWeights, softmaxRows } from './attention';
 
 describe('golden: public/data/attention.json', () => {
   const t = data.tokens.length;
@@ -16,6 +16,11 @@ describe('golden: public/data/attention.json', () => {
         row.forEach((w, j) => expect(Math.abs(w - data.weights[head]![i]![j]!)).toBeLessThan(1e-5));
       });
     });
+  });
+
+  it('returns a row of zeros, not NaN, for a fully masked row', () => {
+    expect(softmaxRows([[Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY]])).toEqual([[0, 0]]);
+    expect(coUsageWeights([['a']], ['a'])).toEqual([[0]]);
   });
 
   it('stays finite for large scores', () => {
