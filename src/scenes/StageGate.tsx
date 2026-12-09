@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { hasWebGL2, prefersReducedMotion, shouldMountStage } from '../fallback/webgl';
+import { SceneBoundary } from './SceneBoundary';
 
 const Stage = lazy(() => import('./Stage'));
 
@@ -14,9 +15,12 @@ export function StageGate() {
   }, []);
 
   if (!mount) return null;
+  // The boundary sits outside the chunk load and the Canvas, so any 3D failure leaves the text page up.
   return (
-    <Suspense fallback={null}>
-      <Stage />
-    </Suspense>
+    <SceneBoundary>
+      <Suspense fallback={null}>
+        <Stage />
+      </Suspense>
+    </SceneBoundary>
   );
 }
