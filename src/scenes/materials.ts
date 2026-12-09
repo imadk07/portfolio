@@ -9,7 +9,7 @@ import {
   UnsignedByteType,
   type MeshPhysicalMaterialParameters,
 } from 'three';
-import type { QualityLevel } from './quality';
+import { QUALITY_PRESETS, type QualityLevel } from './quality';
 
 /** Chrome from DESIGN 5.3. The brushed map replaces the flat 0.18 roughness when applied. */
 export const CHROME = Object.freeze({
@@ -152,10 +152,11 @@ export function glassPreset(level: QualityLevel, phone: boolean): GlassPreset {
     };
   }
   const high = level === 'high';
+  const preset = QUALITY_PRESETS[level];
   return {
     kind: 'transmission',
-    samples: high ? 6 : 4,
-    resolution: high ? 512 : 256,
+    samples: preset.glassSamples,
+    resolution: preset.glassResolution,
     thickness: 0.4,
     // Chromatic aberration only where there are samples to spare.
     chromaticAberration: high ? 0.04 : 0,
