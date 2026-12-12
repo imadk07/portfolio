@@ -1,11 +1,16 @@
 import { content } from '../content';
 
-// The scrim keeps text above 4.5:1 over the canvas (DESIGN 3.1): flat on phones where the text
-// spans the width, fading out to the right on wider screens where the text sits in the left column.
+// The scrim keeps text above 4.5:1 over the canvas (DESIGN 3.1). On phones the hero core sits in a
+// top band (DESIGN 4.2: portrait first, then the name), so the scrim is clear over that band, reaches
+// 70% at 14rem, 1rem above the name at 15rem, and holds 70% below. On wider screens the text sits in
+// the left column and the scrim fades out to the right, where the hero core is.
 export function Hero() {
   return (
-    <section id="hero" className="max-md:bg-bg/70 md:bg-linear-to-r md:from-bg/70 md:to-transparent">
-      <div className="mx-auto flex min-h-svh max-w-[76rem] flex-col justify-center px-(--gutter) py-(--section-pad)">
+    <section
+      id="hero"
+      className="max-md:bg-linear-to-b max-md:from-transparent max-md:from-[11rem] max-md:to-bg/70 max-md:to-[14rem] md:bg-linear-to-r md:from-bg/70 md:to-transparent"
+    >
+      <div className="mx-auto flex min-h-svh max-w-[76rem] flex-col justify-center px-(--gutter) py-(--section-pad) max-md:justify-start max-md:pt-60">
         <h1 className="font-serif text-hero text-text">{content.name}</h1>
         <p className="mt-6 font-sans text-lead text-text-secondary">{content.role}</p>
         <p className="mt-6 max-w-[30ch] text-lead text-text">{content.hook}</p>

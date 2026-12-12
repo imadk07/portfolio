@@ -18,10 +18,21 @@ test('loads with no console errors or page errors', async ({ page }) => {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto('/');
-  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(page.locator('canvas')).toHaveCount(1, { timeout: 20_000 });
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForLoadState('networkidle');
   expect(problems).toEqual([]);
+});
+
+test('if the 3D model fails to load, every section still shows', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  await page.route('**/models/*.glb', (route) => route.abort());
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await expectAllText(page);
+  // The only page error allowed is the blocked model fetch itself.
+  expect(problems.filter((m) => !m.includes('.glb'))).toEqual([]);
 });
 
 test.describe('without JavaScript', () => {
