@@ -12,6 +12,7 @@ export const stack = [
       'evaluation harnesses',
       'retrieval (RAG)',
       'local models',
+      'OpenTelemetry',
     ],
   },
   {
@@ -27,13 +28,15 @@ export const stack = [
 export type StackItem = (typeof stack)[number]['items'][number];
 export type Decision = { choice: string; reason: string };
 export type Project = {
-  id: 'pr1' | 'pr2';
+  id: 'pr0' | 'pr1' | 'pr2';
   title: string;
-  status: string;
+  /** Not rendered (D22): the site shows no in-progress wording. */
+  status?: string;
   problem: string;
   approach: string;
   decision: Decision;
-  result: string;
+  /** Omitted until there is a real result to show (D22). */
+  result?: string;
   tags: readonly StackItem[];
   github: string;
 };
@@ -73,9 +76,26 @@ export const content = {
   ],
   projects: [
     {
+      id: 'pr0',
+      title: 'Antumbra: code coverage for AI agents',
+      problem:
+        'Eval suites test what someone imagined. Production agents retry, time out and fall back in ways nobody wrote a test for, so green evals still ship failures.',
+      approach:
+        'Antumbra reads the OpenTelemetry traces a team already has, reduces each run to its sequence of tool calls, and reports what share of production traffic follows paths no eval takes, with the biggest gaps ranked. It runs locally or as a GitHub Action and can fail a build when coverage drops.',
+      decision: {
+        choice:
+          'Report coverage with a 95% confidence interval and an estimate of paths not seen yet, never a bare percentage.',
+        reason:
+          '30 covered runs out of 30 is roughly 89 to 100%, not 100%. A coverage tool that overclaims stops being trusted.',
+      },
+      result:
+        'Two validation studies so far, with honest, mixed results: after a model swap, uncovered paths held most failures, but in the first study low coverage did not predict them. It analyses 100,000 runs in about 5 seconds with no LLM in the loop.',
+      tags: ['Python', 'OpenTelemetry', 'AI agents', 'evaluation harnesses', 'GitHub Actions'],
+      github: 'https://github.com/imadk07/antumbra',
+    },
+    {
       id: 'pr1',
       title: 'Predictive maintenance in production',
-      status: 'In progress',
       problem:
         'Unplanned equipment failures are expensive, and a model that only scores well in a notebook prevents none of them.',
       approach:
@@ -86,21 +106,18 @@ export const content = {
         reason:
           'A missed failure costs far more than an extra inspection, so accuracy alone picks the wrong threshold.',
       },
-      result: 'Metrics and the write-up arrive when the project ships.',
       tags: ['Python', 'scikit-learn', 'FastAPI', 'Docker'],
       github: 'https://github.com/imadk07',
     },
     {
       id: 'pr2',
       title: 'Eval-driven local agent harness',
-      status: 'In progress',
       problem: 'Agent changes are easy to make and hard to judge. Without a score, every tweak is a guess.',
       approach: 'A small local model with native tool calling, built test-first around an eval set.',
       decision: {
         choice: 'Write the eval set before the agent, and judge every change by its score.',
         reason: 'It turns prompt and tool changes into measured experiments instead of opinions.',
       },
-      result: 'Eval scores arrive when the project ships.',
       tags: ['Python', 'LLM tool calling', 'evaluation harnesses', 'local models'],
       github: 'https://github.com/imadk07',
     },

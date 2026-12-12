@@ -62,10 +62,11 @@ The page has 5 sections in this order: Hero, About, Projects, Stack, Contact. Pr
 | S6 | Now learning | A short live list (for example PyTorch MLP, then CNN) | Could |
 | S7 | CV download | PDF link with the same privacy rules applied | Could |
 
-**Projects for S3:** 2 projects, shown as placeholder cards in v1. The layout and card format are built now; real content replaces the placeholders when each project is finished.
+**Projects for S3:** 3 projects. PR0 is live; PR1 and PR2 are shown as placeholder cards in v1. The layout and card format are built now; real content replaces the placeholders when each project is finished.
 
 | ID | Project | What makes it more than a tutorial |
 | --- | --- | --- |
+| PR0 | Antumbra: code coverage for AI agents (github.com/imadk07/antumbra) | Reads a team's existing OpenTelemetry traces and reports what share of production agent runs follow tool-call paths no eval covers, with a confidence interval and the biggest gaps ranked |
 | PR1 | Predictive maintenance in production | Model served behind an API, alert threshold set by the cost of a missed failure versus a false alarm, drift monitoring, and a write-up of what failed |
 | PR2 | Eval-driven local agent harness | A small local model with native tool calling, built test-first: an eval set is written before the agent, and every change is judged by its score |
 
@@ -154,3 +155,6 @@ Version 1 is done when every Must requirement passes its check and these hold:
 | D17 | 8 December 2026: LinkedIn is removed from the site and the docs. The contact links are GitHub and email (0x3mad.ai@gmail.com) only. This changes G4, P5, S5, N9 and D8 |
 | D18 | 8 December 2026: the N3 load budget is Lighthouse mobile LCP of 2.5 s or less, Google's published "good" threshold (web.dev/articles/lcp), instead of 2 s. The hero serif stays preloaded with font-display: swap |
 | D19 | 8 December 2026: tests only where they protect something real: the ML maths golden tests, one e2e smoke file, one accessibility check, the bundle, privacy and copy gates, and Lighthouse. No unit tests for basic things such as token values, content shape or a component rendering a string |
+| D20 | 12 December 2026: Antumbra (PR0, Imad's public repo) is added as the first project card, so S3 has 3 cards. OpenTelemetry is added to the stack under AI engineering and agents |
+| D21 | 12 December 2026: Imad approved the Blender models (hero core and token, previews in `docs/previews/`) and the glass look, including the additions beyond DESIGN 5.3 rev 2: the glow card behind the ring, the front softbox, phone glass at IOR 1.7 with clearcoat, and chromatic aberration on High only. DESIGN 5.3 now describes the approved look |
+| D22 | 12 December 2026: no in-progress wording anywhere on the site. Project cards show no status line, and a card has a Result row only when there is a real result; PR1 and PR2 show none for now. No metrics are invented |
