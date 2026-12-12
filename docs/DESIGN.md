@@ -284,29 +284,34 @@ Rule R7 splits the work. Anything that shows maths or data is generated in code.
 | **A7 Case study portal** | A Blender chrome frame. Clicking "View case study" on a project card flies the camera through the frame into that project's case-study view: a full-viewport panel with the longer write-up from `content.ts`, addressed as `#case/pr1`. | Escape, the back button or "Close" flies back out. Focus moves to the panel heading on open and back to the card on close. | No fly-through; the panel opens directly. | Shorter flight (0.6 s). | none |
 | **A8 Card and link feedback** (previously A5) | DOM feedback. | Cards lift 2px, with a border shift on hover or focus. The decision rule draws in once. Link underlines thicken. | Colour change only. | Same. | none |
 
-### 5.3 The look: studio, glass and chrome (D11)
+### 5.3 The look: studio, glass and chrome (D11, D21)
+
+Imad approved this look, and the Blender models in `docs/previews/`, on 12 December 2026 (D21).
 
 **Studio.**
-- The canvas clears to `--color-bg-deep` (`#100d26`): near-black with the avatar's cool indigo tint.
+- The canvas clears to `--color-bg-deep` (`#100d26`): near-black with the avatar's cool indigo tint. AgX darkens a flat clear colour, so `src/scenes/background.ts` pre-compensates it to land on `#100d26` on screen.
+- A glow card sits behind the hero ring: an opaque plane with a radial lifted-indigo glow, a pale core and one soft vertical bar left of centre. It fades to exactly the clear colour, so it has no visible edge. It gives the glass something bright to bend and split; refracting a near-black background showed nothing. No crimson.
 - The single accent glow is `--color-signal`, used only for signals, active nodes, the cursor and the portrait ring. The lighter `--color-link` is the same hue raised for AA text contrast, and appears only on links and focus rings.
 
 **Lighting.**
 - Lighting is built in code with drei `<Environment resolution={256}>` holding `<Lightformer>` softbox strips:
   - two long vertical strips in `#ece6ee` at intensity 2 to 3, left and right
   - one overhead rectangle at intensity 1.5
+  - one wide, low frontal softbox in `#ece6ee` behind the camera at intensity 1.2, so the chrome band and the front facets have something to mirror
   - one wide indigo `#353e73` panel behind, for a cool rim
 - There is no crimson in the lighting, because the accent stays reserved for signals.
 - No HDRI is downloaded. The 1 MB HDR allowance stays unused unless Lightformers look flat in the first milestone screenshots.
 - The strips drift slowly (8 to 12 s cycles), so reflections move across the chrome.
 
 **Chrome.**
-- `MeshPhysicalMaterial` with metalness 1, roughness 0.18, clearcoat 1 and clearcoat roughness 0.08.
+- `MeshPhysicalMaterial` with metalness 1, roughness 0.18, clearcoat 1 and clearcoat roughness 0.08, and environment intensity 1.6. Low drops the clearcoat.
 - The brushed look comes from a small tiling noise texture generated at runtime into a `DataTexture` and used as `roughnessMap` (variation 0.12 to 0.26).
 
 **Glass.**
 - drei `MeshTransmissionMaterial` goes on at most two objects at a time: the hero core and, during A7 only, the portal.
-- Settings per the drei docs, which note that low samples and low resolution are faster: desktop samples 6, resolution 512, thickness 0.4, chromatic aberration 0.04, `backside` off.
-- On phones, the glass swaps to `MeshPhysicalMaterial` with `transmission: 1`, roughness 0.05 and thickness 0.4, which avoids the extra render pass ([drei MeshTransmissionMaterial](https://drei.docs.pmnd.rs/shaders/mesh-transmission-material)).
+- Settings per the drei docs, which note that low samples and low resolution are faster. Desktop: thickness 0.4, roughness 0.05, IOR 1.5, environment intensity 1.4, `backside` off. Samples and resolution come from the quality level (High 6 and 512, Medium 4 and 256). Chromatic aberration 0.04 is on High only.
+- On phones, and on Low anywhere, the glass swaps to `MeshPhysicalMaterial` with `transmission: 1`, roughness 0.05, thickness 0.4, IOR 1.7, clearcoat 1, specular intensity 1 and environment intensity 3, which avoids the extra render pass ([drei MeshTransmissionMaterial](https://drei.docs.pmnd.rs/shaders/mesh-transmission-material)). The denser IOR and the clearcoat give the cheaper glass a stronger bend and a crisp second highlight.
+- High re-renders the environment every frame so the drifting strips move in the reflections; Medium and Low bake it once.
 
 **Tone mapping and shadows.**
 - AgX tone mapping with sRGB output. With post-processing on, the renderer uses `NoToneMapping` and a `ToneMapping` effect set to AgX runs last in the `EffectComposer` chain. Without it, the renderer's own `AgXToneMapping` applies.
@@ -689,6 +694,7 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D18 | 8 December 2026: the N3 budget is Lighthouse mobile LCP of 2.5 s or less. See D18 in `REQUIREMENTS.md`. |
 | D19 | 8 December 2026: tests only where they protect something real. See D19 in `REQUIREMENTS.md`. |
 | D20 | 12 December 2026: Antumbra is the first of 3 project cards. See D20 in `REQUIREMENTS.md`. |
+| D21 | 12 December 2026: Imad approved the Blender models (hero core and token) and the glass look: the glow card, the front softbox, phone glass at IOR 1.7 with clearcoat, and chromatic aberration on High only. See section 5.3. |
 
 ## 12. Before launch (outside the code)
 
