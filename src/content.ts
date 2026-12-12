@@ -30,11 +30,13 @@ export type Decision = { choice: string; reason: string };
 export type Project = {
   id: 'pr0' | 'pr1' | 'pr2';
   title: string;
-  status: string;
+  /** Not rendered (D22): the site shows no in-progress wording. */
+  status?: string;
   problem: string;
   approach: string;
   decision: Decision;
-  result: string;
+  /** Omitted until there is a real result to show (D22). */
+  result?: string;
   tags: readonly StackItem[];
   github: string;
 };
@@ -76,7 +78,6 @@ export const content = {
     {
       id: 'pr0',
       title: 'Antumbra: code coverage for AI agents',
-      status: 'Pre-alpha, open source',
       problem:
         'Eval suites test what someone imagined. Production agents retry, time out and fall back in ways nobody wrote a test for, so green evals still ship failures.',
       approach:
@@ -95,7 +96,6 @@ export const content = {
     {
       id: 'pr1',
       title: 'Predictive maintenance in production',
-      status: 'In progress',
       problem:
         'Unplanned equipment failures are expensive, and a model that only scores well in a notebook prevents none of them.',
       approach:
@@ -106,21 +106,18 @@ export const content = {
         reason:
           'A missed failure costs far more than an extra inspection, so accuracy alone picks the wrong threshold.',
       },
-      result: 'Metrics and the write-up arrive when the project ships.',
       tags: ['Python', 'scikit-learn', 'FastAPI', 'Docker'],
       github: 'https://github.com/imadk07',
     },
     {
       id: 'pr2',
       title: 'Eval-driven local agent harness',
-      status: 'In progress',
       problem: 'Agent changes are easy to make and hard to judge. Without a score, every tweak is a guess.',
       approach: 'A small local model with native tool calling, built test-first around an eval set.',
       decision: {
         choice: 'Write the eval set before the agent, and judge every change by its score.',
         reason: 'It turns prompt and tool changes into measured experiments instead of opinions.',
       },
-      result: 'Eval scores arrive when the project ships.',
       tags: ['Python', 'LLM tool calling', 'evaluation harnesses', 'local models'],
       github: 'https://github.com/imadk07',
     },

@@ -9,7 +9,6 @@ export function ProjectCard({ project }: { project: Project }) {
     <article aria-labelledby={titleId} className="rounded-(--radius-card) border border-line bg-surface p-6 md:p-8">
       <header>
         <h3 id={titleId} className="font-serif text-h3 text-text">{project.title}</h3>
-        <p className="mt-1 font-sans text-small text-text-muted">{project.status}</p>
       </header>
       <dl className="mt-6 space-y-5 md:grid md:grid-cols-[9rem_1fr] md:gap-x-6 md:gap-y-5 md:space-y-0">
         <dt className="font-sans text-small text-text-secondary">{fields.problem}</dt>
@@ -21,8 +20,12 @@ export function ProjectCard({ project }: { project: Project }) {
           <p>{project.decision.choice}</p>
           <p className="mt-2 text-text-secondary">{project.decision.reason}</p>
         </dd>
-        <dt className="font-sans text-small text-text-secondary">{fields.result}</dt>
-        <dd className="text-body text-text">{project.result}</dd>
+        {project.result ? (
+          <>
+            <dt className="font-sans text-small text-text-secondary">{fields.result}</dt>
+            <dd className="text-body text-text">{project.result}</dd>
+          </>
+        ) : null}
       </dl>
       <ul className="mt-6 flex flex-wrap gap-2 font-sans text-small">
         {project.tags.map((tag) => (

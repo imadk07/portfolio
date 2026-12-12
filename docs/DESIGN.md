@@ -695,6 +695,7 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D19 | 8 December 2026: tests only where they protect something real. See D19 in `REQUIREMENTS.md`. |
 | D20 | 12 December 2026: Antumbra is the first of 3 project cards. See D20 in `REQUIREMENTS.md`. |
 | D21 | 12 December 2026: Imad approved the Blender models (hero core and token) and the glass look: the glow card, the front softbox, phone glass at IOR 1.7 with clearcoat, and chromatic aberration on High only. See section 5.3. |
+| D22 | 12 December 2026: no in-progress wording on the site; project cards drop the status line and show a Result row only for real results. See D22 in `REQUIREMENTS.md`. |
 
 ## 12. Before launch (outside the code)
 
