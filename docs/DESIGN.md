@@ -189,7 +189,7 @@ Desktop                                              Phone (360)
 | Paragraph, 60ch                        .                     |   | Paragraph        |
 ```
 
-**S3 Projects.** A title, then 2 cards stacked in one column (max 46rem). The loss surface (A3) is visible beside the cards on desktop. On phones it sits as a 40vh band above the cards, and the cards have solid backgrounds.
+**S3 Projects.** A title, then 3 cards stacked in one column (max 46rem), Antumbra first (D20). The loss surface (A3) is visible beside the cards on desktop. On phones it sits as a 40vh band above the cards, and the cards have solid backgrounds.
 
 ```
 | Projects                                                     |   | Projects         |
@@ -688,6 +688,7 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D17 | 8 December 2026: the contact links are GitHub and email only. See D17 in `REQUIREMENTS.md`. |
 | D18 | 8 December 2026: the N3 budget is Lighthouse mobile LCP of 2.5 s or less. See D18 in `REQUIREMENTS.md`. |
 | D19 | 8 December 2026: tests only where they protect something real. See D19 in `REQUIREMENTS.md`. |
+| D20 | 12 December 2026: Antumbra is the first of 3 project cards. See D20 in `REQUIREMENTS.md`. |
 
 ## 12. Before launch (outside the code)
 

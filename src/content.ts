@@ -12,6 +12,7 @@ export const stack = [
       'evaluation harnesses',
       'retrieval (RAG)',
       'local models',
+      'OpenTelemetry',
     ],
   },
   {
@@ -27,7 +28,7 @@ export const stack = [
 export type StackItem = (typeof stack)[number]['items'][number];
 export type Decision = { choice: string; reason: string };
 export type Project = {
-  id: 'pr1' | 'pr2';
+  id: 'pr0' | 'pr1' | 'pr2';
   title: string;
   status: string;
   problem: string;
@@ -72,6 +73,25 @@ export const content = {
     "I'm aiming at applied ML in production: models that are measured, monitored and trusted.",
   ],
   projects: [
+    {
+      id: 'pr0',
+      title: 'Antumbra: code coverage for AI agents',
+      status: 'Pre-alpha, open source',
+      problem:
+        'Eval suites test what someone imagined. Production agents retry, time out and fall back in ways nobody wrote a test for, so green evals still ship failures.',
+      approach:
+        'Antumbra reads the OpenTelemetry traces a team already has, reduces each run to its sequence of tool calls, and reports what share of production traffic follows paths no eval takes, with the biggest gaps ranked. It runs locally or as a GitHub Action and can fail a build when coverage drops.',
+      decision: {
+        choice:
+          'Report coverage with a 95% confidence interval and an estimate of paths not seen yet, never a bare percentage.',
+        reason:
+          '30 covered runs out of 30 is roughly 89 to 100%, not 100%. A coverage tool that overclaims stops being trusted.',
+      },
+      result:
+        'Two validation studies so far, with honest, mixed results: after a model swap, uncovered paths held most failures, but in the first study low coverage did not predict them. It analyses 100,000 runs in about 5 seconds with no LLM in the loop.',
+      tags: ['Python', 'OpenTelemetry', 'AI agents', 'evaluation harnesses', 'GitHub Actions'],
+      github: 'https://github.com/imadk07/antumbra',
+    },
     {
       id: 'pr1',
       title: 'Predictive maintenance in production',
