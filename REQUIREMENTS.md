@@ -14,7 +14,7 @@ The site proves that Imad builds real ML and AI systems, and uses 3D animation t
 
 - G1: In under 10 seconds, a visitor knows the name, the role (applied ML and AI engineer) and the hook.
 - G2: In under 2 minutes, a visitor has seen at least 2 real projects and why the key decisions were made.
-- G3: The 3D work signals craft, and each visual explains a real ML concept rather than generic "AI" decoration.
+- G3: The 3D work signals craft, and each visual is themed on an ML idea rather than generic "AI" decoration.
 - G4: A visitor can reach GitHub or email in one click from anywhere on the page.
 
 **Success measure:** the site is linked from the CV, and an interviewer could pick a project from it to ask about.

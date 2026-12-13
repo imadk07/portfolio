@@ -49,7 +49,7 @@ export const content = {
     stack: "Each tool links to the ones it's used with most. Drag one and let go.",
   },
   footer: {
-    built: 'Built with React, Three.js and real ML.',
+    built: 'Built with Next.js and Three.js.',
     sourceLabel: 'Source on GitHub',
     sourceHref: 'https://github.com/imadk07/portfolio',
   },
