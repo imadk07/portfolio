@@ -16,7 +16,7 @@
 - No em dashes in copy, docs or commit messages. All user-facing strings in `src/content.ts`, including the station names.
 - GSAP 3.15.1 exact (published 4 November 2026), installed with `npm install --save-exact --before=2026-12-01`, under GSAP's standard no-charge licence. No other new npm packages. No Lenis (deferred by D24).
 - Blender headless only: `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python <script>`. Never the Blender MCP server. Primitives only, with nothing downloaded.
-- No KTX-Software install; it waits for Imad. The blockout has no textures.
+- The blockout has no textures. KTX2 (D26) starts in `feat/world-bake`.
 - Budgets: models at most 300 KB per file and 1.5 MB in total (R5 as revised by D24); initial JS under 500 KB gzipped (N4); LCP 2.5 s or less (N3); at most 2 transmission objects (D11).
 - Text first: every section's text stays in the server HTML in reading order and works without JavaScript. Travel spacers have no height unless the world is mounted.
 - Per-frame data through `scrollState`, `pointerState` and `quality` only. No React state per frame.

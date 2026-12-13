@@ -280,7 +280,7 @@ The line flows from intake north to the training bay, east to the model core, th
 **How it is drawn.**
 - The world is modelled in Blender by committed Python scripts and its lighting is baked into one or two texture atlases. In the browser it uses an unlit material that reads the bake, so it looks lit and costs almost nothing to draw.
 - Only the glass ring (5.3, D21), the model core glass and the chrome tools keep real-time materials.
-- Repeated things (crates, tools, particles) are instanced. Textures are KTX2 if Imad approves installing KTX-Software, otherwise WebP.
+- Repeated things (crates, tools, particles) are instanced. Textures are KTX2 (D26): ETC1S for the baked atlases, UASTC where detail must stay sharp, with the Basis transcoder served from the site. WebP is the fallback if a texture fails to compress well.
 - Hover checks run 30 times a second, not every frame. Rendering pauses behind a project panel (A7) and when the tab is hidden.
 - The first branch, `feat/world-blockout`, builds every station as plain grey primitives so the layout and camera can be judged before anything is detailed.
 
@@ -385,6 +385,12 @@ Materials and lights are all set in code, so they can be tuned live and swapped 
 
 Total for all models: up to 1.5 MB. Baked textures: up to 2 MB, loaded after the hero (D24).
 
+**Textures (D26).**
+- **Tool:** bakes are written as PNG, then compressed to KTX2 by `@gltf-transform/cli` using KTX-Software 4.4.2 (`ktx` and `toktx`). The build script checks the version and stops with a clear message if it differs.
+- **Encoding:** ETC1S for the colour and lighting atlases, UASTC where detail must stay sharp.
+- **Transcoder:** the Basis transcoder (`basis_transcoder.js` and `.wasm`, from the pinned three.js package) is served from `public/decoders/`. No CDN. Its WebAssembly is about 530 KB, fetched only when the first texture loads, after the hero, so it does not count toward N4's initial JavaScript.
+- **CI:** the compressed `.ktx2` and `.glb` outputs are committed, and CI does not install KTX-Software. `scripts/check-models.ts` verifies the KTX2 file signature, the 2 MB budget and that each output matches the source hash recorded when it was built.
+
 **Pipeline (headless only, D13).** The Blender command is `/Applications/Blender.app/Contents/MacOS/Blender`, version 5.2.2 LTS. Its code signature is checked as the Blender Foundation's.
 
 1. Write one Python script per asset in `assets/blender/` (`hero_core.py`, `token.py`, `portal.py`, `plinth.py`) and commit it.
@@ -420,7 +426,7 @@ On phones, bloom runs at half resolution with intensity lowered, and grain is of
 | Bloom and grain | on | bloom at half resolution, grain off | off |
 | Pixel ratio | up to 2 | 1.5 | up to 1.5, set by `AdaptiveDpr` |
 | Models | up to 1.5 MB total, each file 300 KB | same | same files, loaded after text |
-| Baked textures | up to 2 MB (KTX2, or WebP if KTX-Software is not approved) | same | half-resolution atlases |
+| Baked textures | up to 2 MB, KTX2 (D26) | same | half-resolution atlases |
 
 - The drei `PerformanceMonitor` drives the levels: `onDecline` steps down, `onIncline` steps up, and `flipflops={3}` triggers `onFallback`, which locks Low ([drei PerformanceMonitor](https://drei.docs.pmnd.rs/performances/performance-monitor)).
 - Phones start at Medium.
@@ -433,12 +439,25 @@ On phones, bloom runs at half resolution with intensity lowered, and grain is of
 
 Only the initial chunk counts toward N4's 500 KB.
 
-### 5.7 Could items (A9, A10)
+### 5.7 Sound (A9, Should since D25) and the Could item (A10)
 
-- **A9 Sound:** off by default.
-  - A speaker toggle in the link bar turns it on, with the label "Sound off" or "Sound on".
-  - Sounds are synthesised with the Web Audio API, so there are no audio files: a soft tick when a pulse passes a layer, a low tone when the A3 ball settles, and a faint chord when the attention heads fan out.
-  - The choice is remembered in `localStorage`. With reduced motion on, sound stays off.
+- **A9 Sound effects (D25):** effects only. No music and no ambient track.
+  - **Made in code:** every sound is synthesised at run time with the Web Audio API (oscillators, filtered noise and short envelopes), so there are no audio files to download or ship.
+
+  | Sound | When | Length |
+  | --- | --- | --- |
+  | Soft click | Any UI button or link activated | under 80 ms |
+  | Hover tick | The pointer enters a station hotspot (at most one every 120 ms) | under 40 ms |
+  | Whoosh | The camera travels between stations; it follows the travel speed | up to 900 ms |
+  | Chime | The A1 pulse reaches the ring | under 400 ms |
+  | Ball roll | The A3 ball is moving on the surface; it is filtered by speed | under 400 ms per segment |
+  | Scanner beep | A parcel passes the Antumbra gate | under 150 ms |
+  | Metal clink | A chrome tool is touched or dragged | under 200 ms |
+
+  - **Muted by default:** a visible toggle in the link bar reads "Sound off" or "Sound on" and remembers the choice in `localStorage`. The `AudioContext` is created only on the first user gesture after sound is turned on, so nothing ever plays before the visitor interacts.
+  - **Levels:** the master gain is -24 dB, with every sound quiet and short.
+  - **Reduced motion:** the whoosh is skipped, and the other sounds still work when turned on.
+  - **Budget:** under 150 KB for any generated audio. Synthesis ships none.
 - **A10 Easter egg:** typing the letters `overfit` anywhere on the page, outside an input, makes the hero particles snap tightly onto the training points: a model memorising its data. After 3 seconds they relax back, with the caption "Regularised." Escape cancels it. It is keyboard-only, harmless and needs no announcement.
 
 ## 6. Scroll choreography (A2, revised in revision 3 by D24)
@@ -526,7 +545,7 @@ src/
   ml/
     mlp.ts  lossSurface.ts  descent.ts  attention.ts   pure maths, each with *.test.ts
   audio/
-    sound.ts                A9, Web Audio synthesis, off by default
+    sound.ts                A9 sound effects (D25), Web Audio synthesis, muted by default
   fallback/
     webgl.ts  Stills.tsx
 public/
@@ -761,6 +780,8 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D22 | 12 December 2026: no in-progress wording on the site; project cards drop the status line and show a Result row only for real results. See D22 in `REQUIREMENTS.md`. |
 | D23 | 12 December 2026: a per-section camera shot list was proposed; its moves became the moves between stations in D24. |
 | D24 | 13 December 2026: the site becomes one scroll-driven 3D world, a night-time model factory with seven stations. See 5.0, section 6 and D24 in `REQUIREMENTS.md`. |
+| D25 | 13 December 2026: sound effects only, synthesised in code, muted by default. See 5.7. |
+| D26 | 13 December 2026: KTX2 textures with KTX-Software 4.4.2; compressed outputs are committed and CI only verifies them. See 5.4 and D26 in `REQUIREMENTS.md`. |
 
 ## 12. Before launch (outside the code)
 

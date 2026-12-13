@@ -53,7 +53,7 @@ Same stack as now: React, React Three Fiber, GSAP and Blender run headless. Thes
 5. **Clickable stations.** Each station has a hover state and a click that jumps the camera there, with a keyboard-reachable list of the same links for accessibility.
 6. **Project panels.** Opening a project slides a panel over the world, pauses rendering underneath and dims the scene.
 7. **Performance rules from the references.** Instancing for crates, particles and tools; frustum culling; hover checks at 30 per second; render paused behind panels; a phone preset that drops the glass to a cheaper material and lowers resolution.
-8. **Sound, off by default.** A9 is promoted to Should: a quiet ambient hum and small click sounds, with a toggle.
+8. **Sound, off by default.** A9 is promoted to Should: a quiet ambient hum and small click sounds, with a toggle. (Settled by D25: sound effects only, no ambient hum or music.)
 
 What stays as it is: all the text in content.ts, text loading before any 3D, the no-WebGL and reduced-motion fallbacks, the real ML data, CI and the quality gates.
 
@@ -82,7 +82,7 @@ What stays as it is: all the text in content.ts, text loading before any 3D, the
 ## 6. Decisions for Imad
 
 1. ~~The factory or the lab.~~ Decided on 13 December 2026: the model factory.
-2. Whether to install KTX-Software with Homebrew for compressed textures.
-3. Whether sound moves up from Could to Should.
+2. ~~Whether to install KTX-Software for compressed textures.~~ Decided on 13 December 2026: yes, version 4.4.2 from the official Khronos installer (D26).
+3. ~~Whether sound moves up from Could to Should.~~ Decided on 13 December 2026: yes, sound effects only (D25).
 
 Once these are settled, the build session updates DESIGN.md and the roadmap, and starts with the blockout.
