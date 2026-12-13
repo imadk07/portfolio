@@ -8,6 +8,7 @@ import { phone } from './quality';
 import { driftOffset } from './lighting';
 import { useQualityLevel } from './useQuality';
 import { GlowCard } from './GlowCard';
+import type { Vec3 } from './stations';
 
 export const HERO_CORE_URL = '/models/hero_core.glb';
 
@@ -77,7 +78,7 @@ function Glass() {
  * drei's meshopt decoder is three-stdlib's inline WASM, so loading it makes no
  * network request, while Draco's default decoder would come from a Google CDN.
  */
-export function HeroCore() {
+export function HeroCore({ placement }: { placement?: { position: Vec3; scale: number } }) {
   const { nodes } = useGLTF(HERO_CORE_URL, false, true);
   const level = useQualityLevel();
   const group = useRef<Group>(null);
@@ -88,7 +89,14 @@ export function HeroCore() {
   // R3F replaces `size` and `viewport` on resize, so this runs then and not every frame.
   const size = useThree((s) => s.size);
   const viewport = useThree((s) => s.viewport);
-  const place = useMemo(() => layout(viewport, size), [viewport, size]);
+  // With a placement the ring stands in the world (facing +z, toward the camera); without one it stays in screen space.
+  const place = useMemo(
+    () =>
+      placement
+        ? { x: placement.position[0], y: placement.position[1], z: placement.position[2], scale: placement.scale }
+        : { ...layout(viewport, size), z: 0 },
+    [placement, viewport, size],
+  );
 
   const chrome = useMemo(() => createChromeMaterial(level), [level]);
   useEffect(() => () => chrome.dispose(), [chrome]);
@@ -97,13 +105,14 @@ export function HeroCore() {
     const g = group.current;
     const r = ring.current;
     if (!g || !r) return;
-    const { x, y, scale } = place;
+    const { x, y, z, scale } = place;
     const t = clock.elapsedTime;
-    g.position.set(x, y + driftOffset(t, 10, 0.015 * scale), 0);
+    g.position.set(x, y + driftOffset(t, 10, 0.015 * scale), z);
     g.scale.setScalar(scale);
     // The card sits behind the ring, so offset it outwards by the parallax it would
     // otherwise show; its bright core then lines up with the ring from the camera.
-    card.current?.position.set((x * CARD_DEPTH) / CAMERA_Z, (y * CARD_DEPTH) / CAMERA_Z, -CARD_DEPTH);
+    if (placement) card.current?.position.set(0, 0, -CARD_DEPTH);
+    else card.current?.position.set((x * CARD_DEPTH) / CAMERA_Z, (y * CARD_DEPTH) / CAMERA_Z, -CARD_DEPTH);
     r.rotation.set(driftOffset(t, 12, 0.12, Math.PI / 2), driftOffset(t, 9, 0.22), 0);
   });
 
