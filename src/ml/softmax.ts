@@ -1,4 +1,4 @@
-/** A4 and A5: softmax, and the softmax-normalised co-usage weights for the stack tokens. */
+/** A5: softmax, and the softmax-normalised co-usage weights for the stack tokens. */
 
 /**
  * Row-wise softmax of `scale * score`. `-Infinity` entries (causal mask) get

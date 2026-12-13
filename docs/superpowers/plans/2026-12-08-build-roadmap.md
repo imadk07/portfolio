@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement each feature plan task by task. Each feature below gets its own detailed plan, written with superpowers:writing-plans when that feature starts. The first one is `2026-12-08-feat-foundation.md`.
 
-**Goal:** Take the approved design (`docs/DESIGN.md`, revision 2) to a live site on S3 plus CloudFront by 31 January 2027, one reviewed feature branch at a time.
+**Goal:** Take the approved design (`docs/DESIGN.md`, revision 3) to a live site on S3 plus CloudFront by 31 January 2027, one reviewed feature branch at a time.
 
 **Architecture:** One Vite and React page with the text in the HTML first and a single lazy-loaded R3F canvas behind it. Copy lives in `src/content.ts`. Scroll and pointer reach the 3D scene through plain mutable objects, never React state. Every feature lands on `main` through a pull request that the `supervisor` and `security-auditor` agents have reviewed and CI has passed.
 
@@ -24,7 +24,7 @@ These apply to every task in every feature plan.
 - **Copy:** all user-facing strings in `src/content.ts`. No em dashes in copy, docs or messages shown to Imad.
 - **Third-party requests:** none at run time. Fonts, models, decoders and images are self-hosted.
 - **Blender:** headless only, `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python <script>`. The Blender MCP server is never used.
-- **Model download:** `scripts/attention/extract.py` runs only after Imad says go. He gave the go-ahead on 8 December 2026.
+- **Model download:** none. `scripts/attention/extract.py` ran once with Imad's go-ahead (8 December 2026) and was deleted by D27.
 - **Tests (D19):** only the ML maths golden tests, one e2e smoke file, one accessibility check, the bundle, privacy and copy gates, and Lighthouse. No tests for basic things such as token values, content shape or a component rendering a string. Time goes into how the site looks and feels.
 - **Skills:** only those already in `.claude/skills/`. Nothing new installed without asking. The project-local `verify-portfolio` skill is written by us in `feat/foundation` and is not an install.
 - **Budgets:** initial JS under 500 KB gzipped (N4); each `.glb` at most 200 KB, all models at most 1 MB (R5); at most 2 transmission objects (D11).
@@ -60,16 +60,7 @@ Work may start early in a parallel worktree where files do not overlap, but merg
 | 0 | `feat/foundation` | Scaffold with exact pins, `content.ts` with all copy (DESIGN 7.4), theme tokens (3.1 to 3.4), fonts, link bar, text-only section shells S1 to S5, `scrollState`, `pointerState`, empty lazy `Stage`, WebGL and reduced-motion gate, quality-gate scripts, CI, agents, `verify-portfolio` skill | none |
 | 1 | `feat/look` | Lightformer studio, chrome and glass presets, `Effects.tsx`, quality store (N2 unit test), Blender pipeline, hero core and token models; a PNG preview of each model rendered to `docs/previews/` and its path given to Imad | `feat/ml-data` |
 | 1b | `feat/ml-data` | `scripts/mlp/train.py`, `scripts/attention/extract.py` (download waits for Imad), committed JSON, `src/ml/` with golden tests | `feat/look` |
-| 2 | `feat/particles-hero` | GPGPU simulation behind `simulation.ts`, shape 1, A1 network, hero section with portrait and ring, boot sequence, first camera rig | none |
-| 3 | `feat/loss-surface` | A3 surface, ball, trail, learning-rate slider, shape 2, Projects section and cards (no hover polish) | `feat/attention`, `feat/cursor` |
-| 4 | `feat/attention` | A4 seven stages, attention band, shape 3, plinth | `feat/loss-surface`, `feat/cursor` |
-| 5 | `feat/cursor` | A6 cursor and its Playwright checks | `feat/loss-surface`, `feat/attention` |
-| 6 | `feat/sections` | S2, S4 semantic list, S5, N9 tags and `og.png`, token layout function and shape 4 | none |
-| 7 | `feat/choreography` | Camera path, blends between all four shapes, SplitText headings | none |
-| 8 | `feat/stack-tokens` | A5 instanced chrome tokens, name atlas, co-usage lines, drag springs | none |
-| 9 | `feat/should` | A7 portal and case studies, A8 card and link feedback, A11 grouped-query toggle | none |
-| 10 | `feat/could` | A9 sound, A10 easter egg | none |
-| 11 | `feat/resilience` | Quality presets tuned on real devices, stills for N5 and N6, final performance pass, release audit, then hosting: Terraform in `infra/`, the CI `infra` job, `deploy.yml` and the first deploy (`deferred-infra-and-deploy.md`) | none |
+**Superseded on 13 December 2026 by `docs/PLAN.md` (D28).** Its section 7 sets the order of work from merge 2 onward; DESIGN 10.2 lists it as branches.
 
 **Every milestone** (end of each branch): the worker uses `webapp-testing` to screenshot every section at 1280 px and 360 px, looks at them, and logs fps in `docs/perf-log.md`. The supervisor reads both before approving.
 

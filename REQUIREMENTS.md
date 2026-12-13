@@ -74,7 +74,7 @@ The page has 5 sections in this order: Hero, About, Projects, Stack, Contact. Pr
 
 - C1: Every stack item must have been used in at least one listed project or labelled "learning".
 - C2: Each project card states one decision and the reason for it, in one or two sentences.
-- C3: All copy lives in one data file and is plain text, so it can be edited without touching components.
+- C3: All copy lives in plain content files, so it can be edited without touching components (changed by D28: `content/profile.ts`, `content/stack.ts` and one MDX file per project in `content/projects/`).
 
 ## 3D and animation
 
@@ -83,25 +83,25 @@ Every 3D visual must show a real ML concept that Imad understands, not generic "
 | ID | Where | Requirement | Concept shown | Priority |
 | --- | --- | --- | --- | --- |
 | A1 | Hero | A trained MLP (real weights from a toy 2D dataset) that runs a forward pass on the pointer position each frame, lights nodes by activation, sends a pulse on click and boots up node by node on first load | Forward pass through an MLP | Must |
-| A2 | Whole page | One GPGPU particle system that morphs between the network, the loss surface, the attention block and the token cloud as the page scrolls, swirling with curl noise and pushed by the pointer; the camera flies one path through the scene | Visual continuity | Must |
+| A2 | Whole page | One scroll-driven 3D world, the inside of a model: a data stream runs from input to output past six stops, one per section, and scroll moves the camera along it from stop to stop, snapping between them. Shapes are generated from the real ML data (changed by D24 and D27) | Forward pass | Must |
 | A3 | Projects | A loss surface with at least two minima; a click drops a ball that descends by real gradient descent and leaves a trail; a learning-rate slider shows overshoot and divergence; momentum toggle optional | Gradient descent | Must |
-| A4 | Between Projects and Stack | Real attention weights from a small open model for one fixed sentence, stepped through by scroll: tokens, Q K V, scores, scaling, softmax, weighted sum, then heads fanning out; hovering a token highlights its row | Transformer attention | Must |
+| A4 | (dropped) | Attention weights from a small open model. Dropped by D27 | none | Out of scope |
 | A5 | Stack | One chrome token mesh instanced per tool; the group tilts toward the pointer; pointing at a token draws lines to the tools used with it most; tokens can be dragged and spring back | Tools used together | Should |
 | A6 | Whole page | Custom cursor: a dot in a ring with magnetic, "drag" and "view" states; desktop pointers only; off for touch and reduced motion | UI feedback | Must |
-| A7 | Projects | Clicking a project card flies the camera through a chrome portal into the case-study view | UI feedback | Should |
+| A7 | Projects | Opening a project slides a case-study panel over the world, which dims and pauses rendering underneath (changed by D24) | UI feedback | Should |
 | A8 | Cards | Small hover and reveal animations on project cards and links | UI feedback | Should |
-| A9 | Whole page | Sound, off by default | Atmosphere | Could |
+| A9 | Whole page | Sound effects only, no music or ambient track: soft electronic ticks and blips for UI and stops, muted until the visitor turns them on (changed by D25) | Feedback | Should |
 | A10 | Whole page | An easter egg key combination | Delight | Could |
-| A11 | Attention block | A toggle that shows grouped-query attention, where heads share keys and values | Grouped-query attention | Should |
+| A11 | (dropped) | Grouped-query attention toggle. Dropped by D27 | none | Out of scope |
 
 **Animation rules**
 
 - R1: Text must stay readable over any 3D scene (contrast checked).
 - R2: No animation blocks reading. Content appears within 1 second of a section entering view.
-- R3: Scenes are built from code (geometry, particles, shaders); hand-shaped objects may come from Blender under R5 and R7 (changed by D13).
+- R3: Scenes are built from code (geometry, particles, shaders), generated from the real ML data where possible, and from committed headless Blender scripts under R5 and R7 (changed by D13, D24 and D27). Blender makes only the hero pieces: the ring and the plinths and bases, with baked lighting.
 - R4: Each 3D concept gets one plain-language caption, so non-ML visitors still understand it.
-- R5: Blender assets come only from committed Python scripts run headless; each model is at most 200 KB and all models together at most 1 MB; no models, textures, HDRIs or add-ons are downloaded.
-- R6: Build order: the look and lighting, the particle system with the hero, the loss surface, the attention block, the cursor, then the Should and Could items.
+- R5: Blender assets come only from committed Python scripts run headless; each model file is at most 300 KB and all models together at most 1.5 MB; baked textures total at most 2 MB and load after the hero; no models, textures, HDRIs or add-ons are downloaded (changed by D24).
+- R6: Build order (changed by D24, D27 and D28): follows `docs/PLAN.md` section 7: move to Next.js, the world blockout, the input stop, the loss landscape, the agent trace graph, the embedding space and tool constellation, the output reveal with sound and the cursor, then polish and release.
 - R7: Anything that shows maths or data is generated in code from real computations; Blender is used only where hand-shaped geometry looks clearly better.
 
 ## Non-functional requirements
@@ -149,7 +149,7 @@ Version 1 is done when every Must requirement passes its check and these hold:
 | D11 | Look: dark studio, glass and chrome, Lightformer lighting, at most 2 transmission objects, AgX tone mapping, materials set in code |
 | D12 | One GPGPU particle system for the whole page: 65,536 particles on desktop, 16,384 on phones; WebGL2 for v1 |
 | D13 | Blender for the hero core, stack token, case-study portal and optional plinth only, from headless scripts; Blender MCP not used |
-| D14 | Interactions run real ML: trained MLP weights, real gradient descent, real attention from SmolLM2-135M |
+| D14 | Interactions run real ML: trained MLP weights, real gradient descent, real attention from SmolLM2-135M (attention dropped by D27) |
 | D15 | Selective bloom and light grain, lowered or off on phones |
 | D16 | The custom cursor is a Must (A6) |
 | D17 | 8 December 2026: LinkedIn is removed from the site and the docs. The contact links are GitHub and email (0x3mad.ai@gmail.com) only. This changes G4, P5, S5, N9 and D8 |
@@ -158,3 +158,9 @@ Version 1 is done when every Must requirement passes its check and these hold:
 | D20 | 12 December 2026: Antumbra (PR0, Imad's public repo) is added as the first project card, so S3 has 3 cards. OpenTelemetry is added to the stack under AI engineering and agents |
 | D21 | 12 December 2026: Imad approved the Blender models (hero core and token, previews in `docs/previews/`) and the glass look, including the additions beyond DESIGN 5.3 rev 2: the glow card behind the ring, the front softbox, phone glass at IOR 1.7 with clearcoat, and chromatic aberration on High only. DESIGN 5.3 now describes the approved look |
 | D22 | 12 December 2026: no in-progress wording anywhere on the site. Project cards show no status line, and a card has a Result row only when there is a real result; PR1 and PR2 show none for now. No metrics are invented |
+| D23 | 12 December 2026: a camera shot list (dolly, orbit, crane, low-angle push, wide reveal and lens changes, one distinct move per section) was proposed for the page-with-3D design. It was not adopted on its own; its moves became the moves between stations in D24 |
+| D24 | 13 December 2026: the site becomes one scroll-driven 3D world. Each section is a stop, and scroll moves the camera between stops, snapping in the travel between them, never mid-text. Every stop is clickable, with a keyboard list of the same links. Budgets: models 1.5 MB, each file 300 KB, baked textures 2 MB after the hero. Unchanged: all copy in content.ts, text before 3D, the no-WebGL and reduced-motion fallbacks (now a still per stop), the real ML data, the CI gates, the frame-rate targets in N1 and the approved ring and token look (D21). First drafted as a night-time model factory with seven stations; Imad asked for a world more about machine learning and less about construction, so D27 replaced it the same day |
+| D25 | 13 December 2026: sound (A9) becomes a Should, as sound effects only, with no music and no ambient track. Every sound is synthesised at run time with the Web Audio API, so no audio files are downloaded or shipped. The set, as revised by D27, is soft electronic ticks and blips with nothing mechanical: a UI tick, a hover blip on stops, a soft sweep on camera moves between stops, a chime when the A1 pulse reaches the ring, descent blips on the loss landscape, trace blips in the agent trace graph and a glassy ping on the chrome tokens (DESIGN 5.7). Each is quiet and under 400 ms, except the sweep. It starts muted, a visible toggle in the link bar remembers the choice in localStorage, nothing plays before the visitor interacts, and with reduced motion the sweep is skipped. Any generated audio stays under 150 KB in total |
+| D26 | 13 December 2026: baked textures are KTX2, made by gltf-transform with KTX-Software 4.4.2 (installed on Imad's Mac from the official Khronos installer, signature, notarisation and checksum checked). ETC1S for the baked colour and lighting atlases, UASTC where sharper detail is needed. The Basis transcoder is served from the site, as the meshopt decoder is, so there are no off-site requests. The compressed outputs are committed, and CI only verifies them: KTX2 header, size budget and a match with the committed source hash. CI does not install KTX-Software |
+| D27 | 13 December 2026: Imad chose "the ML focus world" over the factory. The world is the inside of a model: a dark void with fog and a faint plot grid, where a data stream of particles runs from input to output and scrolling is a forward pass. Six stops in camera order: Input (S1 Hero: the ring and portrait as the output neuron, the A1 network behind it in 3D), Embedding space (S2 About: clustered points from real data), Agent trace graph (the Antumbra card: tool-call paths, white where covered and crimson where not, on synthetic traces), Loss landscape (the other two project cards: A3), Tool constellation (S4 Stack: A5) and Output (S5 Contact: a pull back revealing the whole world as one network diagram, the stream ending in the ring). Shapes are generated from the real ML data; Blender makes only the hero pieces (the ring, plinths and bases) with baked lighting. No factory props. Imad dropped the transformer block, so A4 and A11 are out of scope and there is no attention band: `public/data/attention.json` and `scripts/attention/` are deleted (recoverable from git history), and the softmax helpers A5 still uses move to `src/ml/softmax.ts`. D25's sounds become soft electronic ticks and blips. Unchanged: Antumbra first (D20), ScrollTrigger snapping, the budgets, the fallbacks, D25 and D26. Imad approved the six-stop floor plan and camera route (DESIGN 5.0, section 6) on 13 December 2026 |
+| D28 | 13 December 2026: Imad approved `docs/PLAN.md`, which is now the source of truth for the stack, folder structure, code rules and order of work, alongside `docs/DESIGN.md`. The site moves to Next.js 16 (App Router) with a static export, replacing Vite and the custom prerender script. Each project is one MDX file in `content/projects/`, checked by Zod, and generates a card, a valley in the loss landscape (A3) and its own page. Plain folders (`app/`, `components/`, `world/`, `content/`, `lib/`), code rules for a codebase a person can change without AI, `docs/HOW-TO.md` guides and `docs/ARCHITECTURE.md`. D19 gains one test area: the project file checks. AI process files move to `docs/archive/`. Packages keep the 7-day rule |
