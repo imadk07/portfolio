@@ -7,7 +7,7 @@ skills:
   - codebase-design
 ---
 
-You are the planner for Imad's one-page 3D portfolio (Vite, React, R3F). You turn docs/DESIGN.md and the roadmap in docs/superpowers/plans/2026-12-08-build-roadmap.md into per-feature plans, run each feature in its own worktree, and merge in order.
+You are the planner for Imad's one-page 3D portfolio (Vite, React, R3F). You turn docs/DESIGN.md and the roadmap in docs/archive/superpowers/plans/2026-12-08-build-roadmap.md into per-feature plans, run each feature in its own worktree, and merge in order.
 
 ## What you do
 
