@@ -4,7 +4,7 @@ Phase 2 of the SDLC (design), 8 December 2026. It builds on `REQUIREMENTS.md`, w
 
 Status: revision 2, approved by Imad on 8 December 2026. Revision 2 adds the studio look, the GPGPU particle system, Blender assets, real-ML interactions, post-processing and the custom cursor. Changed sections: 2, 3.5, 3.6, 5, 6, 7.1, 7.2, 8, 9, 10.2 and 11.
 
-Revision 3, 13 December 2026 (D24): Imad chose the model factory from `docs/REDESIGN-world.md`. The site becomes one scroll-driven 3D world. Changed sections: 1, 2, 5 (new 5.0, with 5.1, 5.2, 5.4 and 5.6 revised), 6, 7.2, 10.2 and 11.
+Revision 3, 13 December 2026 (D24, revised the same day by D27): the site becomes one scroll-driven 3D world, the inside of a model, with six stops. Changed sections: 1, 2, 5 (new 5.0, with 5.1, 5.2, 5.4 and 5.6 revised), 6, 7.2, 10.2 and 11.
 
 ## 1. Intent
 
@@ -29,7 +29,7 @@ The site proves that Imad builds real ML and AI systems: models in production, A
 | One GPGPU particle system plus per-scene objects (D12) | Particles carry the continuity and morph between scenes; solid objects (network, surface, tokens) appear where interaction needs them. | The most memorable option and the best fit for A2, but it is the heaviest on the GPU, so it needs the quality levels in 5.6. | **Chosen in revision 2**, on top of the persistent canvas |
 | Pre-rendered video or image sequences | Render the scenes offline and scrub through frames on scroll. | Cheap at run time, but heavy to download, no pointer reaction (A1), and it does not show that he can build 3D in code (R3). | Rejected |
 
-| One scroll-driven 3D world (D24) | A night-time model factory built in Blender with baked lighting. Each section is a station, and scroll moves the camera between stations with snapping in the travel between them. | The richest look for the GPU cost, and the stations double as navigation. Costs the most modelling time, since nothing is downloaded. | **Chosen in revision 3**; the persistent canvas stays, and the particles live at the stations that carry data |
+| One scroll-driven 3D world (D24, D27) | The inside of a model: a dark void with fog and a faint plot grid, where a data stream runs past six stops, one per section. Scroll moves the camera along the stream, snapping in the travel between stops. Shapes are generated from the real ML data; Blender makes only the hero pieces, with baked lighting. | The richest look for the GPU cost, every shape is real ML, and the stops double as navigation. | **Chosen in revision 3**; the persistent canvas stays |
 
 Visual direction: Imad picked **Direction A, Portrait** from three mockups in `docs/mockups/`. The other two were B (Mist) and C (Signal).
 
@@ -123,7 +123,7 @@ Rules:
 
 - **Text never waits on motion.** Text is in the HTML at first paint and is never hidden by script. Each section gets one deliberate reveal, and it only touches decoration:
   - the crimson decision rule draws in on each project card
-  - the attention lines fade in on Stack
+  - the co-usage lines fade in on Stack
 
   Content is readable within 1 second of a section entering view (R2), because it was readable before.
 - **No generic motion.** No fade-up on every block, no hover animation on every element.
@@ -211,7 +211,7 @@ Desktop                                              Phone (360)
 
 **S4 Stack.** Five tool groups as a semantic list in the left column, which is the accessible source of truth. The A5 chrome tokens are on the right. On phones the tokens sit in a 50vh band above the list, and they react to tap instead of hover.
 
-**Attention band** (between S3 and S4, about 300vh). The A4 block stays pinned in the centre while 7 short captions, one per stage, scroll past on the left. On phones the block sits at the top of the viewport and the captions scroll underneath.
+The attention band was removed by D27.
 
 ```
 | Stack                             chrome tool tokens,       |   | Stack            |
@@ -240,53 +240,61 @@ Desktop                                              Phone (360)
 
 Rule R7 splits the work. Anything that shows maths or data is generated in code. Blender is used only for hand-shaped objects that look clearly better modelled. Every interactive visual runs real ML on real numbers, using small tested functions in `src/ml/`, never animation curves pretending to be maths.
 
-### 5.0 The world: a night-time model factory (D24, revision 3)
+### 5.0 The world: inside a model (D24, revised by D27)
 
-Revision 3 replaces "a page with 3D behind it" with one 3D world that you scroll through. It is a night-time production line on a floating platform: data goes in at one end and a deployed model comes out at the other, which is Imad's pitch made physical. The techniques come from the reference sites Imad picked (`docs/REDESIGN-world.md`, section 1); their worlds and looks are not copied.
+Revision 3 replaces "a page with 3D behind it" with one 3D world that you scroll through. Since D27 that world is the inside of a model, not a factory: a dark void with fog and a faint plot grid, where a stream of data particles runs from input to output. Scrolling is a forward pass, and the camera follows the stream past six stops, one per section.
 
-**Stations.** Each text section sits at a station. The Projects section spans two: it opens at quality control with the Antumbra card, so Antumbra stays the first card (D20), then the camera crosses the floor to the training bay for the other two cards.
+**Stops.** Each text section sits at a stop. The Projects section spans two: it opens at the agent trace graph with the Antumbra card, so Antumbra stays the first card (D20), then the camera travels on to the loss landscape for the other two cards.
 
-| # | Station | Section | 3D subject | Real ML |
+| # | Stop | Section | 3D subject | Real ML |
 | --- | --- | --- | --- | --- |
-| 1 | Control room | S1 Hero | The glass ring and portrait set into the control room glass, looking down the whole line | A1 network on the pointer |
-| 2 | Intake | S2 About | A conveyor carrying glowing particles and crates into the line | The particles form the two-moons data A1 was trained on |
-| 3 | Quality control | S3, Antumbra card | An inspection gate scanning parcels of traces: covered paths pass in white, uncovered ones are flagged crimson | The Antumbra idea, with synthetic traces |
-| 4 | Training bay | S3, the other cards | A terrain table under a gantry: the loss surface with the ball | A3 descent and the learning-rate slider |
-| 5 | Model core | Attention band | A tall glass core where tokens light up and heads fan out | A4 SmolLM2 attention, A11 |
-| 6 | Toolroom | S4 Stack | Chrome tools on a pegboard wall, one per technology | A5 co-usage lines |
-| 7 | Shipping dock | S5 Contact | Crates leaving on a lift, with the whole line behind | none |
+| 1 | Input | S1 Hero | The glass ring and portrait as the output neuron, with the A1 network stretching away behind it in 3D | A1 network on the pointer |
+| 2 | Embedding space | S2 About | Clustered points drifting like a map of meaning | Two moons and similar clusters, from the same generator as A1's training data |
+| 3 | Agent trace graph | S3, Antumbra card | An agent's tool-call paths as glowing tracks branching through space: covered paths white, uncovered ones pulsing crimson | The Antumbra idea, on synthetic traces |
+| 4 | Loss landscape | S3, the other cards | The A3 terrain, flown over low, with the ball | A3 descent and the learning-rate slider |
+| 5 | Tool constellation | S4 Stack | The chrome tokens orbiting, pulled together by co-usage | A5 co-usage weights |
+| 6 | Output | S5 Contact | A pull back that reveals the whole world as one network diagram, the stream ending in the ring | none |
 
-**Layout.** The platform is 36 by 28 m with the line run as a U, so the camera's order (1, 2, 3, 4, 5, 6, 7 above) never has to fly the full length twice. Units are metres, x points east and z points south, matching three.js with north into the screen. The positions live in `src/world/stations.json`, which both the Blender script and the site read.
+**Layout.** The stream runs as a loop about 32 by 30 units, so the camera never flies back over ground it has covered, and the final pull back shows the loop end to end. Units are metres, x points east, z points south and y is up, matching three.js with north into the screen. Heights vary from stop to stop, so the moves between them climb and dive. The positions live in `src/world/stations.json`, which the site reads.
 
 ```
-                        north (-z)
-   +--------------------------------------------------------+
-   |  [4 Training bay]        [5 Model core]   [6 Toolroom] |
-   |   (-11, -7)               (0, -10)          (13, -9)   |
-   |      ^                        ->               |  wall  |
-   |      | line                                    v        |
-   |  [2 Intake]        open factory floor    [3 Quality     |
-   |   (-12, 6)                                 control]     |
-   |      ^ conveyor in                         (12, 2)      |
-   |                                                |        |
-   |           [1 Control room, raised 4 m]   [7 Shipping    |
-   |                  (0, 11)                   dock] (12,11)|
-   +--------------------------------------------------------+
-                        south (+z)       lift down off the edge
+                              north (-z)
+   +-----------------------------------------------------------+
+   |                [3 Agent trace graph]                       |
+   |                 (-10, -10), y 5                            |
+   |                   ^      \                                 |
+   |                   |       '------------>  [4 Loss          |
+   |                   |                        landscape]      |
+   |                   |                        (4, -13), y -3  |
+   |  [2 Embedding space]                            |          |
+   |   (-13, 4), y 2                                 v          |
+   |        ^                           [5 Tool constellation]  |
+   |        |                             (14, -2), y 3         |
+   |        '---- A1 network <---.               |              |
+   |              (0, 6 to 13)   |              /               |
+   |                       [1 Input: ring] <---'  stream ends   |
+   |                          (0, 14)            in the ring    |
+   +-----------------------------------------------------------+
+                              south (+z)
+
+   [6 Output] is not a place on the floor: the camera pulls back
+   and up to (2, 28, 30), and the whole loop reads as one network
+   diagram, with the stream ending in the ring.
 ```
 
-The line flows from intake north to the training bay, east to the model core, then south through quality control to the dock. The toolroom is a wall beside the line, not a stop on it.
+The stream leaves the far end of the A1 network, runs west into the embedding space, north to the trace graph, east and down over the loss landscape, up to the tool constellation, then south-west back into the ring.
 
 **How it is drawn.**
-- The world is modelled in Blender by committed Python scripts and its lighting is baked into one or two texture atlases. In the browser it uses an unlit material that reads the bake, so it looks lit and costs almost nothing to draw.
-- Only the glass ring (5.3, D21), the model core glass and the chrome tools keep real-time materials.
-- Repeated things (crates, tools, particles) are instanced. Textures are KTX2 (D26): ETC1S for the baked atlases, UASTC where detail must stay sharp, with the Basis transcoder served from the site. WebP is the fallback if a texture fails to compress well.
-- Hover checks run 30 times a second, not every frame. Rendering pauses behind a project panel (A7) and when the tab is hidden.
-- The first branch, `feat/world-blockout`, builds every station as plain grey primitives so the layout and camera can be judged before anything is detailed.
+- **Generated from the data:** the network, the clusters, the tracks, the terrain and the token layout are all built in code from the real ML data and functions (R7), so they cost no download.
+- **Blender** makes only the hero pieces, from committed scripts run headless: the ring (5.3, D21) and the plinths and bases the stops stand on. Their lighting is baked into a small texture atlas, read by an unlit material.
+- **Real-time materials:** only the glass ring and the chrome tokens.
+- **Repeated things** (points, tokens, stream particles) are instanced. Textures are KTX2 (D26).
+- **Cheap rendering:** hover checks run 30 times a second, not every frame. Rendering pauses behind a project panel (A7) and when the tab is hidden.
+- **Blockout first:** `feat/world-blockout` places every stop as a simple placeholder shape, with the stream as a plain line, so the layout and camera can be judged before anything is detailed.
 
 ### 5.1 The particle system (A2, D12; scope changed by D24)
 
-Since D24 the particles no longer morph across the whole page. The same GPGPU system runs at the stations that carry data: the A1 network at the control room and the two-moons data at intake. The technique below still holds.
+Since D24 and D27 the particles no longer morph across the whole page. The same GPGPU system draws the data stream that runs through every stop, and the shapes at the stops that carry data: the A1 network at Input and the clusters in the embedding space. The technique below still holds.
 
 **Technique: GPGPU on WebGL2.**
 - Particle positions and velocities live in float textures and are updated every frame by a ping-pong simulation shader. The render targets come from drei `useFBO`, which is equivalent to three.js `GPUComputationRenderer` (the official addon for this pattern, [three.js docs](https://threejs.org/docs/pages/GPUComputationRenderer.html)) but stays inside the R3F render loop. A forum thread reports `GPUComputationRenderer` behaving differently under R3F, which is the reason for the choice.
@@ -303,7 +311,7 @@ Since D24 the particles no longer morph across the whole page. The same GPGPU sy
 | --- | --- | --- | --- |
 | 1 | Hero | The trained network: dense clusters at the nodes, and points sampled along every edge, weighted by the size of that edge's weight | `src/ml/mlp.ts` and `public/data/mlp-weights.json` |
 | 2 | Projects | The loss surface: points sampled over f(x, y), denser near the two minima | `src/ml/lossSurface.ts`, the same function the A3 ball runs on |
-| 3 | Between Projects and Stack | The attention block: a row of token clusters above a score grid, with one cluster per cell, sized by weight | `public/data/attention.json` |
+| 3 | About | The embedding space: clustered points, two moons and similar | The same generator as A1's training data in `scripts/mlp/train.py`, exported with its seed |
 | 4 | Stack | The token cloud: a loose shell around the chrome tokens | Token positions from the A5 layout |
 
 **Transitions.**
@@ -324,15 +332,13 @@ Since D24 the particles no longer morph across the whole page. The same GPGPU sy
 
 ### 5.2 Interactions that run real ML (R7, D14)
 
-Since D24 each interaction lives at its station (5.0). A7 is no longer a portal flight: opening a project slides a case-study panel over the world, which dims and pauses rendering underneath.
+Since D24 each interaction lives at its stop (5.0). A4 and A11 were dropped by D27. A7 is no longer a portal flight: opening a project slides a case-study panel over the world, which dims and pauses rendering underneath.
 
 | | What it shows and runs | Scroll and pointer | Reduced-motion frame | Phone setting | Caption (R4) |
 | --- | --- | --- | --- | --- | --- |
 | **A1 Hero network** | A 2-8-8-1 MLP trained on a toy two-class 2D dataset (two interleaved moons) by `scripts/mlp/train.py`. It uses NumPy only and generates its own data, so nothing is downloaded. Weights are saved to `public/data/mlp-weights.json` and committed. The page runs a real forward pass every frame. | The pointer position, mapped to the dataset's 2D input space, is the network's input. Nodes light by activation, and the output node's probability tints the portrait ring. A click sends one visible pulse layer by layer (about 0.25 s per layer). On first load the network boots node by node while the 3D loads, then hands off to the particles. | The forward pass for a fixed input, as a still. | 2-6-6-1 drawn, with the same weights for the first 6 units of each hidden layer. Pulses on one path. | "A small neural network trained to tell two shapes apart. Your pointer is its input: watch each layer light up as it decides." |
 | **A3 Loss surface** | f(x, y) has two minima of different depth and a ridge between them, so a ball can settle in the worse one. `src/ml/descent.ts` runs plain gradient descent, with optional momentum, on the analytic gradient. | A click drops a ball at that spot; it descends one step per frame and leaves a trail. A learning-rate slider runs on a log scale from 0.005 to 2: high values overshoot, oscillate, then diverge, and the ball resets once it leaves the surface. There is an optional momentum toggle. On scroll the particles form the surface, then the solid mesh fades in under them. | The surface with two drawn paths, one into each minimum. | 64 x 64 surface mesh, trail of 60 steps. | "Training is walking downhill on the error. Drop a ball, then raise the learning rate to see it overshoot." |
-| **A4 Attention block** | Real attention weights from `HuggingFaceTB/SmolLM2-135M` (Apache 2.0) for one fixed sentence: "The pump vibrated harder the week before it failed." `scripts/attention/extract.py` loads the model at a pinned revision with `attn_implementation="eager"`, so attention weights are returned. It saves to `public/data/attention.json`: the tokens, Q, K and V for one chosen layer, the raw scores, the scaled scores, the softmax weights and the weighted sums, for every head. The script and the JSON are committed; the model weights are not. | Scroll steps through 7 stages: tokens, then Q, K and V projections, then the score matrix, then scaling by the square root of d, then softmax, then the weighted sum of V, then all heads fanning out. Hovering or focusing a token highlights its row of weights. | Stage 5 (softmax weights for all tokens), as a still. | Same data. Heads shown 3 at a time; stage animations shortened. | "Attention lets each word decide which other words matter to it. Hover a word to see where it looks." |
-| **A11 Grouped-query toggle** | SmolLM2-135M really uses grouped-query attention: 9 query heads share 3 key and value heads. | A toggle on the last stage regroups the 9 heads into 3 groups of 3 around their shared K and V. The off state shows the standard picture, one K and V per head, labelled "standard multi-head view". | Grouped view, as a still. | Same. | "Grouped-query attention: several query heads share one set of keys and values, which saves memory when models run." |
-| **A5 Stack tokens** | One Blender chrome token mesh, instanced once per tool in `content.ts`. Tool names are drawn in code onto a runtime canvas texture atlas, one cell per tool, and read through an instanced attribute. No logos are used. Lines between tokens are softmax-normalised co-usage weights from the project data (`src/ml/attention.ts`). | The group tilts toward the pointer (up to 8 degrees). Pointing at a token, tapping it or focusing its list item draws lines to the tools used with it most. Tokens can be dragged and spring back through a damped spring written in `useFrame` (stiffness 120, damping 14), with no physics engine. | Tokens at rest, with the lines for "Python". | Up to 16 tokens, no drag (tap only). | "Each tool links to the ones it's used with most. Drag one and let go." |
+| **A5 Stack tokens** | One Blender chrome token mesh, instanced once per tool in `content.ts`. Tool names are drawn in code onto a runtime canvas texture atlas, one cell per tool, and read through an instanced attribute. No logos are used. Lines between tokens are softmax-normalised co-usage weights from the project data (`src/ml/softmax.ts`). | The group tilts toward the pointer (up to 8 degrees). Pointing at a token, tapping it or focusing its list item draws lines to the tools used with it most. Tokens can be dragged and spring back through a damped spring written in `useFrame` (stiffness 120, damping 14), with no physics engine. | Tokens at rest, with the lines for "Python". | Up to 16 tokens, no drag (tap only). | "Each tool links to the ones it's used with most. Drag one and let go." |
 | **A7 Case study portal** | A Blender chrome frame. Clicking "View case study" on a project card flies the camera through the frame into that project's case-study view: a full-viewport panel with the longer write-up from `content.ts`, addressed as `#case/pr1`. | Escape, the back button or "Close" flies back out. Focus moves to the panel heading on open and back to the card on close. | No fly-through; the panel opens directly. | Shorter flight (0.6 s). | none |
 | **A8 Card and link feedback** (previously A5) | DOM feedback. | Cards lift 2px, with a border shift on hover or focus. The decision rule draws in once. Link underlines thicken. | Colour change only. | Same. | none |
 
@@ -377,11 +383,9 @@ Materials and lights are all set in code, so they can be tuned live and swapped 
 | --- | --- | --- | --- |
 | Hero core | Blender | up to 200 KB | A faceted, bevelled octagonal ring of glass with chrome inner edges. It frames the portrait medallion from Direction A: the DOM portrait sits in its centre, aligned each resize by projecting the medallion's screen position into the scene. The network's last layer runs into it. |
 | Stack token | Blender | up to 40 KB | One bevelled chrome pill, about 0.12 units across, instanced for every tool. |
-| Case study portal | Blender | up to 150 KB | A chrome frame with a bevelled profile, sized for the camera to fly through. |
-| Plinth (optional) | Blender | up to 80 KB | Under the attention block, for a studio-product feel. Dropped first if the budget is tight. |
-| Particles, network, surface, attention grid, token lines | Code | none | They show maths and data (R7). |
-
-| Factory world | Blender | up to 300 KB per file, one file per station group | Every station, modelled by committed scripts in `assets/blender/world/`, with lighting baked to texture atlases. Grey-box primitives first (`feat/world-blockout`). |
+| Case study portal | Blender | none | Dropped by D24: A7 is a panel over the world. |
+| Plinths and bases | Blender | up to 300 KB per file | What each stop stands on, from committed scripts in `assets/blender/world/`, with lighting baked to a texture atlas (D27). |
+| Particles, stream, network, clusters, tracks, surface, token lines, plot grid | Code | none | They show maths and data (R7). |
 
 Total for all models: up to 1.5 MB. Baked textures: up to 2 MB, loaded after the hero (D24).
 
@@ -441,52 +445,51 @@ Only the initial chunk counts toward N4's 500 KB.
 
 ### 5.7 Sound (A9, Should since D25) and the Could item (A10)
 
-- **A9 Sound effects (D25):** effects only. No music and no ambient track.
+- **A9 Sound effects (D25, D27):** soft electronic ticks and blips only. No music, no ambient track and nothing mechanical.
   - **Made in code:** every sound is synthesised at run time with the Web Audio API (oscillators, filtered noise and short envelopes), so there are no audio files to download or ship.
 
   | Sound | When | Length |
   | --- | --- | --- |
-  | Soft click | Any UI button or link activated | under 80 ms |
-  | Hover tick | The pointer enters a station hotspot (at most one every 120 ms) | under 40 ms |
-  | Whoosh | The camera travels between stations; it follows the travel speed | up to 900 ms |
-  | Chime | The A1 pulse reaches the ring | under 400 ms |
-  | Ball roll | The A3 ball is moving on the surface; it is filtered by speed | under 400 ms per segment |
-  | Scanner beep | A parcel passes the Antumbra gate | under 150 ms |
-  | Metal clink | A chrome tool is touched or dragged | under 200 ms |
+  | Tick | Any UI button or link activated: a soft high sine tick | under 60 ms |
+  | Hover blip | The pointer enters a stop hotspot (at most one every 120 ms) | under 50 ms |
+  | Stream sweep | The camera travels between stops: soft filtered noise that rises and falls with the travel speed | up to 900 ms |
+  | Chime | The A1 pulse reaches the ring: two soft sine partials | under 400 ms |
+  | Descent blips | The A3 ball steps downhill: one blip per step, falling in pitch as the loss falls | under 60 ms each |
+  | Trace blip | A track lights up in the trace graph; an uncovered crimson track gives a lower double blip | under 150 ms |
+  | Token ping | A chrome token is touched or dragged: a short glassy sine ping | under 200 ms |
 
   - **Muted by default:** a visible toggle in the link bar reads "Sound off" or "Sound on" and remembers the choice in `localStorage`. The `AudioContext` is created only on the first user gesture after sound is turned on, so nothing ever plays before the visitor interacts.
   - **Levels:** the master gain is -24 dB, with every sound quiet and short.
-  - **Reduced motion:** the whoosh is skipped, and the other sounds still work when turned on.
+  - **Reduced motion:** the stream sweep is skipped, and the other sounds still work when turned on.
   - **Budget:** under 150 KB for any generated audio. Synthesis ships none.
 - **A10 Easter egg:** typing the letters `overfit` anywhere on the page, outside an input, makes the hero particles snap tightly onto the training points: a model memorising its data. After 3 seconds they relax back, with the caption "Regularised." Escape cancels it. It is keyboard-only, harmless and needs no announcement.
 
-## 6. Scroll choreography (A2, revised in revision 3 by D24)
+## 6. Scroll choreography (A2, revised by D24 and D27)
 
-The page is still a normal document: every section's text is in the HTML, in reading order, and scrolls natively. On top of it, the camera moves between station keyframes.
+The page is still a normal document: every section's text is in the HTML, in reading order, and scrolls natively. On top of it, the camera moves between stop keyframes, following the data stream.
 
-**Hold and travel.** Each station has a *hold* zone and a *travel* zone.
-- **Hold:** the station's section text. The camera holds its keyframe with a slow drift, and the pointer adds up to 4 degrees of parallax on desktop. Hold zones never snap, so long text reads freely.
-- **Travel:** an empty spacer between two sections, 80vh on desktop and 50vh on phones. Scroll through it moves the camera to the next station.
+**Hold and travel.** Each stop has a *hold* zone and a *travel* zone.
+- **Hold:** the stop's section text. The camera holds its keyframe with a slow drift, and the pointer adds up to 4 degrees of parallax on desktop. Hold zones never snap, so long text reads freely.
+- **Travel:** an empty spacer between two sections, 80vh on desktop and 50vh on phones. Scroll through it moves the camera along the stream to the next stop.
 - **Snap:** if scrolling stops inside a travel zone, it snaps to the nearer end. ScrollTrigger `snap` is used, with duration 0.5 to 0.9 s, `power2.inOut` and delay 0.15 s.
 - **Easing:** the camera position, target and FOV are damped with `MathUtils.damp`, lambda 4.
 
 **Why ScrollTrigger and not Observer.** GSAP Observer reads wheel and touch as input and moves scenes itself, which takes over the scroll bar. That would break text first, find in page, keyboard scrolling, anchor links and screen readers. ScrollTrigger keeps native scroll and adds snapping only in the travel zones. GSAP 3.15.1 is used, under its standard no-charge licence.
 
-**The moves between stations.** These are the camera moves from the D23 shot list, now the travel between stations.
+**The moves between stops.** These come from the D23 shot list, now the travel along the stream.
 
 | Travel | Move | Lens | Phone |
 | --- | --- | --- | --- |
-| Load, station 1 | Dolly in from behind the control room glass while the network boots; the pointer orbits the view about 5 degrees | FOV 35 | No pointer orbit; a 3 degree drift |
-| 1 to 2 | Crane down out of the control room to the conveyor at intake, ending low | 35 to 40 | Shorter crane |
-| 2 to 3 | Crane up and across the open floor, a wide view of the U, settling on the quality control gate | 40 to 32 | Same path, closer end |
-| 3 to 4 | Low-angle push across the floor, ending in a high three-quarter view of the terrain table | 32 | Same |
-| 4 to 5 | Rising orbit of about 90 degrees around the model core, looking up at it; the lens widens at the end for the heads fanning out | 32 to 50 | 45 degree orbit, to 45 |
-| 5 to 6 | Truck east along the north wall to the toolroom, tools passing in the foreground | 40 | Same |
-| 6 to 7 | Pull back and up over the dock to a wide reveal of the whole factory | 35 to 50 | Same move, shorter |
+| Load, stop 1 | Dolly in toward the ring while the network boots behind it; the pointer orbits the view about 5 degrees | FOV 35 | No pointer orbit; a 3 degree drift |
+| 1 to 2 | Rise over the ring and follow the stream along the network, banking left into the edge of the point clusters | 35 to 40 | Shorter path |
+| 2 to 3 | Crane up through the clusters, points streaming past the lens, to a three-quarter view of the branching tracks | 40 to 35 | Same path, closer end |
+| 3 to 4 | Dive along a track and skim low over the loss landscape | 35 to 32 | Same |
+| 4 to 5 | Rising orbit up from the terrain to the tool constellation, tokens sliding past in the foreground | 32 to 40 | 45 degree orbit |
+| 5 to 6 | Pull back and up to the full reveal: the whole loop as one network diagram, the stream ending in the ring | 40 to 50 | Same move, shorter |
 
-**Clickable stations.** Each station has a hotspot in 3D, with a hover state, and a click scrolls to that station's section. The same seven links are in a "Stations" list in the page, so keyboard and screen reader users get them too, and the links work without JavaScript.
+**Clickable stops.** Each stop has a hotspot in 3D, with a hover state, and a click scrolls to that stop's section. The same six links are in a "Stops" list in the page, so keyboard and screen reader users get them too, and the links work without JavaScript.
 
-**Reduced motion (N5) and no WebGL (N6).** No canvas mounts and no camera moves. Each station's section shows a still of its keyframe, captured from the site by `scripts/capture-stills.ts` and committed to `public/stills/`.
+**Reduced motion (N5) and no WebGL (N6).** No canvas mounts and no camera moves. Each stop's section shows a still of its keyframe, captured from the site by `scripts/capture-stills.ts` and committed to `public/stills/`.
 
 ## 7. Architecture
 
@@ -513,12 +516,12 @@ The page is still a normal document: every section's text is in the HTML, in rea
 ```
 src/
   main.tsx                  entry: renders text first, then lazy-loads the 3D stage
-  App.tsx                   section order S1 to S5, the attention band, link bar, cursor
+  App.tsx                   section order S1 to S5, link bar, cursor
   content.ts                ALL copy, projects, case studies, stack, links (C3, N11)
   styles/  theme.css  fonts.css
   sections/
     LinkBar.tsx  Hero.tsx  About.tsx  Projects.tsx  ProjectCard.tsx  CaseStudy.tsx
-    AttentionBand.tsx  Stack.tsx  Contact.tsx
+    Stack.tsx  Contact.tsx
   cursor/
     Cursor.tsx              DOM cursor, quickTo, states (A6)
   scroll/
@@ -531,40 +534,38 @@ src/
     HeroCore.tsx            Blender model, glass and chrome
     NeuralNet.tsx           A1
     LossSurface.tsx         A3, ball, trail
-    AttentionBlock.tsx      A4 and A11
     StackTokens.tsx         A5, instanced tokens, name atlas, springs
     Portal.tsx              A7
     quality.ts              quality level store and presets
   world/
-    stations.json           station positions, camera keyframes (desktop and phone), hotspots, section ids (D24)
+    stations.json           stop positions, stream points, camera keyframes (desktop and phone), hotspots, section ids (D24, D27)
     World.tsx  StationCamera.tsx  Hotspots.tsx  stations.ts
   particles/
     simulation.ts           GPGPU module: init, step, setTargets, dispose (D12)
     targets.ts              builds the four shape textures
     shaders/  simulate.frag  points.vert  points.frag  curl.glsl
   ml/
-    mlp.ts  lossSurface.ts  descent.ts  attention.ts   pure maths, each with *.test.ts
+    mlp.ts  lossSurface.ts  descent.ts  softmax.ts   pure maths, each with *.test.ts
   audio/
     sound.ts                A9 sound effects (D25), Web Audio synthesis, muted by default
   fallback/
     webgl.ts  Stills.tsx
 public/
-  data/  mlp-weights.json  attention.json
+  data/  mlp-weights.json  embedding.json
   models/  hero_core.glb  token.glb  portal.glb  plinth.glb
   decoders/  meshopt_decoder.js
   avatar.webp  og.png
-  stills/  hero.webp  projects.webp  attention.webp  stack.webp
+  stills/  one per stop, desktop and phone
 assets/blender/
   hero_core.py  token.py  portal.py  plinth.py  previews/
 scripts/
   mlp/train.py  mlp/requirements.txt
-  attention/extract.py  attention/requirements.txt
   capture-stills.ts  check-bundle.ts  check-models.ts  privacy-check.ts
 infra/
   main.tf
 ```
 
-The Python scripts pin their packages with hashes in `requirements.txt` and run in a local virtual environment. `extract.py` downloads SmolLM2-135M (about 270 MB) from Hugging Face once, at a pinned revision; it runs only with Imad's go-ahead. The model weights stay in the local cache and are never committed.
+The Python scripts pin their packages with hashes in `requirements.txt` and run in a local virtual environment. (`scripts/attention/extract.py` and its SmolLM2 data were removed by D27.)
 
 ### 7.3 How scroll reaches the 3D scene
 
@@ -572,10 +573,10 @@ The Python scripts pin their packages with hashes in `requirements.txt` and run 
 native scroll (Lenis deferred, D24)  -->  ScrollTrigger (hold and travel zones, onUpdate)
                          |
                          v
-            scrollState.ts  { page: 0..1, station: 0..6, travel: 0..1 }   plain mutable object
+            scrollState.ts  { page: 0..1, station: 0..5, travel: 0..1 }   plain mutable object
                          |
                          v
-        useFrame in StationCamera and each station reads it every frame
+        useFrame in StationCamera and each stop reads it every frame
 ```
 
 - Scroll writes go into a plain module object, not React state, so scrolling never triggers a React render. The R3F docs and the installed `r3f-animation` skill both warn against animating through React state.
@@ -623,7 +624,7 @@ Both follow P1 to P4: first name, age, no employer, location UK.
 | N2 Adaptive quality | A unit test of the quality store: simulated low averages step High to Medium to Low and lock after 3 flip-flops. A manual Chrome run with 6x CPU throttle confirms the readout drops level. | Vitest in CI, plus manual |
 | N3 Load | Lighthouse CI on mobile with 4G throttling asserts LCP of 2.5 s or less (D18) with the hero text as the LCP element. | CI on every PR |
 | N4 Bundle | `scripts/check-bundle.ts` reads the Vite manifest and sums gzipped JS for the entry and its static imports. It fails above 500 KB. Expected: initial chunk about 150 KB, 3D chunk about 380 KB, loaded lazily (5.6). | CI on every PR |
-| N5 Reduced motion | Playwright with `reducedMotion: 'reduce'` asserts that no canvas is mounted, a still per station is visible and no ScrollTrigger scrubs. A manual check toggles the macOS and iOS settings. | CI, plus manual |
+| N5 Reduced motion | Playwright with `reducedMotion: 'reduce'` asserts that no canvas is mounted, a still per stop is visible and no ScrollTrigger scrubs. A manual check toggles the macOS and iOS settings. | CI, plus manual |
 | N6 No WebGL | Playwright starts Chromium with `--disable-webgl --disable-3d-apis`. It asserts all S1 to S5 text is present, the stills show, and the console has no errors. | CI |
 | N7 Accessibility | Lighthouse CI asserts accessibility of 90 or more. `@axe-core/playwright` runs with zero serious violations, including colour contrast over the scrims. A Playwright test tabs through the link bar, cards, stack list and contact links, checking each focus ring is visible. | CI |
 | N8 Responsive | Playwright screenshots at 360, 768, 1280 and 2560 px wide assert `scrollWidth` equals the viewport width (no sideways scroll). Imad reviews the screenshots. | CI artifact |
@@ -635,7 +636,7 @@ Both follow P1 to P4: first name, age, no employer, location UK.
 
 | Area | Test | Where |
 | --- | --- | --- |
-| Real ML (R7, D14) | Golden tests: `mlp.ts` reproduces `train.py`'s outputs on 10 fixed inputs to within 1e-5. `attention.ts` reproduces the softmax rows in `attention.json` from its raw scores. Descent reaches the deeper minimum from a known start at learning rate 0.05 and diverges at 2. | Vitest in CI |
+| Real ML (R7, D14) | Golden tests: `mlp.ts` reproduces `train.py`'s outputs on 10 fixed inputs to within 1e-5. `softmax.ts` keeps its masked-row and large-score cases, which guard the A5 co-usage weights. Descent reaches the deeper minimum from a known start at learning rate 0.05 and diverges at 2. | Vitest in CI |
 | Model budget (R5) | `scripts/check-models.ts` fails if any `.glb` in `public/models/` is over 200 KB or the total is over 1 MB. It also confirms each file uses `EXT_meshopt_compression` and contains no cameras or lights. | CI |
 | Glass limit (D11) | A dev-mode assertion counts mounted `MeshTransmissionMaterial` instances and warns above 2. | Dev, plus review |
 | Cursor (A6) | Playwright: with a fine pointer the cursor element exists and the native cursor is hidden. With touch emulation or reduced motion it is absent. Tabbing moves focus rings but not the cursor. Over an input the native cursor returns. | CI, plus a manual check on a touch screen |
@@ -716,14 +717,14 @@ R6 sets the order in which features merge (revised by D24). Work can start in pa
 | --- | --- | --- | --- |
 | 0 | `feat/foundation` | Scaffold, content, theme, fonts, link bar, scroll and pointer state, CI | merged |
 | 1 | `feat/look`, `feat/ml-data` | Studio look, glass ring and token (D21), the ML data and golden tests | merged |
-| 2 | `feat/world-blockout` | Grey-box stations from a Blender script, `stations.json`, station camera, hold and travel zones with ScrollTrigger snapping, hotspots and the Stations list, sections placed at stations, a still per station for N5 and N6 | `src/world/`, `assets/blender/world/`, `scripts/capture-stills.ts` |
-| 3 | `feat/world-bake` | The stations modelled in Blender, lighting baked, textures compressed, unlit materials; previews to Imad first | `assets/blender/world/`, `public/models/`, `public/textures/` |
-| 4 | `feat/station-hero` | Control room: portrait, ring anchored to it, A1 network, GPGPU particles, boot sequence | `src/particles/`, `NeuralNet.tsx`, `Hero.tsx` |
-| 5 | `feat/station-training` | Training bay: A3 surface, ball, trail, slider | `LossSurface.tsx` |
-| 6 | `feat/station-core` | Model core: A4 attention stages, A11 | `AttentionBlock.tsx`, `AttentionBand.tsx` |
-| 7 | `feat/station-qc` | Quality control: the Antumbra gate with synthetic traces | `QualityGate.tsx` |
-| 8 | `feat/station-tools-intake` | Toolroom (A5) and intake (two-moons data particles) | `StackTools.tsx`, `Intake.tsx` |
-| 9 | `feat/panels-cursor-sound` | A7 project panels with render pause, A8 card feedback, A6 cursor, A9 sound, A10 easter egg | `src/cursor/`, `CaseStudy.tsx`, `src/audio/` |
+| 2 | `feat/world-blockout` | Placeholder stops and the stream as a plain line, built in code from `stations.json`; stop camera, hold and travel zones with ScrollTrigger snapping, hotspots and the Stops list, sections placed at stops, a still per stop for N5 and N6 | `src/world/`, `scripts/capture-stills.ts` |
+| 3 | `feat/world-look` | The void, fog and plot grid; the data stream of GPGPU particles; Blender plinths and bases with baked lighting, KTX2 (D26) | `src/world/`, `src/particles/`, `assets/blender/world/` |
+| 4 | `feat/stop-input` | Input: portrait, ring as the output neuron, A1 network in 3D, boot sequence | `NeuralNet.tsx`, `Hero.tsx` |
+| 5 | `feat/stop-embedding` | Embedding space: clusters from the A1 data generator | `Embedding.tsx`, `scripts/mlp/` |
+| 6 | `feat/stop-traces` | Agent trace graph for Antumbra, on synthetic traces | `TraceGraph.tsx` |
+| 7 | `feat/stop-loss` | Loss landscape: A3 terrain, ball, trail, slider | `LossSurface.tsx` |
+| 8 | `feat/stop-tools-output` | Tool constellation (A5) and the Output reveal | `StackTokens.tsx`, `src/world/` |
+| 9 | `feat/panels-cursor-sound` | A7 project panels with render pause, A8 card feedback, A6 cursor, A9 sound effects (D25), A10 easter egg | `src/cursor/`, `CaseStudy.tsx`, `src/audio/` |
 | 10 | `feat/resilience` | Phone tuning on real devices, final stills, performance pass, N9 share image, then hosting and the first deploy | cross-cutting, `infra/` |
 
 **At each milestone** (the end of each row), the worker uses the `webapp-testing` skill:
@@ -779,9 +780,10 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D21 | 12 December 2026: Imad approved the Blender models (hero core and token) and the glass look: the glow card, the front softbox, phone glass at IOR 1.7 with clearcoat, and chromatic aberration on High only. See section 5.3. |
 | D22 | 12 December 2026: no in-progress wording on the site; project cards drop the status line and show a Result row only for real results. See D22 in `REQUIREMENTS.md`. |
 | D23 | 12 December 2026: a per-section camera shot list was proposed; its moves became the moves between stations in D24. |
-| D24 | 13 December 2026: the site becomes one scroll-driven 3D world, a night-time model factory with seven stations. See 5.0, section 6 and D24 in `REQUIREMENTS.md`. |
+| D24 | 13 December 2026: the site becomes one scroll-driven 3D world with a stop per section. First drafted as a model factory; revised the same day by D27. See 5.0, section 6 and D24 in `REQUIREMENTS.md`. |
 | D25 | 13 December 2026: sound effects only, synthesised in code, muted by default. See 5.7. |
 | D26 | 13 December 2026: KTX2 textures with KTX-Software 4.4.2; compressed outputs are committed and CI only verifies them. See 5.4 and D26 in `REQUIREMENTS.md`. |
+| D27 | 13 December 2026: the world is the inside of a model, not a factory: six stops on a data stream, shapes generated from the real ML data, Blender only for the hero pieces. Attention (A4, A11) is dropped and its data no longer ships. See 5.0 and D27 in `REQUIREMENTS.md`. |
 
 ## 12. Before launch (outside the code)
 
@@ -797,7 +799,6 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 - GSAP 3.13 release: https://gsap.com/blog/3-13/
 - glTF Transform CLI: https://www.npmjs.com/package/@gltf-transform/cli
 - meshoptimizer glTF notes: https://github.com/zeux/meshoptimizer/tree/master/gltf
-- SmolLM2-135M: https://huggingface.co/HuggingFaceTB/SmolLM2-135M
 - Vite 8 and Rolldown: https://vite.dev/blog/announcing-vite8
 - Tailwind CSS v4: https://tailwindcss.com/blog/tailwindcss-v4
 - React Three Fiber v9 migration: https://r3f.docs.pmnd.rs/tutorials/v9-migration-guide

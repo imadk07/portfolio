@@ -24,7 +24,7 @@ These apply to every task in every feature plan.
 - **Copy:** all user-facing strings in `src/content.ts`. No em dashes in copy, docs or messages shown to Imad.
 - **Third-party requests:** none at run time. Fonts, models, decoders and images are self-hosted.
 - **Blender:** headless only, `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python <script>`. The Blender MCP server is never used.
-- **Model download:** `scripts/attention/extract.py` runs only after Imad says go. He gave the go-ahead on 8 December 2026.
+- **Model download:** none. `scripts/attention/extract.py` ran once with Imad's go-ahead (8 December 2026) and was deleted by D27.
 - **Tests (D19):** only the ML maths golden tests, one e2e smoke file, one accessibility check, the bundle, privacy and copy gates, and Lighthouse. No tests for basic things such as token values, content shape or a component rendering a string. Time goes into how the site looks and feels.
 - **Skills:** only those already in `.claude/skills/`. Nothing new installed without asking. The project-local `verify-portfolio` skill is written by us in `feat/foundation` and is not an install.
 - **Budgets:** initial JS under 500 KB gzipped (N4); each `.glb` at most 200 KB, all models at most 1 MB (R5); at most 2 transmission objects (D11).
@@ -60,17 +60,17 @@ Work may start early in a parallel worktree where files do not overlap, but merg
 | 0 | `feat/foundation` | Scaffold with exact pins, `content.ts` with all copy (DESIGN 7.4), theme tokens (3.1 to 3.4), fonts, link bar, text-only section shells S1 to S5, `scrollState`, `pointerState`, empty lazy `Stage`, WebGL and reduced-motion gate, quality-gate scripts, CI, agents, `verify-portfolio` skill | none |
 | 1 | `feat/look` | Lightformer studio, chrome and glass presets, `Effects.tsx`, quality store (N2 unit test), Blender pipeline, hero core and token models; a PNG preview of each model rendered to `docs/previews/` and its path given to Imad | `feat/ml-data` |
 | 1b | `feat/ml-data` | `scripts/mlp/train.py`, `scripts/attention/extract.py` (download waits for Imad), committed JSON, `src/ml/` with golden tests | `feat/look` |
-| 2 | `feat/world-blockout` | D24: grey-box stations built by a headless Blender script, `src/world/stations.json`, the station camera, hold and travel zones with ScrollTrigger snapping, a hotspot per station and a keyboard Stations list, sections placed at their stations, a still per station for N5 and N6. Imad reviews layout and camera before any detail | none |
-| 3 | `feat/world-bake` | Stations modelled in Blender, lighting baked to atlases, KTX2 textures with KTX-Software 4.4.2 (D26: ETC1S atlases, UASTC detail, local Basis transcoder, outputs committed and verified in CI), unlit materials; previews to Imad before export | none |
-| 4 | `feat/station-hero` | Control room: portrait, ring anchored to it, A1 network, GPGPU particles, boot sequence (reuses the superseded particles-hero plan's simulation module, A1 controller and anchor maths) | none |
-| 5 | `feat/station-training` | Training bay: A3 surface, ball, trail, learning-rate slider | `feat/station-core` |
-| 6 | `feat/station-core` | Model core: A4 seven stages, A11 | `feat/station-training` |
-| 7 | `feat/station-qc` | Quality control: the Antumbra gate with synthetic traces | none |
-| 8 | `feat/station-tools-intake` | Toolroom (A5 tools, co-usage lines) and intake (two-moons data particles) | none |
-| 9 | `feat/panels-cursor-sound` | A7 project panels with render pause, A8, A6 cursor, A9 sound effects (D25: synthesised, muted by default, link-bar toggle), A10 easter egg | none |
+| 2 | `feat/world-blockout` | D24 and D27: placeholder stops and the stream as a plain line, built in code from `src/world/stations.json`; the stop camera, hold and travel zones with ScrollTrigger snapping, a hotspot per stop and a keyboard Stops list, sections placed at their stops, a still per stop for N5 and N6. Imad reviews layout and camera before any detail | none |
+| 3 | `feat/world-look` | The void, fog and plot grid; the data stream as GPGPU particles (reusing the superseded particles-hero plan's simulation module); Blender plinths and bases with baked lighting and KTX2 textures (D26: KTX-Software 4.4.2, ETC1S atlases, UASTC detail, local Basis transcoder, outputs committed and verified in CI); `check-models.ts` budgets to 300 KB per file and 1.5 MB in total. Previews to Imad before export | none |
+| 4 | `feat/stop-input` | Input: portrait, ring as the output neuron, A1 network in 3D behind it, boot sequence (reuses the particles-hero plan's A1 controller and anchor maths) | none |
+| 5 | `feat/stop-embedding` | Embedding space: two moons and similar clusters from the A1 data generator, exported to `public/data/embedding.json` | `feat/stop-traces` |
+| 6 | `feat/stop-traces` | Agent trace graph for Antumbra: tool-call tracks on synthetic traces, white where covered, crimson where not | `feat/stop-embedding` |
+| 7 | `feat/stop-loss` | Loss landscape: A3 terrain, ball, trail, learning-rate slider | none |
+| 8 | `feat/stop-tools-output` | Tool constellation (A5 tokens, co-usage lines) and the Output reveal | none |
+| 9 | `feat/panels-cursor-sound` | A7 project panels with render pause, A8, A6 cursor, A9 sound effects (D25: soft electronic ticks and blips, synthesised, muted by default, link-bar toggle), A10 easter egg | none |
 | 10 | `feat/resilience` | Phone tuning on real devices, final stills, performance pass, N9 tags and `og.png`, release audit, then hosting: Terraform in `infra/`, the CI `infra` job, `deploy.yml`, the first deploy and the domain (`deferred-infra-and-deploy.md`) | none |
 
-**Revised 13 December 2026 (D24).** Rows 2 onward replace the earlier particles-hero, loss-surface, attention, cursor, sections, choreography, stack-tokens, should and could branches. `docs/REDESIGN-world.md` gives the reasons. The cursor (A6, a Must) moves to row 9, beside the other pointer feedback. Lenis is deferred: the blockout uses ScrollTrigger on native scroll, and Lenis is added in `feat/resilience` only if the travel feels rough on real devices.
+**Revised 13 December 2026 (D24, D27).** Rows 2 onward replace the earlier particles-hero, loss-surface, attention, cursor, sections, choreography, stack-tokens, should and could branches. D27 replaced the factory draft with the inside of a model and dropped attention (A4, A11). The cursor (A6, a Must) is in row 9, beside the other pointer feedback. Lenis is deferred: the blockout uses ScrollTrigger on native scroll, and Lenis is added in `feat/resilience` only if the travel feels rough on real devices.
 
 **Every milestone** (end of each branch): the worker uses `webapp-testing` to screenshot every section at 1280 px and 360 px, looks at them, and logs fps in `docs/perf-log.md`. The supervisor reads both before approving.
 

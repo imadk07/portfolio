@@ -53,7 +53,7 @@ type Content = {
   links: readonly Link[];
   openTo: string;
   sections: { about: string; projects: string; stack: string; contact: string };
-  captions: { a1: string; a3: string; a4: string; a11: string; a5: string };
+  captions: { a1: string; a3: string; a5: string };
   footer: { built: string; sourceLabel: string; sourceHref: string };
   ui: {
     navLabel: string;
@@ -133,8 +133,6 @@ export const content = {
   captions: {
     a1: 'A small neural network trained to tell two shapes apart. Your pointer is its input: watch each layer light up as it decides.',
     a3: 'Training is walking downhill on the error. Drop a ball, then raise the learning rate to see it overshoot.',
-    a4: 'Attention lets each word decide which other words matter to it. Hover a word to see where it looks.',
-    a11: 'Grouped-query attention: several query heads share one set of keys and values, which saves memory when models run.',
     a5: "Each tool links to the ones it's used with most. Drag one and let go.",
   },
   footer: {
