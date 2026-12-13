@@ -1,5 +1,5 @@
 // Milestone capture: viewport screenshots of each section at 1280 and 360 px, plus the
-// mean frame rate of the mounted WebGL stage. Run against a running `vite preview`:
+// mean frame rate of the mounted WebGL stage. Run against a running `npm run serve`:
 //   node .claude/skills/verify-portfolio/milestone.ts <outDir> [baseURL]
 // Playwright PNGs carry no personal metadata, so nothing is added or stripped.
 import { chromium } from '@playwright/test';

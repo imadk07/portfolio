@@ -14,4 +14,4 @@ Open the site and scroll, or use the "Scroll to the work" cue in the hero.
 
 ## Gotchas
 
-All copy comes from `src/content.ts`. With JavaScript disabled the text must still be readable (prerendered HTML). The translucent link bar shows content scrolling under it.
+All copy comes from `content/profile.ts`. With JavaScript disabled the text must still be readable (static HTML). The translucent link bar shows content scrolling under it.

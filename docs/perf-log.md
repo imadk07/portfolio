@@ -2,7 +2,7 @@
 
 Frame rate per milestone (N1). Targets: 50 fps on a laptop, 30 fps on a phone. Manual Chrome runs on real hardware get their own entries; automated entries say how they were measured.
 
-Headless numbers are a baseline for comparing later runs in the same environment, not a device measurement. Method: Chromium, built and prerendered site via `vite preview`, count `requestAnimationFrame` callbacks for 5 s after load, mean fps.
+Headless numbers are a baseline for comparing later runs in the same environment, not a device measurement. Method: Chromium, built static export in `out/` via `npm run build` and `npm run serve`, count `requestAnimationFrame` callbacks for 5 s after load, mean fps.
 
 | Date       | Branch          | Device and browser                                                           | Width | Quality level          | fps  | Notes                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------- | --------------- | ---------------------------------------------------------------------------- | ----- | ---------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
