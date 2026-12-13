@@ -19,6 +19,10 @@ const TYPES: Record<string, string> = {
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.wasm': 'application/wasm',
+  '.txt': 'text/plain; charset=utf-8',
+  '.ico': 'image/x-icon',
+  '.xml': 'application/xml; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
 /** The file a URL path maps to, or undefined if it is missing or would leave the folder. */
@@ -36,7 +40,14 @@ function resolveFile(urlPath: string): string | undefined {
 }
 
 createServer((req, res) => {
-  const urlPath = new URL(req.url ?? '/', 'http://localhost').pathname;
+  let urlPath: string;
+  try {
+    urlPath = new URL(req.url ?? '/', 'http://localhost').pathname;
+  } catch {
+    res.writeHead(400, { 'content-type': TYPES['.txt'] as string });
+    res.end('Bad request');
+    return;
+  }
   const file = resolveFile(urlPath);
   if (file) {
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
@@ -46,4 +57,4 @@ createServer((req, res) => {
   const notFound = join(root, '404.html');
   res.writeHead(404, { 'content-type': TYPES['.html'] as string });
   res.end(existsSync(notFound) ? readFileSync(notFound) : 'Not found');
-}).listen(port, () => console.log(`Serving ${root} on http://localhost:${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`Serving ${root} on http://127.0.0.1:${port}`));

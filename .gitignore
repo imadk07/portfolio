@@ -22,5 +22,5 @@ tfplan
 !.claude/skills/verify-portfolio/
 .claude/docs/
 .DS_Store
-AGENTS.md
+/AGENTS.md
 next-env.d.ts

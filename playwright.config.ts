@@ -1,3 +1,4 @@
+// Playwright setup: builds the static export, serves it on a local port and runs the e2e files.
 import { defineConfig, devices } from '@playwright/test';
 
 // The web server rebuilds first so e2e always tests the current static export. It never
@@ -12,10 +13,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: `http://localhost:${port}` },
+  use: { baseURL: `http://127.0.0.1:${port}` },
   webServer: {
     command: `npm run build && node scripts/serve.ts out ${port}`,
-    url: `http://localhost:${port}`,
+    url: `http://127.0.0.1:${port}`,
     reuseExistingServer: false,
     timeout: 180_000,
   },
