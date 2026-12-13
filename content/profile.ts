@@ -11,10 +11,12 @@ type Content = {
   links: readonly Link[];
   openTo: string;
   sections: { about: string; projects: string; stack: string; contact: string };
+  stops: Record<'input' | 'embedding' | 'traces' | 'loss' | 'tools' | 'output', string>;
   captions: { network: string; lossLandscape: string; stack: string };
   footer: { built: string; sourceLabel: string; sourceHref: string };
   ui: {
     navLabel: string;
+    stopsLabel: string;
     homeLabel: string;
     projectFields: { problem: string; approach: string; decision: string; result: string };
     projectGithub: string;
@@ -44,6 +46,15 @@ export const content = {
   openTo:
     'Open to applied ML and AI engineering roles: working out what a business actually needs, then building the agents, integrations and models that deliver it, and evals that prove they do.',
   sections: { about: 'About', projects: 'Projects', stack: 'Stack', contact: 'Contact' },
+  // The six stops of the world, in camera order. Shown in the Stops list and used as hotspot names.
+  stops: {
+    input: 'Input',
+    embedding: 'Embedding space',
+    traces: 'Agent trace graph',
+    loss: 'Loss landscape',
+    tools: 'Tool constellation',
+    output: 'Output',
+  },
   // Out of date under D29 (no ML runs in the browser). These are not rendered anywhere today,
   // must not be shown or shipped as they are, and will be replaced by each stop's branch with
   // plain descriptive copy for Imad to approve.
@@ -61,6 +72,7 @@ export const content = {
   },
   ui: {
     navLabel: 'Site links',
+    stopsLabel: 'Stops',
     homeLabel: 'Back to the top',
     projectFields: {
       problem: 'Problem',
