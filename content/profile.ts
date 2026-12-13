@@ -1,45 +1,4 @@
-export const stack = [
-  {
-    group: 'ML and data',
-    items: ['Python', 'pandas', 'NumPy', 'scikit-learn', 'Jupyter notebooks', 'ChromaDB'],
-  },
-  { group: 'Deep learning', items: ['PyTorch'] },
-  {
-    group: 'AI engineering and agents',
-    items: [
-      'LLM tool calling',
-      'AI agents',
-      'evaluation harnesses',
-      'retrieval (RAG)',
-      'local models',
-      'OpenTelemetry',
-    ],
-  },
-  {
-    group: 'Web and backend',
-    items: ['JavaScript', 'TypeScript', 'Node.js', 'Express', 'React', 'Next.js', 'FastAPI'],
-  },
-  {
-    group: 'Cloud and delivery',
-    items: ['Docker', 'AWS (S3, CloudFront)', 'GitHub Actions', 'Git'],
-  },
-] as const;
-
-export type StackItem = (typeof stack)[number]['items'][number];
-export type Decision = { choice: string; reason: string };
-export type Project = {
-  id: 'pr0' | 'pr1' | 'pr2';
-  title: string;
-  /** Not rendered (D22): the site shows no in-progress wording. */
-  status?: string;
-  problem: string;
-  approach: string;
-  decision: Decision;
-  /** Omitted until there is a real result to show (D22). */
-  result?: string;
-  tags: readonly StackItem[];
-  github: string;
-};
+// Profile copy: name, role, hook, About text, links and the interface labels. Projects and stack have their own files.
 export type Link = { label: 'GitHub' | 'Email'; href: string; display: string };
 
 type Content = {
@@ -48,8 +7,6 @@ type Content = {
   hook: string;
   scrollCue: string;
   about: readonly string[];
-  projects: readonly Project[];
-  stack: typeof stack;
   links: readonly Link[];
   openTo: string;
   sections: { about: string; projects: string; stack: string; contact: string };
@@ -74,55 +31,6 @@ export const content = {
     'I learn by shipping and by writing down why things broke.',
     "I'm aiming at applied ML in production: models that are measured, monitored and trusted.",
   ],
-  projects: [
-    {
-      id: 'pr0',
-      title: 'Antumbra: code coverage for AI agents',
-      problem:
-        'Eval suites test what someone imagined. Production agents retry, time out and fall back in ways nobody wrote a test for, so green evals still ship failures.',
-      approach:
-        'Antumbra reads the OpenTelemetry traces a team already has, reduces each run to its sequence of tool calls, and reports what share of production traffic follows paths no eval takes, with the biggest gaps ranked. It runs locally or as a GitHub Action and can fail a build when coverage drops.',
-      decision: {
-        choice:
-          'Report coverage with a 95% confidence interval and an estimate of paths not seen yet, never a bare percentage.',
-        reason:
-          '30 covered runs out of 30 is roughly 89 to 100%, not 100%. A coverage tool that overclaims stops being trusted.',
-      },
-      result:
-        'Two validation studies so far, with honest, mixed results: after a model swap, uncovered paths held most failures, but in the first study low coverage did not predict them. It analyses 100,000 runs in about 5 seconds with no LLM in the loop.',
-      tags: ['Python', 'OpenTelemetry', 'AI agents', 'evaluation harnesses', 'GitHub Actions'],
-      github: 'https://github.com/imadk07/antumbra',
-    },
-    {
-      id: 'pr1',
-      title: 'Predictive maintenance in production',
-      problem:
-        'Unplanned equipment failures are expensive, and a model that only scores well in a notebook prevents none of them.',
-      approach:
-        'A failure-risk model served behind an API, with drift monitoring on its inputs and a write-up of what failed along the way.',
-      decision: {
-        choice:
-          'Set the alert threshold from the cost of a missed failure against the cost of a false alarm.',
-        reason:
-          'A missed failure costs far more than an extra inspection, so accuracy alone picks the wrong threshold.',
-      },
-      tags: ['Python', 'scikit-learn', 'FastAPI', 'Docker'],
-      github: 'https://github.com/imadk07',
-    },
-    {
-      id: 'pr2',
-      title: 'Eval-driven local agent harness',
-      problem: 'Agent changes are easy to make and hard to judge. Without a score, every tweak is a guess.',
-      approach: 'A small local model with native tool calling, built test-first around an eval set.',
-      decision: {
-        choice: 'Write the eval set before the agent, and judge every change by its score.',
-        reason: 'It turns prompt and tool changes into measured experiments instead of opinions.',
-      },
-      tags: ['Python', 'LLM tool calling', 'evaluation harnesses', 'local models'],
-      github: 'https://github.com/imadk07',
-    },
-  ],
-  stack,
   links: [
     { label: 'GitHub', href: 'https://github.com/imadk07', display: 'github.com/imadk07' },
     { label: 'Email', href: 'mailto:0x3mad.ai@gmail.com', display: '0x3mad.ai@gmail.com' },

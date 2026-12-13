@@ -1,5 +1,7 @@
+// One project as a card: problem, approach, key decision, result, tags and the GitHub link.
 import { useId } from 'react';
-import { content, type Project } from '@/content/profile';
+import { content } from '@/content/profile';
+import type { Project } from '@/lib/content/projects';
 
 const fields = content.ui.projectFields;
 
@@ -17,8 +19,8 @@ export function ProjectCard({ project }: { project: Project }) {
         <dd className="text-body text-text">{project.approach}</dd>
         <dt className="font-sans text-small text-text-secondary">{fields.decision}</dt>
         <dd className="border-l-2 border-signal pl-4 text-body text-text">
-          <p>{project.decision.choice}</p>
-          <p className="mt-2 text-text-secondary">{project.decision.reason}</p>
+          <p>{project.decision}</p>
+          <p className="mt-2 text-text-secondary">{project.decisionWhy}</p>
         </dd>
         {project.result ? (
           <>

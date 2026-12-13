@@ -1,11 +1,13 @@
+// The Stack section: tools in groups.
 import { content } from '@/content/profile';
+import { stack } from '@/content/stack';
 import { SectionShell } from './SectionShell';
 
 export function Stack() {
   return (
     <SectionShell id="stack" tone="deep" heading={content.sections.stack}>
       <div className="mt-8 max-w-[60ch] space-y-8">
-        {content.stack.map((group) => (
+        {stack.map((group) => (
           <div key={group.group}>
             <h3 className="font-sans text-small text-text-secondary">{group.group}</h3>
             <ul className="mt-3 flex flex-wrap gap-2 font-sans text-small">
