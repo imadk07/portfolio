@@ -240,7 +240,7 @@ The attention band was removed by D27.
 
 ## 5. 3D scenes (revised in revisions 2 and 3)
 
-Rule R7 splits the work. Anything that shows maths or data is generated in code. Blender is used only for hand-shaped objects that look clearly better modelled. Every interactive visual runs real ML on real numbers, using small tested functions in `src/ml/`, never animation curves pretending to be maths.
+Rule R7 splits the work. Anything that shows maths or data is generated in code. Blender is used only for hand-shaped objects that look clearly better modelled. Every interactive visual runs real ML on real numbers, using small tested functions in `lib/ml/`, never animation curves pretending to be maths.
 
 ### 5.0 The world: inside a model (D24, revised by D27)
 
@@ -257,7 +257,7 @@ Revision 3 replaces "a page with 3D behind it" with one 3D world that you scroll
 | 5 | Tool constellation | S4 Stack | The chrome tokens orbiting, pulled together by co-usage | A5 co-usage weights |
 | 6 | Output | S5 Contact | A pull back that reveals the whole world as one network diagram, the stream ending in the ring | none |
 
-**Layout.** The stream runs as a loop about 32 by 30 units, so the camera never flies back over ground it has covered, and the final pull back shows the loop end to end. Units are metres, x points east, z points south and y is up, matching three.js with north into the screen. Heights vary from stop to stop, so the moves between them climb and dive. The positions live in `world/stations.ts` (D28), as plain numbers with a comment on each.
+**Layout** (approved by Imad on 13 December 2026). The stream runs as a loop about 32 by 30 units, so the camera never flies back over ground it has covered, and the final pull back shows the loop end to end. Units are metres, x points east, z points south and y is up, matching three.js with north into the screen. Heights vary from stop to stop, so the moves between them climb and dive. The positions live in `world/stations.ts` (D28), as plain numbers with a comment on each.
 
 ```
                               north (-z)
@@ -311,9 +311,9 @@ Since D24 and D27 the particles no longer morph across the whole page. The same 
 
 | # | Section | Shape | Source of the points |
 | --- | --- | --- | --- |
-| 1 | Hero | The trained network: dense clusters at the nodes, and points sampled along every edge, weighted by the size of that edge's weight | `src/ml/mlp.ts` and `public/data/mlp-weights.json` |
-| 2 | Projects | The loss surface: points sampled over f(x, y), denser near the two minima | `src/ml/lossSurface.ts`, the same function the A3 ball runs on |
-| 3 | About | The embedding space: clustered points, two moons and similar | The same generator as A1's training data in `scripts/mlp/train.py`, exported with its seed |
+| 1 | Hero | The trained network: dense clusters at the nodes, and points sampled along every edge, weighted by the size of that edge's weight | `lib/ml/mlp.ts` and `public/data/mlp-weights.json` |
+| 2 | Projects | The loss surface: points sampled over f(x, y), denser near the two minima | `lib/ml/lossSurface.ts`, the same function the A3 ball runs on |
+| 3 | About | The embedding space: clustered points, two moons and similar | The same generator as A1's training data in `scripts/ml/train.py`, exported with its seed |
 | 4 | Stack | The token cloud: a loose shell around the chrome tokens | Token positions from the A5 layout |
 
 **Transitions.**
@@ -330,7 +330,7 @@ Since D24 and D27 the particles no longer morph across the whole page. The same 
 
 **Reduced motion (N5):** no simulation runs, and each section shows its final shape as a pre-rendered still.
 
-**Later upgrade:** WebGPU compute shaders are the newer way to run this, but in R3F they need the Fiber 10 beta, so v1 stays on WebGL2. The simulation sits behind one module interface, `src/particles/simulation.ts` (`init`, `step`, `setTargets`, `dispose`), so a WebGPU version can replace it later without touching the scenes.
+**Later upgrade:** WebGPU compute shaders are the newer way to run this, but in R3F they need the Fiber 10 beta, so v1 stays on WebGL2. The simulation sits behind one module interface, `world/particles/simulation.ts` (`init`, `step`, `setTargets`, `dispose`), so a WebGPU version can replace it later without touching the scenes.
 
 ### 5.2 Interactions that run real ML (R7, D14)
 
@@ -338,9 +338,9 @@ Since D24 each interaction lives at its stop (5.0). A4 and A11 were dropped by D
 
 | | What it shows and runs | Scroll and pointer | Reduced-motion frame | Phone setting | Caption (R4) |
 | --- | --- | --- | --- | --- | --- |
-| **A1 Hero network** | A 2-8-8-1 MLP trained on a toy two-class 2D dataset (two interleaved moons) by `scripts/mlp/train.py`. It uses NumPy only and generates its own data, so nothing is downloaded. Weights are saved to `public/data/mlp-weights.json` and committed. The page runs a real forward pass every frame. | The pointer position, mapped to the dataset's 2D input space, is the network's input. Nodes light by activation, and the output node's probability tints the portrait ring. A click sends one visible pulse layer by layer (about 0.25 s per layer). On first load the network boots node by node while the 3D loads, then hands off to the particles. | The forward pass for a fixed input, as a still. | 2-6-6-1 drawn, with the same weights for the first 6 units of each hidden layer. Pulses on one path. | "A small neural network trained to tell two shapes apart. Your pointer is its input: watch each layer light up as it decides." |
-| **A3 Loss surface** | f(x, y) has two minima of different depth and a ridge between them, so a ball can settle in the worse one. `src/ml/descent.ts` runs plain gradient descent, with optional momentum, on the analytic gradient. | A click drops a ball at that spot; it descends one step per frame and leaves a trail. A learning-rate slider runs on a log scale from 0.005 to 2: high values overshoot, oscillate, then diverge, and the ball resets once it leaves the surface. There is an optional momentum toggle. On scroll the particles form the surface, then the solid mesh fades in under them. | The surface with two drawn paths, one into each minimum. | 64 x 64 surface mesh, trail of 60 steps. | "Training is walking downhill on the error. Drop a ball, then raise the learning rate to see it overshoot." |
-| **A5 Stack tokens** | One Blender chrome token mesh, instanced once per tool in `content.ts`. Tool names are drawn in code onto a runtime canvas texture atlas, one cell per tool, and read through an instanced attribute. No logos are used. Lines between tokens are softmax-normalised co-usage weights from the project data (`src/ml/softmax.ts`). | The group tilts toward the pointer (up to 8 degrees). Pointing at a token, tapping it or focusing its list item draws lines to the tools used with it most. Tokens can be dragged and spring back through a damped spring written in `useFrame` (stiffness 120, damping 14), with no physics engine. | Tokens at rest, with the lines for "Python". | Up to 16 tokens, no drag (tap only). | "Each tool links to the ones it's used with most. Drag one and let go." |
+| **A1 Hero network** | A 2-8-8-1 MLP trained on a toy two-class 2D dataset (two interleaved moons) by `scripts/ml/train.py`. It uses NumPy only and generates its own data, so nothing is downloaded. Weights are saved to `public/data/mlp-weights.json` and committed. The page runs a real forward pass every frame. | The pointer position, mapped to the dataset's 2D input space, is the network's input. Nodes light by activation, and the output node's probability tints the portrait ring. A click sends one visible pulse layer by layer (about 0.25 s per layer). On first load the network boots node by node while the 3D loads, then hands off to the particles. | The forward pass for a fixed input, as a still. | 2-6-6-1 drawn, with the same weights for the first 6 units of each hidden layer. Pulses on one path. | "A small neural network trained to tell two shapes apart. Your pointer is its input: watch each layer light up as it decides." |
+| **A3 Loss surface** | f(x, y) has two minima of different depth and a ridge between them, so a ball can settle in the worse one. `lib/ml/descent.ts` runs plain gradient descent, with optional momentum, on the analytic gradient. | A click drops a ball at that spot; it descends one step per frame and leaves a trail. A learning-rate slider runs on a log scale from 0.005 to 2: high values overshoot, oscillate, then diverge, and the ball resets once it leaves the surface. There is an optional momentum toggle. On scroll the particles form the surface, then the solid mesh fades in under them. | The surface with two drawn paths, one into each minimum. | 64 x 64 surface mesh, trail of 60 steps. | "Training is walking downhill on the error. Drop a ball, then raise the learning rate to see it overshoot." |
+| **A5 Stack tokens** | One Blender chrome token mesh, instanced once per tool in `content.ts`. Tool names are drawn in code onto a runtime canvas texture atlas, one cell per tool, and read through an instanced attribute. No logos are used. Lines between tokens are softmax-normalised co-usage weights from the project data (`lib/ml/softmax.ts`). | The group tilts toward the pointer (up to 8 degrees). Pointing at a token, tapping it or focusing its list item draws lines to the tools used with it most. Tokens can be dragged and spring back through a damped spring written in `useFrame` (stiffness 120, damping 14), with no physics engine. | Tokens at rest, with the lines for "Python". | Up to 16 tokens, no drag (tap only). | "Each tool links to the ones it's used with most. Drag one and let go." |
 | **A7 Case study portal** | A Blender chrome frame. Clicking "View case study" on a project card flies the camera through the frame into that project's case-study view: a full-viewport panel with the longer write-up from `content.ts`, addressed as `#case/pr1`. | Escape, the back button or "Close" flies back out. Focus moves to the panel heading on open and back to the card on close. | No fly-through; the panel opens directly. | Shorter flight (0.6 s). | none |
 | **A8 Card and link feedback** (previously A5) | DOM feedback. | Cards lift 2px, with a border shift on hover or focus. The decision rule draws in once. Link underlines thicken. | Colour change only. | Same. | none |
 
@@ -349,7 +349,7 @@ Since D24 each interaction lives at its stop (5.0). A4 and A11 were dropped by D
 Imad approved this look, and the Blender models in `docs/previews/`, on 12 December 2026 (D21).
 
 **Studio.**
-- The canvas clears to `--color-bg-deep` (`#100d26`): near-black with the avatar's cool indigo tint. AgX darkens a flat clear colour, so `src/scenes/background.ts` pre-compensates it to land on `#100d26` on screen.
+- The canvas clears to `--color-bg-deep` (`#100d26`): near-black with the avatar's cool indigo tint. AgX darkens a flat clear colour, so `world/background.ts` pre-compensates it to land on `#100d26` on screen.
 - A glow card sits behind the hero ring: an opaque plane with a radial lifted-indigo glow, a pale core and one soft vertical bar left of centre. It fades to exactly the clear colour, so it has no visible edge. It gives the glass something bright to bend and split; refracting a near-black background showed nothing. No crimson.
 - The single accent glow is `--color-signal`, used only for signals, active nodes, the cursor and the portrait ring. The lighter `--color-link` is the same hue raised for AA text contrast, and appears only on links and focus rings.
 
@@ -386,7 +386,7 @@ Materials and lights are all set in code, so they can be tuned live and swapped 
 | Hero core | Blender | up to 200 KB | A faceted, bevelled octagonal ring of glass with chrome inner edges. It frames the portrait medallion from Direction A: the DOM portrait sits in its centre, aligned each resize by projecting the medallion's screen position into the scene. The network's last layer runs into it. |
 | Stack token | Blender | up to 40 KB | One bevelled chrome pill, about 0.12 units across, instanced for every tool. |
 | Case study portal | Blender | none | Dropped by D24: A7 is a panel over the world. |
-| Plinths and bases | Blender | up to 300 KB per file | What each stop stands on, from committed scripts in `assets/blender/world/`, with lighting baked to a texture atlas (D27). |
+| Plinths and bases | Blender | up to 300 KB per file | What each stop stands on, from committed scripts in `scripts/blender/world/`, with lighting baked to a texture atlas (D27). |
 | Particles, stream, network, clusters, tracks, surface, token lines, plot grid | Code | none | They show maths and data (R7). |
 
 Total for all models: up to 1.5 MB. Baked textures: up to 2 MB, loaded after the hero (D24).
@@ -399,10 +399,10 @@ Total for all models: up to 1.5 MB. Baked textures: up to 2 MB, loaded after the
 
 **Pipeline (headless only, D13).** The Blender command is `/Applications/Blender.app/Contents/MacOS/Blender`, version 5.2.2 LTS. Its code signature is checked as the Blender Foundation's.
 
-1. Write one Python script per asset in `assets/blender/` (`hero_core.py`, `token.py`, `portal.py`, `plinth.py`) and commit it.
-2. Run each one as `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python assets/blender/hero_core.py`. `--factory-startup` ignores user add-ons and startup scripts.
+1. Write one Python script per asset in `scripts/blender/` (`hero_core.py`, `token.py`, `portal.py`, `plinth.py`) and commit it.
+2. Run each one as `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/blender/hero_core.py`. `--factory-startup` ignores user add-ons and startup scripts.
 3. Each script models low-poly geometry with a Bevel modifier and Weighted Normal, applies the modifiers, uses real scale (1 unit = 1 metre), centres the origin and names meshes clearly.
-4. It renders a preview PNG with Eevee to `assets/blender/previews/`. The previews of the hero core and token are shown to Imad for approval before export.
+4. It renders a preview PNG with Eevee to `scripts/blender/previews/`. The previews of the hero core and token are shown to Imad for approval before export.
 5. It exports glTF 2.0 binary to `build/` with +Y up, modifiers applied and no cameras or lights.
 6. `@gltf-transform/cli` (a pinned devDependency, run through an npm script) optimises each file: `gltf-transform optimize build/hero_core.glb public/models/hero_core.glb --compress meshopt`. Assets carry no textures, so KTX2 is not needed.
 7. The site loads models with drei `useGLTF`, with the meshopt decoder served from the site (not a CDN), and only after the text has painted (N3).
@@ -608,7 +608,7 @@ Both follow P1 to P4: first name, age, no employer, location UK.
 | N8 Responsive | Playwright screenshots at 360, 768, 1280 and 2560 px wide assert `scrollWidth` equals the viewport width (no sideways scroll). Imad reviews the screenshots. | CI artifact |
 | N9 SEO and sharing | A test checks the title, description, canonical, Open Graph and Twitter card tags and that `og.png` is 1200 x 630. A link preview inspector is checked manually after the first deploy. | CI, plus manual |
 | N10 Hosting | The post-deploy job curls the live URL and asserts HTTP 200 over HTTPS, the security headers below, and the redirect from HTTP. | CI on main |
-| N11 Maintainability | A check fails if any file in `src/sections/` contains user-facing string literals not read from `content.ts`, or if a scene is defined outside `src/scenes/`. Also covered by supervisor review. | CI, plus review |
+| N11 Maintainability | A check fails if any file in `components/` contains user-facing string literals not read from `content.ts`, or if a scene is defined outside `world/`. Also covered by supervisor review. | CI, plus review |
 
 **Checks added in revision 2:**
 
@@ -628,7 +628,7 @@ Both follow P1 to P4: first name, age, no employer, location UK.
 - [ ] Frame rate logged for desktop and for CPU-throttled mobile emulation
 - [ ] Cursor checked with keyboard-only navigation and on a touch screen
 
-**Privacy gate (P1 to P6).** `scripts/privacy-check.ts` scans `src/`, `public/` and `dist/` for:
+**Privacy gate (P1 to P6).** `scripts/checks/privacy-check.ts` scans `app/`, `components/`, `world/`, `content/`, `lib/`, `public/` and `out/` for:
 - phone number patterns
 - UK postcode patterns
 - full dates of birth
@@ -761,7 +761,7 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D24 | 13 December 2026: the site becomes one scroll-driven 3D world with a stop per section. First drafted as a model factory; revised the same day by D27. See 5.0, section 6 and D24 in `REQUIREMENTS.md`. |
 | D25 | 13 December 2026: sound effects only, synthesised in code, muted by default. See 5.7. |
 | D26 | 13 December 2026: KTX2 textures with KTX-Software 4.4.2; compressed outputs are committed and CI only verifies them. See 5.4 and D26 in `REQUIREMENTS.md`. |
-| D27 | 13 December 2026: the world is the inside of a model, not a factory: six stops on a data stream, shapes generated from the real ML data, Blender only for the hero pieces. Attention (A4, A11) is dropped and its data no longer ships. See 5.0 and D27 in `REQUIREMENTS.md`. |
+| D27 | 13 December 2026: the world is the inside of a model, not a factory: six stops on a data stream, shapes generated from the real ML data, Blender only for the hero pieces. Attention (A4, A11) is dropped and its data no longer ships. See 5.0 and D27 in `REQUIREMENTS.md`. Imad approved the six-stop layout and camera route the same day. |
 | D28 | 13 December 2026: Imad approved `docs/PLAN.md`: Next.js 16 static export, projects as MDX checked by Zod, the plain folder structure and code rules, HOW-TO guides, and the new order of work. See 7.1, 7.2, 7.4 and 10.2. |
 
 ## 12. Before launch (outside the code)

@@ -4,18 +4,18 @@
 
 **Goal:** Turn the page into the inside of a model as a blockout. Six stops are placed as simple placeholder shapes along a data stream drawn as a plain line. The camera holds at each stop and travels along the stream between them on scroll, snapping only in the travel. Each stop gets a clickable hotspot, with a keyboard Stops list. The text sections are placed at their stops, and each stop has a still for when there is no 3D. Imad then judges the layout and camera before anything is detailed.
 
-**Architecture:** One data file, `src/world/stations.json`, holds every position: the stops, the stream's control points, camera keyframes for desktop and phone, travel waypoints and hotspots. Everything in the blockout is built in code from that file, so there is no Blender and nothing to download in this branch. The page stays a normal document. Empty *travel* spacers between sections carry the camera moves, and ScrollTrigger maps them to `scrollState`, snapping only inside them. GSAP loads in the lazy 3D chunk, so the initial bundle is unchanged.
+**Architecture:** One data file, `world/stations.ts`, holds every position as plain numbers with a comment on each: the stops, the stream's control points, camera keyframes for desktop and phone, travel waypoints and hotspots. Everything in the blockout is built in code from that file, so there is no Blender and nothing to download in this branch. The page stays a normal document. Empty *travel* spacers between sections carry the camera moves, and ScrollTrigger maps them to `scrollState`, snapping only inside them. GSAP loads in the lazy 3D chunk, so the initial bundle is unchanged.
 
 **Tech Stack:** React 19.3.1, R3F 9.8.2, drei 10.7.9, three 0.187.0, GSAP 3.15.1 (core and ScrollTrigger), Playwright 1.65.1.
 
-> **D28 note:** this plan predates the move to Next.js. It is replanned on top of `feat/nextjs` with the folder structure in `docs/PLAN.md` section 4 (`world/stations.ts`, `world/stops/`, `components/`) before any task runs.
+> **Paths** follow `docs/PLAN.md` section 4 (D28); this branch builds on `feat/nextjs`. Imad approved this layout and camera route on 13 December 2026.
 
 **Spec:** `REQUIREMENTS.md` (A2, R5, R6, N1, N3 to N7, D20, D21, D22, D24, D27; wins on any conflict); `docs/DESIGN.md` revision 3, sections 5.0, 5.4, 5.6, 6, 7.2 and 7.3.
 
 ## Global Constraints
 
 - First name "Imad" only. No surname in any file, commit, image or image metadata (P1, D8). Contact email `0x3mad.ai@gmail.com`.
-- No em dashes in copy, docs or commit messages. All user-facing strings live in `src/content.ts`, including the stop names.
+- No em dashes in copy, docs or commit messages. All user-facing strings live in `content/profile.ts`, including the stop names.
 - GSAP 3.15.1 exact (published 4 November 2026, already committed on the branch as `b7f908d`), under GSAP's standard no-charge licence. No other new npm packages. No Lenis (deferred by D24).
 - No factory props (D27). Placeholders are plain shapes in a neutral grey; the real shapes come from the ML data in later branches.
 - No Blender and no textures in this branch. The Blender hero pieces and KTX2 (D26) start in `feat/world-look`.
@@ -29,7 +29,7 @@
 
 - **ScrollTrigger, not Observer** (DESIGN 6): native scroll keeps text first, find in page, keyboard scrolling and anchors working.
 - **Stop order:** the agent trace graph (Antumbra) comes before the loss landscape, so the Antumbra card stays first in Projects (D20).
-- **Single source of positions:** `stations.json`, read by the site; the Blender hero pieces in `feat/world-look` will read it too.
+- **Single source of positions:** `world/stations.ts`, read by the site; the Blender hero pieces in `feat/world-look` read the same numbers through a small export script.
 - **Long jumps cut:** a Stops-list or hotspot jump that skips more than one stop fades the canvas for 200 ms and cuts to the target keyframe, rather than flying the whole loop.
 - **Output is a view, not a place:** stop 6 has no placeholder of its own. Its keyframe frames the whole loop, and its hotspot is the stream's last node beside the ring.
 
@@ -73,8 +73,8 @@
 ### Task 1: The stops data and the stop names
 
 **Files:**
-- Create: `src/world/stations.json`, `src/world/stations.ts`
-- Modify: `src/content.ts`, `tsconfig.json` (only if JSON imports need `resolveJsonModule`)
+- Create: `world/stations.ts`
+- Modify: `content/profile.ts`
 
 **Interfaces:**
 - Produces:
@@ -95,7 +95,7 @@
   export function keyframe(stop: Stop, phone: boolean): Keyframe;
   ```
   `content.stops: Record<StopId, string>` holds the names: "Input", "Embedding space", "Agent trace graph", "Loss landscape", "Tool constellation", "Output". `content.ui.stopsLabel` is "Stops".
-- [ ] **Step 1: Write `stations.json`** with these starting values (metres, x east, z south, y up). They are tuned by eye in Task 4.
+- [ ] **Step 1: Write the data in `world/stations.ts`** with these starting values (metres, x east, z south, y up). They are tuned by eye in Task 4.
 
   | id | anchor | position | desktop camera position, target, fov | textSide |
   | --- | --- | --- | --- | --- |
@@ -118,32 +118,32 @@
   Each `targetVia` is a one-element array holding the midpoint of the two targets.
 
   `stream`, in flow order: (0, 1, 6), (-8, 1.5, 6), (-13, 2, 4), (-13, 3.5, -3), (-10, 5, -10), (-3, 2, -13), (4, -2.5, -13), (11, 0, -9), (14, 3, -2), (9, 2, 8), (3, 1, 13).
-- [ ] **Step 2: Write `stations.ts`.** It imports the JSON and checks it once at module load: 6 stops, 5 travels, the ids in order, at least 4 stream points, every number finite. Otherwise it throws `Error('stations.json: <what is wrong>')`. Add the names to `content.ts`.
+- [ ] **Step 2: Add the checks to `stations.ts`.** It checks the data once at module load: 6 stops, 5 travels, the ids in order, at least 4 stream points, every number finite. Otherwise it throws `Error('stations.ts: <what is wrong>')`. Add the names to `content.ts`.
 - [ ] **Step 3: Check and commit.** Run `npm run typecheck && npm run lint && npm run check:copy`; expected: pass. Commit `feat(world): stops data and names`.
 
 ### Task 2: The placeholder world in the Stage
 
 **Files:**
-- Create: `src/world/World.tsx`, `src/world/Placeholders.tsx`, `scripts/capture-previews.ts`, `docs/previews/world_blockout_top.png`, `docs/previews/world_blockout_persp.png`
-- Modify: `src/scenes/Stage.tsx`, `src/scenes/HeroCore.tsx`, `package.json` (a `previews` script)
+- Create: `world/Backdrop.tsx`, `world/stops/<stop>/Placeholder.tsx`, `scripts/capture-previews.ts`, `docs/previews/world_blockout_top.png`, `docs/previews/world_blockout_persp.png`
+- Modify: `world/World.tsx`, `world/HeroCore.tsx`, `package.json` (a `previews` script)
 
 **Interfaces:**
-- Consumes: `STOPS`, `STREAM` (Task 1); `lossSurface` from `src/ml/lossSurface.ts`.
+- Consumes: `STOPS`, `STREAM` (Task 1); `lossSurface` from `lib/ml/lossSurface.ts`.
 - Produces:
-  - `World` renders the void, the stream line, the plot grid and the placeholders.
+  - `Backdrop` renders the void, the stream line and the plot grid; each stop folder renders its own placeholder.
   - `HeroCore` takes an optional `placement?: { position: Vec3; scale: number }`; when it is set, the ring sits in world space at the Input stop instead of in screen space.
   - `?view=top` and `?view=persp` (dev and preview builds) lock the camera to a debug view for the previews.
-- [ ] **Step 1: Write `Placeholders.tsx`.** One placeholder per stop, in `#3a3658` with `MeshStandardMaterial` at roughness 0.85, so the studio environment lights it:
+- [ ] **Step 1: Write the placeholders**, one `Placeholder.tsx` in each stop folder, in `#3a3658` with `MeshStandardMaterial` at roughness 0.85, so the studio environment lights it:
   - **Input:** 3 rows of small spheres (radius 0.12) standing in for the A1 network (2, 8, 8 and 1 nodes), spaced along z from 6 to 13 behind the ring, plus thin lines between neighbouring layers.
   - **Embedding space:** 600 instanced points of radius 0.05 in 4 loose clusters inside an 8 m sphere around the stop.
   - **Agent trace graph:** 7 thin tubes (radius 0.03) branching from one root, through 3 levels of splits, about 8 m across. 2 of them are in `--color-signal`, standing in for uncovered paths.
   - **Loss landscape:** a 12 by 8 wireframe plane, 48 by 32 segments, with its heights from `lossSurface`.
   - **Tool constellation:** one instanced sphere of radius 0.18 per tool in `content.ts`, on a 2.5 m Fibonacci sphere.
-- [ ] **Step 2: Write `World.tsx`.**
+- [ ] **Step 2: Write `Backdrop.tsx`.**
   - **Stream:** a `CatmullRomCurve3` through `STREAM`, drawn as a line in `--color-text-secondary` at opacity 0.6.
   - **Plot grid:** a 48 by 48 m grid at y = -5, with 1 m cells at opacity 0.06 and every 4 m at 0.12.
   - **Fog:** `--color-bg-deep`, from 18 to 70 m.
-- [ ] **Step 3: Mount the world in `Stage.tsx`.** The camera far plane is 120 and the initial camera is the Input keyframe. Mount `World` inside the existing `SceneBoundary` and `Suspense`. The hero ring moves into world space at the Input stop, 1.6 m across, facing south. The glow card stays behind it.
+- [ ] **Step 3: Mount the world in `Stage.tsx`.** The camera far plane is 120 and the initial camera is the Input keyframe. Mount `Backdrop` and the stop placeholders inside the existing `SceneBoundary` and `Suspense`. The hero ring moves into world space at the Input stop, 1.6 m across, facing south. The glow card stays behind it.
 - [ ] **Step 4: Write `scripts/capture-previews.ts`.** Against `vite preview` it opens `?view=top` (orthographic, straight down, covering the whole loop) and `?view=persp` (a three-quarter view from the south-west at 35 degrees elevation), at 1600 x 1200. It labels each stop with its number and name in a DOM overlay projected from `STOPS`, then writes the two PNGs to `docs/previews/`.
 - [ ] **Step 5: Verify, then commit.**
   - In `npm run dev` the world is visible behind the hero, the ring sits at Input, and the console has no errors.
@@ -154,8 +154,8 @@
 ### Task 3: Sections at their stops
 
 **Files:**
-- Create: `src/sections/Travel.tsx`
-- Modify: `src/App.tsx`, `src/sections/Projects.tsx`, `src/sections/SectionShell.tsx`, `src/styles/theme.css`
+- Create: `components/Travel.tsx`
+- Modify: `app/page.tsx`, `components/Projects.tsx`, `components/SectionShell.tsx`, `styles/theme.css`
 
 **Interfaces:**
 - Produces:
@@ -171,8 +171,8 @@
 ### Task 4: Stop camera, travel and snapping
 
 **Files:**
-- Create: `src/world/StationCamera.tsx`, `src/world/travel.ts`
-- Modify: `src/scroll/scrollState.ts`, `src/scenes/StageGate.tsx`
+- Create: `world/camera/StopCamera.tsx`, `world/camera/travel.ts`
+- Modify: `world/camera/scrollState.ts`, `world/StageGate.tsx`
 
 **Interfaces:**
 - Produces:
@@ -191,7 +191,7 @@
   - **Snapping:** one page-wide trigger (start 0, end max) carries the snap: `snap: { snapTo: travelEnds, duration: { min: 0.5, max: 0.9 }, delay: 0.15, ease: 'power2.inOut', directional: true }`. `travelEnds` returns the nearer travel boundary when the progress lies inside a travel zone, and the input unchanged otherwise, which means no snap.
   - **Order:** set `html[data-world="on"]` before creating the triggers, then call `ScrollTrigger.refresh()`.
   - **Refresh:** on resize, and when crossing 768 px.
-- [ ] **Step 2: Implement `StationCamera.tsx`.**
+- [ ] **Step 2: Implement `StopCamera.tsx`.**
   - In `useFrame`, `cameraAt(scrollState.station, scrollState.travel, phone)` gives the goal.
   - Position, target and FOV are damped with lambda 4. `updateProjectionMatrix` runs only when the FOV changes.
   - **Hold drift:** plus or minus 0.15 m over a 12 s cycle. On desktop the pointer adds up to 4 degrees of parallax, rotating about the target.
@@ -203,14 +203,14 @@
   - Tabbing through every link in Projects causes no snap.
   - Resizing from 1280 to 360 at the loss landscape keeps the camera there.
   - Record a frame sequence of each travel, 8 frames per travel through `page.mouse.wheel`, to `docs/milestones/world-blockout/travel-<n>-<k>.png`.
-  - Tune the keyframes in `stations.json` until every stop frames its subject with the text side clear.
+  - Tune the keyframes in `world/stations.ts` until every stop frames its subject with the text side clear.
 - [ ] **Step 5: Commit** `feat(world): stop camera with travel and snapping`.
 
 ### Task 5: Hotspots and the Stops list
 
 **Files:**
-- Create: `src/world/Hotspots.tsx`, `src/sections/StopsNav.tsx`, `src/world/jump.ts`
-- Modify: `src/App.tsx`
+- Create: `world/Hotspots.tsx`, `components/StopsNav.tsx`, `world/camera/jump.ts`
+- Modify: `app/page.tsx`
 
 **Interfaces:**
 - Produces: `jumpTo(id: StopId): void` in `jump.ts`.
@@ -235,8 +235,8 @@
 ### Task 6: A still per stop for reduced motion and no WebGL
 
 **Files:**
-- Create: `scripts/capture-stills.ts`, `public/stills/<id>-desktop.jpg`, `public/stills/<id>-phone.jpg`, `src/sections/StopStill.tsx`
-- Modify: `src/world/StationCamera.tsx` (still mode), each section that starts a stop, `src/scenes/StageGate.tsx`, `e2e/smoke.spec.ts`
+- Create: `scripts/capture-stills.ts`, `public/stills/<id>-desktop.jpg`, `public/stills/<id>-phone.jpg`, `components/StopStill.tsx`
+- Modify: `world/camera/StopCamera.tsx` (still mode), each section that starts a stop, `world/StageGate.tsx`, `e2e/smoke.spec.ts`
 
 **Interfaces:**
 - Produces:
