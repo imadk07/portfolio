@@ -71,3 +71,42 @@
     }
   }
 }
+
+/* Section scrim. Phones: a flat bg/70 behind full-width text. From md up (768px) the text is a column
+   of at most 34rem on the stop's side. The scrim holds bg/70 to the column's far edge (same strength as
+   before, so contrast is unchanged), then fades to clear over 14rem so the canvas shows on the other side. */
+.scrim {
+  --scrim: rgb(23 21 45 / 0.7); /* bg #17152d at 70% */
+}
+.scrim-deep {
+  --scrim: rgb(16 13 38 / 0.7); /* bg-deep #100d26 at 70% */
+}
+.scrim {
+  background: var(--scrim);
+}
+@media (min-width: 768px) {
+  .scrim {
+    /* distance from the text-side viewport edge to the column's far edge: centring margin + gutter + 34rem */
+    --scrim-hold: calc(max(0px, (100% - 76rem) / 2) + var(--gutter) + 34rem);
+  }
+  .scrim-left {
+    background: linear-gradient(to right, var(--scrim) var(--scrim-hold), transparent calc(var(--scrim-hold) + 14rem));
+  }
+  .scrim-right {
+    background: linear-gradient(to left, var(--scrim) var(--scrim-hold), transparent calc(var(--scrim-hold) + 14rem));
+  }
+}
+
+/* Travel spacers carry the camera moves. They take no space unless the 3D world is mounted (Task 4 sets
+   data-world="on"), so with JavaScript off, reduced motion or no WebGL the page has no gaps. */
+[data-travel] {
+  height: 0;
+}
+html[data-world='on'] [data-travel] {
+  height: 50svh; /* phones */
+}
+@media (min-width: 768px) {
+  html[data-world='on'] [data-travel] {
+    height: 80svh;
+  }
+}

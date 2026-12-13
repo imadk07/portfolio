@@ -1,11 +1,12 @@
 // The Contact section: the open-to line and the contact links from content/profile.ts.
 import { content } from '@/content/profile';
-import { SectionShell } from './SectionShell';
+import { SectionShell, textSideOf } from './SectionShell';
 
 export function Contact() {
   return (
     <SectionShell
       id="contact"
+      side={textSideOf('contact')}
       tone="deep"
       heading={content.sections.contact}
       footer={

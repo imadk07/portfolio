@@ -6,6 +6,7 @@ import { About } from '@/components/About';
 import { Projects } from '@/components/Projects';
 import { Stack } from '@/components/Stack';
 import { Contact } from '@/components/Contact';
+import { Travel } from '@/components/Travel';
 
 export default function HomePage() {
   return (
@@ -14,9 +15,13 @@ export default function HomePage() {
       <LinkBar />
       <main>
         <Hero />
+        <Travel index={0} />
         <About />
+        <Travel index={1} />
         <Projects />
+        <Travel index={3} />
         <Stack />
+        <Travel index={4} />
         <Contact />
       </main>
     </>
