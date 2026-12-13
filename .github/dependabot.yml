@@ -8,8 +8,8 @@ updates:
       default-days: 7
     ignore:
       # The runtime is Node 22 (.nvmrc), so the Node types stay on 22.x.
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       minor-and-patch:
         update-types: [minor, patch]

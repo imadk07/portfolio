@@ -1,6 +1,7 @@
 node_modules/
-dist/
-dist-ssr/
+.next/
+out/
+*.tsbuildinfo
 build/
 coverage/
 test-results/
@@ -21,3 +22,5 @@ tfplan
 !.claude/skills/verify-portfolio/
 .claude/docs/
 .DS_Store
+/AGENTS.md
+next-env.d.ts

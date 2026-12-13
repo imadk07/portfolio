@@ -36,13 +36,16 @@ jobs:
       - name: Type check (tsc --noEmit)
         run: npm run typecheck
 
+      - name: Format check (Prettier)
+        run: npm run format:check
+
       - name: Lint (Oxlint)
         run: npm run lint
 
       - name: Unit tests (Vitest)
         run: npm run test
 
-      - name: Build (vite build)
+      - name: Build (next build)
         run: npm run build
 
       - name: Bundle gate (N4)

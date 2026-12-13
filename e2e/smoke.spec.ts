@@ -1,5 +1,6 @@
+// The smoke tests: no console errors, text without JavaScript, no canvas without WebGL or with reduced motion, project pages.
 import { test, expect, type Page } from '@playwright/test';
-import { content } from '../src/content';
+import { content } from '../content/profile';
 
 async function expectAllText(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: content.name })).toBeVisible();
@@ -67,4 +68,24 @@ test.describe('with reduced motion', () => {
     await expect(page.locator('canvas')).toHaveCount(0);
     await expectAllText(page);
   });
+});
+
+test('a project page loads with its heading and a working link back to the home page', async ({ page }) => {
+  const stylesheets: number[] = [];
+  page.on('response', (r) => {
+    if (r.url().endsWith('.css')) stylesheets.push(r.status());
+  });
+  await page.goto('/projects/antumbra/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // Styles and fonts load on a direct hit: every stylesheet returned 200 and the serif face is loaded.
+  expect(stylesheets.length).toBeGreaterThan(0);
+  expect(stylesheets.every((status) => status === 200)).toBe(true);
+  const fontLoaded = await page.evaluate(async () => {
+    const faces = await document.fonts.load('16px "Newsreader Variable"');
+    return faces.length > 0 && faces.every((face) => face.status === 'loaded');
+  });
+  expect(fontLoaded).toBe(true);
+  await page.getByRole('link', { name: content.sections.projects }).first().click();
+  await expect(page).toHaveURL('/#projects');
+  await expect(page.getByRole('heading', { level: 1, name: content.name })).toBeVisible();
 });

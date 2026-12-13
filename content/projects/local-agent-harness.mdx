@@ -1,0 +1,11 @@
+---
+title: 'Eval-driven local agent harness'
+summary: 'A local agent built test-first around an eval set.'
+order: 3
+tags: ['Python', 'LLM tool calling', 'evaluation harnesses', 'local models']
+github: 'https://github.com/imadk07'
+problem: 'Agent changes are easy to make and hard to judge. Without a score, every tweak is a guess.'
+approach: 'A small local model with native tool calling, built test-first around an eval set.'
+decision: 'Write the eval set before the agent, and judge every change by its score.'
+decisionWhy: 'It turns prompt and tool changes into measured experiments instead of opinions.'
+---

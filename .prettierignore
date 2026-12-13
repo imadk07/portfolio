@@ -1,0 +1,20 @@
+out/
+.next/
+node_modules/
+public/
+package-lock.json
+docs/archive/
+docs/mockups/
+docs/milestones/
+.superpowers/
+.worktrees/
+build/
+coverage/
+test-results/
+playwright-report/
+.lighthouseci/
+*.tsbuildinfo
+# Approved spec documents keep their hand-aligned tables
+REQUIREMENTS.md
+docs/DESIGN.md
+docs/PLAN.md

@@ -1,0 +1,11 @@
+---
+title: 'Predictive maintenance in production'
+summary: 'A failure-risk model served behind an API, with drift monitoring.'
+order: 2
+tags: ['Python', 'scikit-learn', 'FastAPI', 'Docker']
+github: 'https://github.com/imadk07'
+problem: 'Unplanned equipment failures are expensive, and a model that only scores well in a notebook prevents none of them.'
+approach: 'A failure-risk model served behind an API, with drift monitoring on its inputs and a write-up of what failed along the way.'
+decision: 'Set the alert threshold from the cost of a missed failure against the cost of a false alarm.'
+decisionWhy: 'A missed failure costs far more than an extra inspection, so accuracy alone picks the wrong threshold.'
+---

@@ -1,5 +1,5 @@
 // Milestone capture: viewport screenshots of each section at 1280 and 360 px, plus the
-// mean frame rate of the mounted WebGL stage. Run against a running `vite preview`:
+// mean frame rate of the mounted WebGL stage. Run against a running `npm run serve`:
 //   node .claude/skills/verify-portfolio/milestone.ts <outDir> [baseURL]
 // Playwright PNGs carry no personal metadata, so nothing is added or stripped.
 import { chromium } from '@playwright/test';
@@ -64,7 +64,9 @@ const renderer = await page.evaluate(() => {
   const ext = gl?.getExtension('WEBGL_debug_renderer_info');
   return gl && ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'unavailable';
 });
-console.log(`fps ${(result.frames / result.seconds).toFixed(1)} (${result.frames} frames in ${result.seconds.toFixed(2)} s)`);
+console.log(
+  `fps ${(result.frames / result.seconds).toFixed(1)} (${result.frames} frames in ${result.seconds.toFixed(2)} s)`,
+);
 console.log(`renderer ${renderer}`);
 console.log(`browser ${browser.version()}`);
 await browser.close();

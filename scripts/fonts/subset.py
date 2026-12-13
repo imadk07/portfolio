@@ -16,9 +16,9 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
 SOURCE = Path("node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2")
-OUTPUT = Path("src/assets/fonts/newsreader-opsz-400-subset.woff2")
+OUTPUT = Path("public/fonts/newsreader-opsz-400-subset.woff2")
 
-# Keep in step with the unicode-range of the Newsreader face in src/styles/fonts.css.
+# Keep in step with the unicode-range of the Newsreader face in styles/fonts.css.
 # U+2014 is kept only so the glyph exists if it is ever needed; copy rules still forbid em dashes.
 UNICODES = "U+0020-007E,U+00A0,U+00A9,U+00B7,U+2013,U+2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2192"
 FEATURES = ["kern", "liga", "calt", "ccmp", "locl", "mark", "mkmk"]
