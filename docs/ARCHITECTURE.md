@@ -33,7 +33,7 @@ Scroll and pointer positions are plain mutable objects, not React state: `scroll
 | `typecheck`     | TypeScript strict, for the app and for the scripts                                                |
 | `format:check`  | Prettier formatting                                                                               |
 | `lint`          | oxlint, with warnings denied                                                                      |
-| `test`          | Vitest: the project file checks (Zod, tags, order), the gate scripts and the quality store.       |
+| `test`          | Vitest: the project file checks (Zod, tags, order), the gate scripts and the quality store        |
 | `build`         | `next build`, which also fails on a bad project file                                              |
 | `check:bundle`  | initial JavaScript, summed from the scripts `out/index.html` loads, stays under 500 KB gzipped    |
 | `check:copy`    | no hard-coded copy in components, no em dashes                                                    |

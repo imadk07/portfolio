@@ -78,7 +78,7 @@ The page has 5 sections in this order: Hero, About, Projects, Stack, Contact. Pr
 
 ## 3D and animation
 
-Every 3D visual must show a real ML concept that Imad understands, not generic "AI" decoration. Requirements say what each visual must do; the design phase decides how it looks.
+Every 3D visual is themed on an ML idea Imad understands, not generic "AI" decoration. Requirements say what each visual must do; the design phase decides how it looks.
 
 | ID | Where | Requirement | Concept shown | Priority |
 | --- | --- | --- | --- | --- |

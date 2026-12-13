@@ -30,7 +30,7 @@ The site proves that Imad builds real ML and AI systems: models in production, A
 | --- | --- | --- | --- |
 | One persistent canvas, one camera path | A single fixed WebGL canvas behind the page. Every scene lives in one world, and scroll moves one camera between them. | Gives real continuity (A2), with one WebGL context, one render loop and one place for adaptive quality. Needs care so the scenes don't all render at once. | **Chosen** |
 | One canvas per section | Each section mounts its own canvas when it scrolls into view. | Simple to reason about, but A2 continuity is faked with cuts. Several WebGL contexts on phones risk context loss and double memory. | Rejected |
-| One GPGPU particle system plus per-scene objects (D12) | Particles carry the continuity and morph between scenes; solid objects (network, surface, tokens) appear where interaction needs them. | The most memorable option and the best fit for A2, but it is the heaviest on the GPU, so it needs the quality levels in 5.6. | **Chosen in revision 2**, on top of the persistent canvas |
+| One GPGPU particle system plus per-scene objects (D12) | Particles carry the continuity and morph between scenes; solid objects (network, surface, tokens) appear where interaction needs them (changed by D29: particles are the data stream only, and the solid objects are Blender models). | The most memorable option and the best fit for A2, but it is the heaviest on the GPU, so it needs the quality levels in 5.6. | **Chosen in revision 2**, on top of the persistent canvas |
 | Pre-rendered video or image sequences | Render the scenes offline and scrub through frames on scroll. | Cheap at run time, but heavy to download, no pointer reaction (A1), and it does not show that he can build 3D in code (R3). | Rejected |
 
 | One scroll-driven 3D world (D24, D27) | The inside of a model: a dark void with fog and a faint plot grid, where a data stream runs past six stops, one per section. Scroll moves the camera along the stream, snapping in the travel between stops. Since D29 every stop's subject is modelled in Blender, with baked lighting. | The richest look for the GPU cost, and the stops double as navigation. | **Chosen in revision 3**; the persistent canvas stays |
@@ -246,7 +246,7 @@ Since D29, Blender models every stop's subject, and nothing in the browser runs 
 
 ### 5.0 The world: inside a model (D24, revised by D27)
 
-Revision 3 replaces "a page with 3D behind it" with one 3D world that you scroll through. Since D27 that world is the inside of a model, not a factory: a dark void with fog and a faint plot grid, where a stream of data particles runs from input to output. Scrolling is a forward pass, and the camera follows the stream past six stops, one per section.
+Revision 3 replaces "a page with 3D behind it" with one 3D world that you scroll through. Since D27 that world is the inside of a model, not a factory: a dark void with fog and a faint plot grid, where a stream of data particles runs from input to output. Scrolling moves through the stops like data through a model, and the camera follows the stream past six stops, one per section.
 
 **Stops.** Each text section sits at a stop. The Projects section spans two: it opens at the agent trace graph with the Antumbra card, so Antumbra stays the first card (D20), then the camera travels on to the loss landscape for the other two cards.
 
@@ -459,7 +459,7 @@ Only the initial chunk counts toward N4's 500 KB.
   | Hover blip | The pointer enters a stop hotspot (at most one every 120 ms) | under 50 ms |
   | Stream sweep | The camera travels between stops: soft filtered noise that rises and falls with the travel speed | up to 900 ms |
   | Chime | The A1 pulse reaches the ring: two soft sine partials | under 400 ms |
-  | Descent blips | The A3 ball steps downhill: one blip per step, falling in pitch as the loss falls | under 60 ms each |
+  | Ball blips | The decorative A3 ball rolls downhill: one blip per bounce, falling in pitch as it descends | under 60 ms each |
   | Trace blip | A track lights up in the trace graph; an uncovered crimson track gives a lower double blip | under 150 ms |
   | Token ping | A chrome token is touched or dragged: a short glassy sine ping | under 200 ms |
 
@@ -467,7 +467,7 @@ Only the initial chunk counts toward N4's 500 KB.
   - **Levels:** the master gain is -24 dB, with every sound quiet and short.
   - **Reduced motion:** the stream sweep is skipped, and the other sounds still work when turned on.
   - **Budget:** under 150 KB for any generated audio. Synthesis ships none.
-- **A10 Easter egg:** typing the letters `overfit` anywhere on the page, outside an input, makes the hero particles snap tightly onto the training points: a model memorising its data. After 3 seconds they relax back, with the caption "Regularised." Escape cancels it. It is keyboard-only, harmless and needs no announcement.
+- **A10 Easter egg:** typing the letters `overfit` anywhere on the page, outside an input, makes the data-stream particles snap tightly together for a moment, as a visual effect. After 3 seconds they relax back, with the caption "Regularised." Escape cancels it. It is keyboard-only, harmless and needs no announcement.
 
 ## 6. Scroll choreography (A2, revised by D24 and D27)
 
@@ -746,11 +746,11 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D7 | Overrides C1 and the "learning items labelled" part of S4. The Stack lists every tool as one Imad uses, with no learning labels, whether or not it appears in a listed project. S6 Now learning is dropped from v1. |
 | D8 | P1 covers the site and the repo: no surname anywhere in either. The contact email is the surname-free 0x3mad.ai@gmail.com. |
 | D9 | Hosting is S3 plus CloudFront, managed with Terraform, on Imad's existing AWS account. This settles D5. |
-| D10 | The Stack becomes a 3D token constellation: hovering draws co-usage lines between tools. In revision 2 this is A5, built from the Blender chrome token, and A4 is the attention block. |
+| D10 | The Stack becomes a 3D token constellation: hovering draws co-usage lines between tools (changed by D29: any lines are decoration). In revision 2 this is A5, built from the Blender chrome token, and A4 is the attention block. |
 | D11 | The look is a dark studio with glass and chrome: Lightformer softboxes, physical chrome, at most 2 transmission objects, AgX tone mapping, materials set in code. |
-| D12 | One GPGPU particle system runs the whole page: 65,536 particles on desktop and 16,384 on phones, morphing between four shapes, with WebGL2 now and WebGPU later behind one module. |
+| D12 | One GPGPU particle system runs the whole page: 65,536 particles on desktop and 16,384 on phones, morphing between four shapes, with WebGL2 now and WebGPU later behind one module (superseded by D24, D27 and D29). |
 | D13 | Blender is used only for hand-shaped assets (hero core, token, portal, optional plinth), from committed Python scripts run headless with `--factory-startup`. No downloaded assets, and the Blender MCP server is not used. |
-| D14 | Interactions run real ML: a trained MLP from committed weights, real gradient descent with a learning-rate slider, and real attention weights from SmolLM2-135M, including grouped-query attention. |
+| D14 | Interactions run real ML: a trained MLP from committed weights, real gradient descent with a learning-rate slider, and real attention weights from SmolLM2-135M, including grouped-query attention (superseded by D29). |
 | D15 | Post-processing is selective bloom plus light grain, lowered or off on phones. |
 | D16 | The custom cursor is a Must (A6). |
 | D17 | 8 December 2026: the contact links are GitHub and email only. See D17 in `REQUIREMENTS.md`. |
