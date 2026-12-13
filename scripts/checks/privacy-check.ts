@@ -35,7 +35,20 @@ export function scanText(text: string, where: string): Finding[] {
 }
 
 const TEXT_EXTENSIONS = new Set([
-  '.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt', '.xml', '.webmanifest', '.ts', '.tsx', '.md', '.mdx', '.map',
+  '.html',
+  '.js',
+  '.mjs',
+  '.css',
+  '.json',
+  '.svg',
+  '.txt',
+  '.xml',
+  '.webmanifest',
+  '.ts',
+  '.tsx',
+  '.md',
+  '.mdx',
+  '.map',
 ]);
 
 function* walk(dir: string): Generator<string> {

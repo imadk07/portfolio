@@ -2,20 +2,11 @@
 export const stack = [
   {
     group: 'ML and data',
-    items: [
-      'Python',
-      'pandas',
-      'NumPy',
-      'scikit-learn',
-      'Jupyter notebooks',
-      'ChromaDB'
-    ]
+    items: ['Python', 'pandas', 'NumPy', 'scikit-learn', 'Jupyter notebooks', 'ChromaDB'],
   },
   {
     group: 'Deep learning',
-    items: [
-      'PyTorch'
-    ]
+    items: ['PyTorch'],
   },
   {
     group: 'AI engineering and agents',
@@ -25,30 +16,17 @@ export const stack = [
       'evaluation harnesses',
       'retrieval (RAG)',
       'local models',
-      'OpenTelemetry'
-    ]
+      'OpenTelemetry',
+    ],
   },
   {
     group: 'Web and backend',
-    items: [
-      'JavaScript',
-      'TypeScript',
-      'Node.js',
-      'Express',
-      'React',
-      'Next.js',
-      'FastAPI'
-    ]
+    items: ['JavaScript', 'TypeScript', 'Node.js', 'Express', 'React', 'Next.js', 'FastAPI'],
   },
   {
     group: 'Cloud and delivery',
-    items: [
-      'Docker',
-      'AWS (S3, CloudFront)',
-      'GitHub Actions',
-      'Git'
-    ]
-  }
+    items: ['Docker', 'AWS (S3, CloudFront)', 'GitHub Actions', 'Git'],
+  },
 ] as const;
 
 export type StackItem = (typeof stack)[number]['items'][number];

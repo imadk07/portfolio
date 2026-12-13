@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-bg: #17152d;
@@ -12,8 +12,8 @@
   --color-signal: #e84773;
   --color-link: #f95988;
 
-  --font-serif: "Newsreader Variable", Georgia, serif;
-  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
 
   --text-hero: clamp(4.5rem, 14vw, 10rem);
   --text-hero--line-height: 0.9;

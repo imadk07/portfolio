@@ -8,7 +8,12 @@ describe('minima', () => {
       const [gx, gy] = gradient(m.x, m.y);
       expect(Math.hypot(gx, gy)).toBeLessThan(1e-3);
       expect(loss(m.x, m.y)).toBeCloseTo(m.value, 4);
-      for (const [dx, dy] of [[h, 0], [-h, 0], [0, h], [0, -h]] as const) {
+      for (const [dx, dy] of [
+        [h, 0],
+        [-h, 0],
+        [0, h],
+        [0, -h],
+      ] as const) {
         expect(loss(m.x + dx, m.y + dy)).toBeGreaterThan(loss(m.x, m.y));
       }
     }

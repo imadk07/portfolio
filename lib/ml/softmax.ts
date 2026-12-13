@@ -18,10 +18,7 @@ export function softmaxRows(matrix: readonly (readonly number[])[], scale = 1): 
 }
 
 /** counts[a][b]: how many projects list both items. The diagonal is zero. */
-export function coUsageMatrix(
-  projectTags: readonly (readonly string[])[],
-  items: readonly string[],
-): number[][] {
+export function coUsageMatrix(projectTags: readonly (readonly string[])[], items: readonly string[]): number[][] {
   const counts = items.map(() => items.map(() => 0));
   for (const tags of projectTags) {
     const present = items.map((item) => tags.includes(item));

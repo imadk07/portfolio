@@ -51,8 +51,7 @@ export function findHardcodedCopy(tsxSource: string): string[] {
       const name = value.name as Node;
       if (name.type === 'JSXIdentifier' && COPY_ATTRIBUTES.has(String(name.name))) {
         const attr = value.value as Node | null;
-        const text =
-          attr?.type === 'JSXExpressionContainer' ? staticString(attr.expression) : staticString(attr);
+        const text = attr?.type === 'JSXExpressionContainer' ? staticString(attr.expression) : staticString(attr);
         if (text !== undefined) add(decodeEntities(text));
       }
     }
@@ -86,8 +85,7 @@ function* walk(dir: string): Generator<string> {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
       if (!SKIPPED_DIRS.has(entry.name)) yield* walk(path);
-    }
-    else yield path;
+    } else yield path;
   }
 }
 
@@ -101,7 +99,9 @@ function emDashTargets(): string[] {
 
 if (import.meta.main) {
   const problems: string[] = [];
-  const all = CODE_ROOTS.filter((dir) => existsSync(dir)).flatMap((dir) => [...walk(dir)]).filter((p) => /\.tsx?$/.test(p));
+  const all = CODE_ROOTS.filter((dir) => existsSync(dir))
+    .flatMap((dir) => [...walk(dir)])
+    .filter((p) => /\.tsx?$/.test(p));
   const files = all.map((path) => ({ path, source: readFileSync(path, 'utf8') }));
 
   for (const { path, source } of files) {

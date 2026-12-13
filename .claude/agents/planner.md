@@ -22,7 +22,7 @@ Work may start early in a parallel worktree where files do not overlap, but merg
 
 0. `feat/foundation`
 1. `feat/look`
-1b. `feat/ml-data`
+   1b. `feat/ml-data`
 2. `feat/particles-hero`
 3. `feat/loss-surface`
 4. `feat/attention`

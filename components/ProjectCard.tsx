@@ -10,7 +10,9 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <article aria-labelledby={titleId} className="rounded-(--radius-card) border border-line bg-surface p-6 md:p-8">
       <header>
-        <h3 id={titleId} className="font-serif text-h3 text-text">{project.title}</h3>
+        <h3 id={titleId} className="font-serif text-h3 text-text">
+          {project.title}
+        </h3>
       </header>
       <dl className="mt-6 space-y-5 md:grid md:grid-cols-[9rem_1fr] md:gap-x-6 md:gap-y-5 md:space-y-0">
         <dt className="font-sans text-small text-text-secondary">{fields.problem}</dt>
@@ -40,8 +42,7 @@ export function ProjectCard({ project }: { project: Project }) {
         href={project.github}
         className="mt-6 inline-flex min-h-11 items-center font-sans text-small text-link underline underline-offset-4 transition-colors duration-(--dur-fast) hover:text-text"
       >
-        {content.ui.projectGithub}{' '}
-        <span className="sr-only">{project.title}</span>
+        {content.ui.projectGithub} <span className="sr-only">{project.title}</span>
       </a>
     </article>
   );

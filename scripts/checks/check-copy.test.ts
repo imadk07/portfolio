@@ -20,11 +20,9 @@ describe('findHardcodedCopy', () => {
     expect(findHardcodedCopy("const a = <p>{'Hello'}</p>;")).toEqual(['Hello']);
     expect(findHardcodedCopy('const a = <p>{`Hello`}</p>;')).toEqual(['Hello']);
     expect(findHardcodedCopy('const a = <a href="//x">Hello there</a>;')).toEqual(['Hello there']);
-    expect(findHardcodedCopy('const a = <b aria-roledescription="slide" title={`Tip`} placeholder="Name" />;')).toEqual([
-      'slide',
-      'Tip',
-      'Name',
-    ]);
+    expect(findHardcodedCopy('const a = <b aria-roledescription="slide" title={`Tip`} placeholder="Name" />;')).toEqual(
+      ['slide', 'Tip', 'Name'],
+    );
   });
 
   it('allows content references and structural attributes', () => {

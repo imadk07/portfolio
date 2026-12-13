@@ -116,17 +116,17 @@ export function HeroCore() {
     <group ref={group}>
       <GlowCard ref={card} size={narrow ? 3.6 : 3.2} />
       <group ref={ring}>
-      {/* Meshopt quantisation stores a scale and offset on each node, so keep the node transforms. */}
-      <mesh geometry={glass.geometry} position={glass.position} quaternion={glass.quaternion} scale={glass.scale}>
-        <Glass />
-      </mesh>
-      <mesh
-        geometry={chromeMesh.geometry}
-        material={chrome}
-        position={chromeMesh.position}
-        quaternion={chromeMesh.quaternion}
-        scale={chromeMesh.scale}
-      />
+        {/* Meshopt quantisation stores a scale and offset on each node, so keep the node transforms. */}
+        <mesh geometry={glass.geometry} position={glass.position} quaternion={glass.quaternion} scale={glass.scale}>
+          <Glass />
+        </mesh>
+        <mesh
+          geometry={chromeMesh.geometry}
+          material={chrome}
+          position={chromeMesh.position}
+          quaternion={chromeMesh.quaternion}
+          scale={chromeMesh.scale}
+        />
       </group>
     </group>
   );

@@ -34,7 +34,6 @@ export function step(state: DescentState, grad: Gradient, options: DescentOption
   const vy = momentum * state.vy - learningRate * gy;
   const x = state.x + vx;
   const y = state.y + vy;
-  const diverged =
-    !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > bound || Math.abs(y) > bound;
+  const diverged = !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > bound || Math.abs(y) > bound;
   return { x, y, vx, vy, steps: state.steps + 1, diverged };
 }

@@ -14,7 +14,12 @@ export function effectSettings(level: QualityLevel): EffectSettings | null {
   const p = QUALITY_PRESETS[level];
   if (!p.post) return null;
   return {
-    bloom: { luminanceThreshold: 1, mipmapBlur: true, intensity: p.bloomIntensity, resolutionScale: p.bloomResolutionScale },
+    bloom: {
+      luminanceThreshold: 1,
+      mipmapBlur: true,
+      intensity: p.bloomIntensity,
+      resolutionScale: p.bloomResolutionScale,
+    },
     noise: p.grain ? { opacity: 0.04 } : null,
     toneMapping: 'agx',
   };

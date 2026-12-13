@@ -17,12 +17,52 @@ export interface LightformerSpec {
  * indigo rim; the crimson signal colour stays out of the lighting.
  */
 export const LIGHTFORMERS: readonly LightformerSpec[] = [
-  { role: 'strip', form: 'rect', color: '#ece6ee', intensity: 2.5, position: [-3, 0, 1.5], rotation: [0, Math.PI / 2, 0], scale: [1.6, 10] },
-  { role: 'strip', form: 'rect', color: '#ece6ee', intensity: 2.5, position: [3, 0, 1.5], rotation: [0, -Math.PI / 2, 0], scale: [1.6, 10] },
-  { role: 'overhead', form: 'rect', color: '#ece6ee', intensity: 1.5, position: [0, 4, 1], rotation: [Math.PI / 2, 0, 0], scale: [5, 2.5] },
+  {
+    role: 'strip',
+    form: 'rect',
+    color: '#ece6ee',
+    intensity: 2.5,
+    position: [-3, 0, 1.5],
+    rotation: [0, Math.PI / 2, 0],
+    scale: [1.6, 10],
+  },
+  {
+    role: 'strip',
+    form: 'rect',
+    color: '#ece6ee',
+    intensity: 2.5,
+    position: [3, 0, 1.5],
+    rotation: [0, -Math.PI / 2, 0],
+    scale: [1.6, 10],
+  },
+  {
+    role: 'overhead',
+    form: 'rect',
+    color: '#ece6ee',
+    intensity: 1.5,
+    position: [0, 4, 1],
+    rotation: [Math.PI / 2, 0, 0],
+    scale: [5, 2.5],
+  },
   // Low frontal softbox behind the camera: something for the chrome band and the front facets to mirror.
-  { role: 'key', form: 'rect', color: '#ece6ee', intensity: 1.2, position: [0, 0.8, 6], rotation: [0, Math.PI, 0], scale: [10, 4] },
-  { role: 'rim', form: 'rect', color: '#353e73', intensity: 1.5, position: [0, 0, -5], rotation: [0, 0, 0], scale: [12, 5] },
+  {
+    role: 'key',
+    form: 'rect',
+    color: '#ece6ee',
+    intensity: 1.2,
+    position: [0, 0.8, 6],
+    rotation: [0, Math.PI, 0],
+    scale: [10, 4],
+  },
+  {
+    role: 'rim',
+    form: 'rect',
+    color: '#353e73',
+    intensity: 1.5,
+    position: [0, 0, -5],
+    rotation: [0, 0, 0],
+    scale: [12, 5],
+  },
 ];
 
 /** Drift cycle lengths in seconds, one per moving strip group (DESIGN 5.3: 8 to 12 s). */

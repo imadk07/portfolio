@@ -64,7 +64,9 @@ const renderer = await page.evaluate(() => {
   const ext = gl?.getExtension('WEBGL_debug_renderer_info');
   return gl && ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'unavailable';
 });
-console.log(`fps ${(result.frames / result.seconds).toFixed(1)} (${result.frames} frames in ${result.seconds.toFixed(2)} s)`);
+console.log(
+  `fps ${(result.frames / result.seconds).toFixed(1)} (${result.frames} frames in ${result.seconds.toFixed(2)} s)`,
+);
 console.log(`renderer ${renderer}`);
 console.log(`browser ${browser.version()}`);
 await browser.close();

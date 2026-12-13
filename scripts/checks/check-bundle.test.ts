@@ -10,7 +10,9 @@ describe('scriptSources', () => {
   });
 
   it('ignores scripts from other hosts', () => {
-    expect(scriptSources('<script src="https://cdn.example.com/x.js"></script><script src="//x.test/y.js"></script>')).toEqual([]);
+    expect(
+      scriptSources('<script src="https://cdn.example.com/x.js"></script><script src="//x.test/y.js"></script>'),
+    ).toEqual([]);
   });
 
   it('limits initial JS to 500 KB', () => {

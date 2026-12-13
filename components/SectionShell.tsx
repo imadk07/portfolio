@@ -21,10 +21,7 @@ const scrim = {
 // the right so the canvas shows through.
 export function SectionShell({ id, heading, children, footer, tone = 'bg' }: SectionShellProps) {
   return (
-    <section
-      id={id}
-      className={`${scrim[tone]} pt-(--section-pad) ${footer ? '' : 'pb-(--section-pad)'}`}
-    >
+    <section id={id} className={`${scrim[tone]} pt-(--section-pad) ${footer ? '' : 'pb-(--section-pad)'}`}>
       <div className="mx-auto max-w-[76rem] px-(--gutter)">
         <h2 className="font-serif text-h2 text-text">{heading}</h2>
         {children}

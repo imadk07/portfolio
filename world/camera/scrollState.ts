@@ -14,10 +14,7 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
-export function writeScroll(next: {
-  page?: number;
-  section?: readonly [index: number, progress: number];
-}): void {
+export function writeScroll(next: { page?: number; section?: readonly [index: number, progress: number] }): void {
   if (next.page !== undefined && Number.isFinite(next.page)) {
     scrollState.page = clamp01(next.page);
   }

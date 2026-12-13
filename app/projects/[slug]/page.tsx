@@ -23,7 +23,10 @@ export default async function ProjectPage({ params }: Props) {
   const fields = copy.ui.projectFields;
   return (
     <main className="mx-auto max-w-[46rem] px-(--gutter) py-(--section-pad)">
-      <a href="/#projects" className="inline-flex min-h-11 items-center font-sans text-small text-link underline underline-offset-4 hover:text-text">
+      <a
+        href="/#projects"
+        className="inline-flex min-h-11 items-center font-sans text-small text-link underline underline-offset-4 hover:text-text"
+      >
         {copy.sections.projects}
       </a>
       <h1 className="mt-4 font-serif text-h2 text-text">{project.title}</h1>
@@ -52,7 +55,10 @@ export default async function ProjectPage({ params }: Props) {
         ) : null}
       </dl>
       {project.github ? (
-        <a href={project.github} className="mt-6 inline-flex min-h-11 items-center font-sans text-small text-link underline underline-offset-4 hover:text-text">
+        <a
+          href={project.github}
+          className="mt-6 inline-flex min-h-11 items-center font-sans text-small text-link underline underline-offset-4 hover:text-text"
+        >
           {copy.ui.projectGithub}
         </a>
       ) : null}
