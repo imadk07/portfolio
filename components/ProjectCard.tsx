@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { content, type Project } from '../content';
+import { content, type Project } from '@/content/profile';
 
 const fields = content.ui.projectFields;
 

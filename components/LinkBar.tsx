@@ -1,5 +1,7 @@
+'use client';
+// The fixed top bar: home link and contact links, which gains a backdrop once the page scrolls.
 import { useEffect, useState } from 'react';
-import { content } from '../content';
+import { content } from '@/content/profile';
 
 const SCROLL_THRESHOLD = 80;
 

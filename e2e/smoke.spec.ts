@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { content } from '../src/content';
+import { content } from '../content/profile';
 
 async function expectAllText(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: content.name })).toBeVisible();

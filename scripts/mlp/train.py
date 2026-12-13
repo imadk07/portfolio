@@ -6,7 +6,7 @@ NumPy only, fixed seed, no downloads. Run from the repository root:
 
 Writes:
     public/data/mlp-weights.json       weights the page loads (committed)
-    src/ml/__fixtures__/mlp-golden.json  10 fixed inputs with outputs (committed)
+    lib/ml/__fixtures__/mlp-golden.json  10 fixed inputs with outputs (committed)
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 WEIGHTS_PATH = ROOT / "public" / "data" / "mlp-weights.json"
-GOLDEN_PATH = ROOT / "src" / "ml" / "__fixtures__" / "mlp-golden.json"
+GOLDEN_PATH = ROOT / "lib" / "ml" / "__fixtures__" / "mlp-golden.json"
 
 SEED = 7
 SAMPLES_PER_MOON = 200

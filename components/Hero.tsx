@@ -1,4 +1,4 @@
-import { content } from '../content';
+import { content } from '@/content/profile';
 
 // The scrim keeps text above 4.5:1 over the canvas (DESIGN 3.1). On phones the hero core sits in a
 // top band (DESIGN 4.2: portrait first, then the name), so the scrim is clear over that band, reaches

@@ -1,8 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { hasWebGL2, prefersReducedMotion, shouldMountStage } from '../fallback/webgl';
+'use client';
+// Decides after hydration whether to load the 3D stage, so the server HTML and first client render match.
+import { Suspense, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { hasWebGL2, prefersReducedMotion, shouldMountStage } from '@/lib/webgl';
 import { SceneBoundary } from './SceneBoundary';
 
-const Stage = lazy(() => import('./Stage'));
+const World = dynamic(() => import('./World'), { ssr: false });
 
 /** Renders nothing on the server and on the first client render, so hydration matches. */
 export function StageGate() {
@@ -19,7 +22,7 @@ export function StageGate() {
   return (
     <SceneBoundary>
       <Suspense fallback={null}>
-        <Stage />
+        <World />
       </Suspense>
     </SceneBoundary>
   );

@@ -13,7 +13,7 @@ export class SceneBoundary extends Component<{ children: ReactNode }, { failed: 
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
-    if (import.meta.env.DEV) console.warn('3D scene failed; showing the page without it.', error, info.componentStack);
+    if (process.env.NODE_ENV !== 'production') console.warn('3D scene failed; showing the page without it.', error, info.componentStack);
   }
 
   override render(): ReactNode {

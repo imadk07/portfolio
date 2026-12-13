@@ -1,4 +1,4 @@
-import { content } from '../content';
+import { content } from '@/content/profile';
 import { ProjectCard } from './ProjectCard';
 import { SectionShell } from './SectionShell';
 

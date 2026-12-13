@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import golden from './__fixtures__/mlp-golden.json';
-import weightsJson from '../../public/data/mlp-weights.json';
+import weightsJson from '@/public/data/mlp-weights.json';
 import { forward, parseWeights } from './mlp';
 
 const weights = parseWeights(weightsJson);

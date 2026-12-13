@@ -178,7 +178,7 @@ export function transmissionCount(): number {
 /** Call when a transmission material mounts; the returned function releases it. Warns in dev above 2. */
 export function trackTransmission(): () => void {
   mounted += 1;
-  if (import.meta.env.DEV && mounted > MAX_TRANSMISSION) {
+  if (process.env.NODE_ENV !== 'production' && mounted > MAX_TRANSMISSION) {
     console.warn(`D11: ${mounted} transmission materials mounted, the limit is ${MAX_TRANSMISSION}.`);
   }
   let released = false;
