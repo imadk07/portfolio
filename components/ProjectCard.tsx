@@ -38,12 +38,14 @@ export function ProjectCard({ project }: { project: Project }) {
           </li>
         ))}
       </ul>
-      <a
-        href={project.github}
-        className="mt-6 inline-flex min-h-11 items-center font-sans text-small text-link underline underline-offset-4 transition-colors duration-(--dur-fast) hover:text-text"
-      >
-        {content.ui.projectGithub} <span className="sr-only">{project.title}</span>
-      </a>
+      {project.github ? (
+        <a
+          href={project.github}
+          className="mt-6 inline-flex min-h-11 items-center font-sans text-small text-link underline underline-offset-4 transition-colors duration-(--dur-fast) hover:text-text"
+        >
+          {content.ui.projectGithub} <span className="sr-only">{project.title}</span>
+        </a>
+      ) : null}
     </article>
   );
 }

@@ -1,4 +1,4 @@
-"""Train the A1 hero network: a 2-8-8-1 MLP on two interleaved moons.
+"""Train the hero network: a 2-8-8-1 MLP on two interleaved moons.
 
 NumPy only, fixed seed, no downloads. Run from the repository root:
 
