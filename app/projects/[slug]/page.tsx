@@ -62,7 +62,7 @@ export default async function ProjectPage({ params }: Props) {
           {copy.ui.projectGithub}
         </a>
       ) : null}
-      <div className="mt-8 space-y-4 text-body text-text">{content}</div>
+      {project.body ? <div className="mt-8 space-y-4 text-body text-text">{content}</div> : null}
     </main>
   );
 }

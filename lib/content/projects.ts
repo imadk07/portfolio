@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ReactElement } from 'react';
 import { compileMDX } from 'next-mdx-remote/rsc';
-import { parseProjectMeta, type ProjectMeta } from './projectSchema';
+import { checkTags, parseProjectMeta, type ProjectMeta } from './projectSchema';
 
 export interface Project extends ProjectMeta {
   slug: string;
@@ -25,10 +25,18 @@ async function load(): Promise<Loaded[]> {
         options: { parseFrontmatter: true },
       });
       const meta = parseProjectMeta(file, frontmatter);
-      const body = source.replace(/^---\n[\s\S]*?\n---\n?/, '').trim();
+      checkTags(file, meta.tags);
+      // \r?\n so a file saved with Windows line endings still has its front matter stripped.
+      const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').trim();
       return { project: { ...meta, slug: file.replace(/\.mdx$/, ''), body }, content };
     }),
   );
+  const seen = new Map<number, string>();
+  for (const { project } of loaded.sort((a, b) => a.project.slug.localeCompare(b.project.slug))) {
+    const other = seen.get(project.order);
+    if (other) throw new Error(`${project.slug}.mdx: order: ${project.order} is already used by ${other}.mdx`);
+    seen.set(project.order, project.slug);
+  }
   return loaded.sort((a, b) => a.project.order - b.project.order);
 }
 

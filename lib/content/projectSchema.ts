@@ -1,5 +1,6 @@
 // The shape every project file's front matter must have, and the check that enforces it.
 import { z } from 'zod';
+import { stack } from '@/content/stack';
 
 export const projectSchema = z
   .object({
@@ -28,4 +29,13 @@ export function parseProjectMeta(file: string, data: unknown): ProjectMeta {
   if (!issue) throw new Error(`${file}: invalid front matter`);
   const keys = issue.code === 'unrecognized_keys' ? issue.keys.join(', ') : issue.path.join('.');
   throw new Error(`${file}: ${keys}: ${issue.message}`);
+}
+
+const knownTags: ReadonlySet<string> = new Set(stack.flatMap((group) => group.items));
+
+/** Fails when a tag is not an item in content/stack.ts, naming the file and the tag. */
+export function checkTags(file: string, tags: readonly string[]): void {
+  for (const tag of tags) {
+    if (!knownTags.has(tag)) throw new Error(`${file}: tags: "${tag}" is not an item in content/stack.ts`);
+  }
 }
