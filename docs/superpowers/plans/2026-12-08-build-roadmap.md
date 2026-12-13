@@ -60,17 +60,7 @@ Work may start early in a parallel worktree where files do not overlap, but merg
 | 0 | `feat/foundation` | Scaffold with exact pins, `content.ts` with all copy (DESIGN 7.4), theme tokens (3.1 to 3.4), fonts, link bar, text-only section shells S1 to S5, `scrollState`, `pointerState`, empty lazy `Stage`, WebGL and reduced-motion gate, quality-gate scripts, CI, agents, `verify-portfolio` skill | none |
 | 1 | `feat/look` | Lightformer studio, chrome and glass presets, `Effects.tsx`, quality store (N2 unit test), Blender pipeline, hero core and token models; a PNG preview of each model rendered to `docs/previews/` and its path given to Imad | `feat/ml-data` |
 | 1b | `feat/ml-data` | `scripts/mlp/train.py`, `scripts/attention/extract.py` (download waits for Imad), committed JSON, `src/ml/` with golden tests | `feat/look` |
-| 2 | `feat/world-blockout` | D24 and D27: placeholder stops and the stream as a plain line, built in code from `src/world/stations.json`; the stop camera, hold and travel zones with ScrollTrigger snapping, a hotspot per stop and a keyboard Stops list, sections placed at their stops, a still per stop for N5 and N6. Imad reviews layout and camera before any detail | none |
-| 3 | `feat/world-look` | The void, fog and plot grid; the data stream as GPGPU particles (reusing the superseded particles-hero plan's simulation module); Blender plinths and bases with baked lighting and KTX2 textures (D26: KTX-Software 4.4.2, ETC1S atlases, UASTC detail, local Basis transcoder, outputs committed and verified in CI); `check-models.ts` budgets to 300 KB per file and 1.5 MB in total. Previews to Imad before export | none |
-| 4 | `feat/stop-input` | Input: portrait, ring as the output neuron, A1 network in 3D behind it, boot sequence (reuses the particles-hero plan's A1 controller and anchor maths) | none |
-| 5 | `feat/stop-embedding` | Embedding space: two moons and similar clusters from the A1 data generator, exported to `public/data/embedding.json` | `feat/stop-traces` |
-| 6 | `feat/stop-traces` | Agent trace graph for Antumbra: tool-call tracks on synthetic traces, white where covered, crimson where not | `feat/stop-embedding` |
-| 7 | `feat/stop-loss` | Loss landscape: A3 terrain, ball, trail, learning-rate slider | none |
-| 8 | `feat/stop-tools-output` | Tool constellation (A5 tokens, co-usage lines) and the Output reveal | none |
-| 9 | `feat/panels-cursor-sound` | A7 project panels with render pause, A8, A6 cursor, A9 sound effects (D25: soft electronic ticks and blips, synthesised, muted by default, link-bar toggle), A10 easter egg | none |
-| 10 | `feat/resilience` | Phone tuning on real devices, final stills, performance pass, N9 tags and `og.png`, release audit, then hosting: Terraform in `infra/`, the CI `infra` job, `deploy.yml`, the first deploy and the domain (`deferred-infra-and-deploy.md`) | none |
-
-**Revised 13 December 2026 (D24, D27).** Rows 2 onward replace the earlier particles-hero, loss-surface, attention, cursor, sections, choreography, stack-tokens, should and could branches. D27 replaced the factory draft with the inside of a model and dropped attention (A4, A11). The cursor (A6, a Must) is in row 9, beside the other pointer feedback. Lenis is deferred: the blockout uses ScrollTrigger on native scroll, and Lenis is added in `feat/resilience` only if the travel feels rough on real devices.
+**Superseded on 13 December 2026 by `docs/PLAN.md` (D28).** Its section 7 sets the order of work from merge 2 onward; DESIGN 10.2 lists it as branches.
 
 **Every milestone** (end of each branch): the worker uses `webapp-testing` to screenshot every section at 1280 px and 360 px, looks at them, and logs fps in `docs/perf-log.md`. The supervisor reads both before approving.
 

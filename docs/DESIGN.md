@@ -6,6 +6,8 @@ Status: revision 2, approved by Imad on 8 December 2026. Revision 2 adds the stu
 
 Revision 3, 13 December 2026 (D24, revised the same day by D27): the site becomes one scroll-driven 3D world, the inside of a model, with six stops. Changed sections: 1, 2, 5 (new 5.0, with 5.1, 5.2, 5.4 and 5.6 revised), 6, 7.2, 10.2 and 11.
 
+Revision 4, 13 December 2026 (D28): Imad approved `docs/PLAN.md`, which moves the site to Next.js 16 with a static export, makes each project one MDX file, and sets a plain folder structure and code rules. PLAN.md is the source of truth for the stack, the folder structure, the code rules and the order of work; this document keeps the visual system, the scenes and the requirement mapping. Changed sections: 5.0, 7, 8, 10.2 and 11.
+
 ## 1. Intent
 
 The site proves that Imad builds real ML and AI systems: models in production, AI agents, evaluation harnesses, and AI built into existing systems. Each 3D visual explains an ML concept he understands. The primary readers are ML and AI engineering hiring managers. They scan fast and look for judgement, so every visual and card points back to a decision and the reason for it.
@@ -251,11 +253,11 @@ Revision 3 replaces "a page with 3D behind it" with one 3D world that you scroll
 | 1 | Input | S1 Hero | The glass ring and portrait as the output neuron, with the A1 network stretching away behind it in 3D | A1 network on the pointer |
 | 2 | Embedding space | S2 About | Clustered points drifting like a map of meaning | Two moons and similar clusters, from the same generator as A1's training data |
 | 3 | Agent trace graph | S3, Antumbra card | An agent's tool-call paths as glowing tracks branching through space: covered paths white, uncovered ones pulsing crimson | The Antumbra idea, on synthetic traces |
-| 4 | Loss landscape | S3, the other cards | The A3 terrain, flown over low, with the ball | A3 descent and the learning-rate slider |
+| 4 | Loss landscape | S3, the other cards | The A3 terrain, flown over low, with the ball. Since D28 the terrain is generated from the project list: each project is a valley with its title above it, and `order: 1` is the deepest | A3 descent and the learning-rate slider |
 | 5 | Tool constellation | S4 Stack | The chrome tokens orbiting, pulled together by co-usage | A5 co-usage weights |
 | 6 | Output | S5 Contact | A pull back that reveals the whole world as one network diagram, the stream ending in the ring | none |
 
-**Layout.** The stream runs as a loop about 32 by 30 units, so the camera never flies back over ground it has covered, and the final pull back shows the loop end to end. Units are metres, x points east, z points south and y is up, matching three.js with north into the screen. Heights vary from stop to stop, so the moves between them climb and dive. The positions live in `src/world/stations.json`, which the site reads.
+**Layout.** The stream runs as a loop about 32 by 30 units, so the camera never flies back over ground it has covered, and the final pull back shows the loop end to end. Units are metres, x points east, z points south and y is up, matching three.js with north into the screen. Heights vary from stop to stop, so the moves between them climb and dive. The positions live in `world/stations.ts` (D28), as plain numbers with a comment on each.
 
 ```
                               north (-z)
@@ -497,75 +499,55 @@ The page is still a normal document: every section's text is in the HTML, in rea
 
 | Choice | Reason and current status |
 | --- | --- |
-| Vite 8, React 19, TypeScript | Vite 8 has been stable since March 2026 and builds with Rolldown, which replaced the older esbuild plus Rollup combination ([Vite 8 announcement](https://vite.dev/blog/announcing-vite8)). A static single page needs no server rendering, so Next.js would add weight with no benefit here. |
-| Tailwind CSS v4 | Configured in CSS with `@theme` through the `@tailwindcss/vite` plugin. The v3-style `tailwind.config.js` and `npx tailwindcss init` are outdated for v4 ([Tailwind v4.0](https://tailwindcss.com/blog/tailwindcss-v4)). The colour tokens in section 3.1 become `@theme` variables. |
+| Next.js 16 (App Router) with `output: 'export'`, React 19, TypeScript strict (D28) | Pages come from files, so each project gets its own page, and the export is plain HTML, so the text shows before any 3D and hosting stays a static bucket. It replaces Vite 8 and the hand-written prerender script. Versions follow the 7-day rule: the newest 16.x release at least 7 days old. |
+| MDX for projects, checked by Zod (D28) | One file per project in `content/projects/`. A missing or misspelt field stops the build with the file and field named. |
+| Prettier | Formatting is automatic, so the code always looks the same. |
+| Tailwind CSS v4 | Configured in CSS with `@theme`, through `@tailwindcss/postcss` under Next.js (D28; it was the `@tailwindcss/vite` plugin before). The v3-style `tailwind.config.js` and `npx tailwindcss init` are outdated for v4 ([Tailwind v4.0](https://tailwindcss.com/blog/tailwindcss-v4)). The colour tokens in section 3.1 become `@theme` variables. |
 | React Three Fiber 9 and drei 10 | Fiber 9 pairs with React 19. Fiber 10 was still alpha or beta in late 2026 (it adds WebGPU and a new scheduler), so it is not used ([R3F v9 migration guide](https://r3f.docs.pmnd.rs/tutorials/v9-migration-guide)). Pinned to the latest 9.x at scaffold time. |
 | GSAP with ScrollTrigger and `useGSAP` | `useGSAP` from `@gsap/react` replaces bare `useEffect` plus manual cleanup, which is now the older pattern ([GSAP React docs](https://gsap.com/resources/React/)). Every GSAP plugin has been free since Webflow acquired GSAP, so licensing is not an issue. |
 | Lenis for smooth scroll (deferred by D24: native scroll with ScrollTrigger first, Lenis only if the travel feels rough on real devices) | The package is now `lenis`; `@studio-freight/lenis` is deprecated. Wiring follows the Lenis README: `lenis.on('scroll', ScrollTrigger.update)`, Lenis's `raf` driven from `gsap.ticker` (seconds converted to milliseconds), and `gsap.ticker.lagSmoothing(0)` ([Lenis README](https://github.com/darkroomengineering/lenis)). GSAP ScrollSmoother is now free and was considered, but Lenis is lighter and does not wrap the page in extra containers. |
 | drei `PerformanceMonitor` and `AdaptiveDpr` | Covers N2, as set out in 5.1 ([drei PerformanceMonitor](https://drei.docs.pmnd.rs/performances/performance-monitor), [R3F scaling performance](https://r3f.docs.pmnd.rs/advanced/scaling-performance)). |
 | Oxlint and `tsc --noEmit` | Oxlint is the linter from the same Rust toolchain as Rolldown and runs in milliseconds in CI ([oxc.rs](https://oxc.rs)). Type safety comes from `tsc`. ESLint would also work; this is a speed call. |
-| Vitest, Playwright, Lighthouse CI | Unit tests for `src/ml/`, browser tests for N5, N6 and N8, and budgets for N3 and N7. |
+| Vitest, Playwright, Lighthouse CI | Unit tests for the ML maths in `lib/` and the project file checks (D28), browser tests for N5, N6 and N8, and budgets for N3 and N7. |
 | drei `Environment`, `Lightformer`, `MeshTransmissionMaterial`, `ContactShadows`, `useFBO`, `useGLTF` | The studio look and the GPGPU targets (5.1, 5.3). Lightformers replace a downloaded HDRI, which keeps the bundle small and the reflections animatable. |
 | `@react-three/postprocessing` | Bloom with a luminance threshold above 1 for selective glow, grain, AgX tone mapping (5.5). |
 | GSAP `SplitText` and `quickTo` | Headings (3.5) and the cursor (3.6). SplitText has been free and rewritten since 3.13 ([GSAP 3.13 release](https://gsap.com/blog/3-13/)). |
 | `@gltf-transform/cli`, pinned devDependency | Meshopt compression of the Blender exports. It runs from an npm script, never as a global or unpinned `npx` install. |
-| Python with NumPy, PyTorch and transformers (scripts only) | `train.py` and `extract.py` produce the committed JSON. None of it ships to the browser. |
+| Python with NumPy (scripts only) | `scripts/ml/` trains the A1 network and writes the committed JSON. None of it ships to the browser. PyTorch and transformers left with the attention extraction (D27). |
 
-### 7.2 Folder layout
+### 7.2 Folder layout (D28, from `docs/PLAN.md` section 4)
 
 ```
-src/
-  main.tsx                  entry: renders text first, then lazy-loads the 3D stage
-  App.tsx                   section order S1 to S5, link bar, cursor
-  content.ts                ALL copy, projects, case studies, stack, links (C3, N11)
-  styles/  theme.css  fonts.css
-  sections/
-    LinkBar.tsx  Hero.tsx  About.tsx  Projects.tsx  ProjectCard.tsx  CaseStudy.tsx
-    Stack.tsx  Contact.tsx
-  cursor/
-    Cursor.tsx              DOM cursor, quickTo, states (A6)
-  scroll/
-    scrollState.ts  pointerState.ts  useSmoothScroll.ts  useSplitHeadings.ts
-  scenes/
-    Stage.tsx               the one Canvas, Environment and Lightformers, PerformanceMonitor, AdaptiveDpr
-    CameraRig.tsx           camera path, portal flight override
-    Effects.tsx             bloom, grain, AgX tone mapping (D15)
-    materials.ts            chrome and glass presets per quality level
-    HeroCore.tsx            Blender model, glass and chrome
-    NeuralNet.tsx           A1
-    LossSurface.tsx         A3, ball, trail
-    StackTokens.tsx         A5, instanced tokens, name atlas, springs
-    Portal.tsx              A7
-    quality.ts              quality level store and presets
-  world/
-    stations.json           stop positions, stream points, camera keyframes (desktop and phone), hotspots, section ids (D24, D27)
-    World.tsx  StationCamera.tsx  Hotspots.tsx  stations.ts
-  particles/
-    simulation.ts           GPGPU module: init, step, setTargets, dispose (D12)
-    targets.ts              builds the four shape textures
-    shaders/  simulate.frag  points.vert  points.frag  curl.glsl
-  ml/
-    mlp.ts  lossSurface.ts  descent.ts  softmax.ts   pure maths, each with *.test.ts
-  audio/
-    sound.ts                A9 sound effects (D25), Web Audio synthesis, muted by default
-  fallback/
-    webgl.ts  Stills.tsx
-public/
-  data/  mlp-weights.json  embedding.json
-  models/  hero_core.glb  token.glb  portal.glb  plinth.glb
-  decoders/  meshopt_decoder.js
-  avatar.webp  og.png
-  stills/  one per stop, desktop and phone
-assets/blender/
-  hero_core.py  token.py  portal.py  plinth.py  previews/
+app/                     pages (Next.js)
+  page.tsx               the home page: sections plus the 3D world
+  projects/[slug]/       one page per project, generated
+  layout.tsx             fonts, theme, share tags
+components/              normal page UI: cards, link bar, sound toggle
+world/                   everything 3D
+  World.tsx              the canvas, lighting and effects
+  camera/                the camera rig and scroll stepping
+  stops/                 one folder per stop
+    input/  embedding/  trace-graph/  loss-landscape/  constellation/  output/
+  stations.ts            positions and camera moves for every stop (numbers only)
+  quality.ts             the low, medium and high settings
+content/                 everything you edit to change what the site says
+  profile.ts  stack.ts  projects/*.mdx
+lib/                     plain helpers: the ML maths, content loading and checks
+styles/theme.css         colours, fonts, spacing
+public/                  models, textures, ML data, avatar
 scripts/
-  mlp/train.py  mlp/requirements.txt
-  capture-stills.ts  check-bundle.ts  check-models.ts  privacy-check.ts
-infra/
-  main.tf
+  ml/                    Python: trains the network, writes JSON
+  blender/               Python: builds the models
+  assets.sh              rebuilds and compresses every model and texture
+  checks/                the bundle, privacy and copy checks
+docs/
+  HOW-TO.md              step-by-step guides (see section 6)
+  ARCHITECTURE.md        a one-page tour of how the parts connect
+  decisions/             short records of the big decisions
 ```
 
-The Python scripts pin their packages with hashes in `requirements.txt` and run in a local virtual environment. (`scripts/attention/extract.py` and its SmolLM2 data were removed by D27.)
+
+The Python scripts pin their packages with hashes in `requirements.txt` and run in a local virtual environment. The code rules are in `docs/PLAN.md` section 5: one job per file, numbers in data files, plain names (requirement IDs stay in the docs), comments that say why, and no clever abstractions.
 
 ### 7.3 How scroll reaches the 3D scene
 
@@ -582,18 +564,14 @@ native scroll (Lenis deferred, D24)  -->  ScrollTrigger (hold and travel zones, 
 - Scroll writes go into a plain module object, not React state, so scrolling never triggers a React render. The R3F docs and the installed `r3f-animation` skill both warn against animating through React state.
 - Pointer input uses the same pattern, through `pointerState.ts`, filled from a single `pointermove` listener.
 
-### 7.4 Content data file (C3, N11)
+### 7.4 Content files (C3, N11, D28)
 
-`src/content.ts` exports one typed object with these fields:
-- `name`, `role`, `hook`
-- `about` (an array of sentences)
-- `projects` (an array of cards with the fields in 4.2)
-- `stack` (five groups of tools, with no learning labels; see decision D7)
-- `links`
-- `openTo`
-- `captions` for each scene
+Everything a person edits to change what the site says lives in `content/`:
+- `content/profile.ts`: `name`, `role`, `hook`, `about`, `links`, `openTo` and the scene captions.
+- `content/stack.ts`: the tool groups (decision D7). Adding a tool adds a chrome token.
+- `content/projects/<slug>.mdx`: one file per project. The front matter holds `title`, `summary`, `order`, `tags`, `problem`, `approach`, `decision` and `decisionWhy`, with `result`, `github`, `scene`, `featured` and the write-up optional. A Zod schema checks each file at build time and names the file and field on any error (C2: a card without a decision fails to build).
 
-Components only read from it, and the TypeScript types make a card that lacks a decision fail to build (C2).
+Each project file produces a card, a valley in the loss landscape and its own page at `/projects/<slug>` (`docs/PLAN.md` section 3).
 
 Current draft copy, for Imad to confirm:
 - **Hook:** "I build AI agents, evaluation harnesses and ML models, and wire them into real systems so they hold up in production."
@@ -711,21 +689,21 @@ Each agent is defined in `.claude/agents/`:
 
 ### 10.2 Features, worktrees and build order (R6)
 
-R6 sets the order in which features merge (revised by D24). Work can start in parallel worktrees where files don't overlap, but each feature merges only after the one before it.
+R6 sets the order in which features merge. Since D28 the order is `docs/PLAN.md` section 7. Work can start in parallel worktrees where files don't overlap, but each feature merges only after the one before it.
 
-| Order | Branch | Covers | Main files |
-| --- | --- | --- | --- |
-| 0 | `feat/foundation` | Scaffold, content, theme, fonts, link bar, scroll and pointer state, CI | merged |
-| 1 | `feat/look`, `feat/ml-data` | Studio look, glass ring and token (D21), the ML data and golden tests | merged |
-| 2 | `feat/world-blockout` | Placeholder stops and the stream as a plain line, built in code from `stations.json`; stop camera, hold and travel zones with ScrollTrigger snapping, hotspots and the Stops list, sections placed at stops, a still per stop for N5 and N6 | `src/world/`, `scripts/capture-stills.ts` |
-| 3 | `feat/world-look` | The void, fog and plot grid; the data stream of GPGPU particles; Blender plinths and bases with baked lighting, KTX2 (D26) | `src/world/`, `src/particles/`, `assets/blender/world/` |
-| 4 | `feat/stop-input` | Input: portrait, ring as the output neuron, A1 network in 3D, boot sequence | `NeuralNet.tsx`, `Hero.tsx` |
-| 5 | `feat/stop-embedding` | Embedding space: clusters from the A1 data generator | `Embedding.tsx`, `scripts/mlp/` |
-| 6 | `feat/stop-traces` | Agent trace graph for Antumbra, on synthetic traces | `TraceGraph.tsx` |
-| 7 | `feat/stop-loss` | Loss landscape: A3 terrain, ball, trail, slider | `LossSurface.tsx` |
-| 8 | `feat/stop-tools-output` | Tool constellation (A5) and the Output reveal | `StackTokens.tsx`, `src/world/` |
-| 9 | `feat/panels-cursor-sound` | A7 project panels with render pause, A8 card feedback, A6 cursor, A9 sound effects (D25), A10 easter egg | `src/cursor/`, `CaseStudy.tsx`, `src/audio/` |
-| 10 | `feat/resilience` | Phone tuning on real devices, final stills, performance pass, N9 share image, then hosting and the first deploy | cross-cutting, `infra/` |
+| Order | Branch | Covers |
+| --- | --- | --- |
+| 0, 1 | `feat/foundation`, `feat/look`, `feat/ml-data` | merged on Vite |
+| 2 | `feat/nextjs` | Port everything built to Next.js 16 with a static export, projects to MDX with Zod, README, ARCHITECTURE and the first HOW-TO guides, AI process files to `docs/archive/`. The site looks the same as before |
+| 3 | `feat/world-blockout` | Grey shapes for the six stops, the camera route, scroll stepping and clickable stops; Imad reviews layout and camera |
+| 4 | `feat/stop-input` | Portrait, ring, the 3D network and particles |
+| 5 | `feat/stop-loss` | Loss landscape generated from the project list, ball and slider |
+| 6 | `feat/stop-traces` | Agent trace graph, Antumbra's stop |
+| 7 | `feat/stop-embedding-tools` | Embedding space and tool constellation |
+| 8 | `feat/output-sound-cursor` | Output reveal, sound (D25) and the custom cursor (A6) |
+| 9 | `feat/release` | Phone tuning, fallback stills, a speed pass, then deploy to S3 and CloudFront with the domain |
+
+Each step ends with screenshots for Imad and a check that the HOW-TO guides still match the code.
 
 **At each milestone** (the end of each row), the worker uses the `webapp-testing` skill:
 - screenshot every section at 1280px and 360px wide
@@ -784,6 +762,7 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D25 | 13 December 2026: sound effects only, synthesised in code, muted by default. See 5.7. |
 | D26 | 13 December 2026: KTX2 textures with KTX-Software 4.4.2; compressed outputs are committed and CI only verifies them. See 5.4 and D26 in `REQUIREMENTS.md`. |
 | D27 | 13 December 2026: the world is the inside of a model, not a factory: six stops on a data stream, shapes generated from the real ML data, Blender only for the hero pieces. Attention (A4, A11) is dropped and its data no longer ships. See 5.0 and D27 in `REQUIREMENTS.md`. |
+| D28 | 13 December 2026: Imad approved `docs/PLAN.md`: Next.js 16 static export, projects as MDX checked by Zod, the plain folder structure and code rules, HOW-TO guides, and the new order of work. See 7.1, 7.2, 7.4 and 10.2. |
 
 ## 12. Before launch (outside the code)
 

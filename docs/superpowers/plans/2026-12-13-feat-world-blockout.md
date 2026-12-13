@@ -8,6 +8,8 @@
 
 **Tech Stack:** React 19.3.1, R3F 9.8.2, drei 10.7.9, three 0.187.0, GSAP 3.15.1 (core and ScrollTrigger), Playwright 1.65.1.
 
+> **D28 note:** this plan predates the move to Next.js. It is replanned on top of `feat/nextjs` with the folder structure in `docs/PLAN.md` section 4 (`world/stations.ts`, `world/stops/`, `components/`) before any task runs.
+
 **Spec:** `REQUIREMENTS.md` (A2, R5, R6, N1, N3 to N7, D20, D21, D22, D24, D27; wins on any conflict); `docs/DESIGN.md` revision 3, sections 5.0, 5.4, 5.6, 6, 7.2 and 7.3.
 
 ## Global Constraints
