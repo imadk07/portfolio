@@ -395,7 +395,7 @@ Total for all models: up to 1.5 MB. Baked textures: up to 2 MB, loaded after the
 - **Tool:** bakes are written as PNG, then compressed to KTX2 by `@gltf-transform/cli` using KTX-Software 4.4.2 (`ktx` and `toktx`). The build script checks the version and stops with a clear message if it differs.
 - **Encoding:** ETC1S for the colour and lighting atlases, UASTC where detail must stay sharp.
 - **Transcoder:** the Basis transcoder (`basis_transcoder.js` and `.wasm`, from the pinned three.js package) is served from `public/decoders/`. No CDN. Its WebAssembly is about 530 KB, fetched only when the first texture loads, after the hero, so it does not count toward N4's initial JavaScript.
-- **CI:** the compressed `.ktx2` and `.glb` outputs are committed, and CI does not install KTX-Software. `scripts/check-models.ts` verifies the KTX2 file signature, the 2 MB budget and that each output matches the source hash recorded when it was built.
+- **CI:** the compressed `.ktx2` and `.glb` outputs are committed, and CI does not install KTX-Software. `scripts/checks/check-models.ts` verifies the KTX2 file signature, the 2 MB budget and that each output matches the source hash recorded when it was built.
 
 **Pipeline (headless only, D13).** The Blender command is `/Applications/Blender.app/Contents/MacOS/Blender`, version 5.2.2 LTS. Its code signature is checked as the Blender Foundation's.
 
@@ -601,7 +601,7 @@ Both follow P1 to P4: first name, age, no employer, location UK.
 | N1 Frame rate | A dev-only FPS readout comes from PerformanceMonitor's averages. Manual runs in the Chrome performance panel on Imad's laptop, and on a real mid-range phone through remote debugging, are logged in `docs/perf-log.md` with device, quality level and fps per section. Target: 50 fps laptop, 30 fps phone. | Manual, before each release |
 | N2 Adaptive quality | A unit test of the quality store: simulated low averages step High to Medium to Low and lock after 3 flip-flops. A manual Chrome run with 6x CPU throttle confirms the readout drops level. | Vitest in CI, plus manual |
 | N3 Load | Lighthouse CI on mobile with 4G throttling asserts LCP of 2.5 s or less (D18) with the hero text as the LCP element. | CI on every PR |
-| N4 Bundle | `scripts/check-bundle.ts` reads the Vite manifest and sums gzipped JS for the entry and its static imports. It fails above 500 KB. Expected: initial chunk about 150 KB, 3D chunk about 380 KB, loaded lazily (5.6). | CI on every PR |
+| N4 Bundle | `scripts/checks/check-bundle.ts` reads the Vite manifest and sums gzipped JS for the entry and its static imports. It fails above 500 KB. Expected: initial chunk about 150 KB, 3D chunk about 380 KB, loaded lazily (5.6). | CI on every PR |
 | N5 Reduced motion | Playwright with `reducedMotion: 'reduce'` asserts that no canvas is mounted, a still per stop is visible and no ScrollTrigger scrubs. A manual check toggles the macOS and iOS settings. | CI, plus manual |
 | N6 No WebGL | Playwright starts Chromium with `--disable-webgl --disable-3d-apis`. It asserts all S1 to S5 text is present, the stills show, and the console has no errors. | CI |
 | N7 Accessibility | Lighthouse CI asserts accessibility of 90 or more. `@axe-core/playwright` runs with zero serious violations, including colour contrast over the scrims. A Playwright test tabs through the link bar, cards, stack list and contact links, checking each focus ring is visible. | CI |
@@ -615,7 +615,7 @@ Both follow P1 to P4: first name, age, no employer, location UK.
 | Area | Test | Where |
 | --- | --- | --- |
 | Real ML (R7, D14) | Golden tests: `mlp.ts` reproduces `train.py`'s outputs on 10 fixed inputs to within 1e-5. `softmax.ts` keeps its masked-row and large-score cases, which guard the A5 co-usage weights. Descent reaches the deeper minimum from a known start at learning rate 0.05 and diverges at 2. | Vitest in CI |
-| Model budget (R5) | `scripts/check-models.ts` fails if any `.glb` in `public/models/` is over 200 KB or the total is over 1 MB. It also confirms each file uses `EXT_meshopt_compression` and contains no cameras or lights. | CI |
+| Model budget (R5) | `scripts/checks/check-models.ts` fails if any `.glb` in `public/models/` is over 200 KB or the total is over 1 MB. It also confirms each file uses `EXT_meshopt_compression` and contains no cameras or lights. | CI |
 | Glass limit (D11) | A dev-mode assertion counts mounted `MeshTransmissionMaterial` instances and warns above 2. | Dev, plus review |
 | Cursor (A6) | Playwright: with a fine pointer the cursor element exists and the native cursor is hidden. With touch emulation or reduced motion it is absent. Tabbing moves focus rings but not the cursor. Over an input the native cursor returns. | CI, plus a manual check on a touch screen |
 | Particles fallback | Playwright with float render targets unavailable confirms the stills show and the page still works. | CI |

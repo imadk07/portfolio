@@ -1,5 +1,5 @@
 # Pinned with hashes from https://pypi.org/pypi/numpy/2.5.5/json (released 2026-11-15).
-# Install: pip install --require-hashes -r scripts/mlp/requirements.txt
+# Install: pip install --require-hashes -r scripts/ml/requirements.txt
 numpy==2.5.5 \
     --hash=sha256:08f1b9abf1707fa89c125aaa17e78389c063fb20ce37a141b47821e996f4a1db \
     --hash=sha256:095113ee2ceab6a9501b184eff5ea806973d3a63d74a8cbc15e4911e754da9c1 \

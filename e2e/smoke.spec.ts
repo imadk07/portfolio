@@ -68,3 +68,11 @@ test.describe('with reduced motion', () => {
     await expectAllText(page);
   });
 });
+
+test('a project page loads with its heading and a working link back to the home page', async ({ page }) => {
+  await page.goto('/projects/antumbra/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: content.sections.projects }).first().click();
+  await expect(page).toHaveURL('/#projects');
+  await expect(page.getByRole('heading', { level: 1, name: content.name })).toBeVisible();
+});

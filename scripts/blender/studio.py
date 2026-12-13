@@ -1,7 +1,7 @@
 """Shared helpers for the headless asset scripts (DESIGN 5.4).
 
 Run each asset script only as:
-    /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python assets/blender/<asset>.py
+    /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/blender/<asset>.py
 
 Everything is built in code: no downloaded models, textures, HDRIs or add-ons.
 The preview lighting mirrors the site's Lightformer studio (DESIGN 5.3) with a

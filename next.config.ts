@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   reactStrictMode: true,
+  // Stop `next dev` writing AGENTS.md (its copy would fail the em dash gate).
+  agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default nextConfig;

@@ -62,10 +62,10 @@ export function findHardcodedCopy(tsxSource: string): string[] {
   return found;
 }
 
-/** Paths outside src/scenes/ that contain scene code (`<Canvas` or `useFrame(`). */
+/** Paths outside world/ that contain scene code (`<Canvas` or `useFrame(`). */
 export function findScenesOutside(files: readonly { path: string; source: string }[]): string[] {
   return files
-    .filter(({ path, source }) => !path.startsWith('src/scenes/') && /<Canvas\b|\buseFrame\(/.test(source))
+    .filter(({ path, source }) => !path.startsWith('world/') && /<Canvas\b|\buseFrame\(/.test(source))
     .map(({ path }) => path);
 }
 
@@ -78,7 +78,8 @@ export function findEmDashes(files: readonly { path: string; source: string }[])
   );
 }
 
-const SKIPPED_DIRS = new Set(['node_modules', '.superpowers', 'dist']);
+const SKIPPED_DIRS = new Set(['node_modules', '.superpowers', '.next', 'out']);
+const CODE_ROOTS = ['app', 'components', 'world', 'lib', 'content', 'styles'];
 
 function* walk(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -90,24 +91,24 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
-/** Files that must stay free of em dashes: src code and styles, index.html, docs markdown and root markdown. */
+/** Files that must stay free of em dashes: code, styles and project MDX, docs markdown and root markdown. */
 function emDashTargets(): string[] {
   const root = readdirSync('.').filter((p) => p.endsWith('.md'));
   const docs = existsSync('docs') ? [...walk('docs')].filter((p) => p.endsWith('.md')) : [];
-  const src = [...walk('src')].filter((p) => /\.(tsx?|css)$/.test(p));
-  return [...src, 'index.html', ...docs, ...root];
+  const code = CODE_ROOTS.filter((dir) => existsSync(dir)).flatMap((dir) => [...walk(dir)]);
+  return [...code.filter((p) => /\.(tsx?|css|mdx)$/.test(p)), ...docs, ...root];
 }
 
 if (import.meta.main) {
   const problems: string[] = [];
-  const all = [...walk('src')].filter((p) => /\.tsx?$/.test(p));
+  const all = CODE_ROOTS.filter((dir) => existsSync(dir)).flatMap((dir) => [...walk(dir)]).filter((p) => /\.tsx?$/.test(p));
   const files = all.map((path) => ({ path, source: readFileSync(path, 'utf8') }));
 
   for (const { path, source } of files) {
-    if (!path.startsWith('src/sections/') || !path.endsWith('.tsx') || path.endsWith('.test.tsx')) continue;
+    if (!path.startsWith('components/') || !path.endsWith('.tsx') || path.endsWith('.test.tsx')) continue;
     for (const text of findHardcodedCopy(source)) problems.push(`hardcoded copy in ${path}: "${text}"`);
   }
-  for (const path of findScenesOutside(files)) problems.push(`scene code outside src/scenes/: ${path}`);
+  for (const path of findScenesOutside(files)) problems.push(`scene code outside world/: ${path}`);
 
   const dashFiles = emDashTargets().map((path) => ({ path, source: readFileSync(path, 'utf8') }));
   for (const where of findEmDashes(dashFiles)) problems.push(`em dash at ${where}`);

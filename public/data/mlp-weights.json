@@ -1,5 +1,5 @@
 {
- "description": "2-8-8-1 MLP trained on two interleaved moons by scripts/mlp/train.py",
+ "description": "2-8-8-1 MLP trained on two interleaved moons by scripts/ml/train.py",
  "seed": 7,
  "layerSizes": [
   2,

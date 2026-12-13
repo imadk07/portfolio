@@ -2,7 +2,7 @@
 
 NumPy only, fixed seed, no downloads. Run from the repository root:
 
-    .venv/bin/python scripts/mlp/train.py
+    .venv/bin/python scripts/ml/train.py
 
 Writes:
     public/data/mlp-weights.json       weights the page loads (committed)
@@ -103,7 +103,7 @@ def main() -> None:
     }
 
     weights = {
-        "description": "2-8-8-1 MLP trained on two interleaved moons by scripts/mlp/train.py",
+        "description": "2-8-8-1 MLP trained on two interleaved moons by scripts/ml/train.py",
         "seed": SEED,
         "layerSizes": LAYER_SIZES,
         "activations": ACTIVATIONS,

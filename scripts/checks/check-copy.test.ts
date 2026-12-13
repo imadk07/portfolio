@@ -51,13 +51,13 @@ describe('findHardcodedCopy', () => {
 
 describe('findScenesOutside', () => {
   const files = [
-    { path: 'src/scenes/Stage.tsx', source: '<Canvas>{useFrame(() => {})}</Canvas>' },
-    { path: 'src/sections/Hero.tsx', source: 'const a = <Canvas />;' },
-    { path: 'src/App.test.tsx', source: 'useFrame(() => {});' },
-    { path: 'src/App.tsx', source: 'const CanvasSize = 1; <CanvasLike />' },
+    { path: 'world/World.tsx', source: '<Canvas>{useFrame(() => {})}</Canvas>' },
+    { path: 'components/Hero.tsx', source: 'const a = <Canvas />;' },
+    { path: 'app/page.test.tsx', source: 'useFrame(() => {});' },
+    { path: 'app/page.tsx', source: 'const CanvasSize = 1; <CanvasLike />' },
   ];
-  it('reports files outside src/scenes with Canvas or useFrame, tests included', () => {
-    expect(findScenesOutside(files)).toEqual(['src/sections/Hero.tsx', 'src/App.test.tsx']);
+  it('reports files outside world with Canvas or useFrame, tests included', () => {
+    expect(findScenesOutside(files)).toEqual(['components/Hero.tsx', 'app/page.test.tsx']);
   });
 });
 

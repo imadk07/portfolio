@@ -3,7 +3,7 @@ instanced for every tool in A5. Its face looks down Blender's -Y axis, which the
 +Y-up glTF export turns into three.js +Z, towards the camera.
 
 Run only as:
-    /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python assets/blender/token.py
+    /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/blender/token.py
 
 Writes docs/previews/token.png and build/token.glb (1 unit = 1 metre).
 """

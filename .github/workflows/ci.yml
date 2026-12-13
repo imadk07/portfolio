@@ -42,7 +42,7 @@ jobs:
       - name: Unit tests (Vitest)
         run: npm run test
 
-      - name: Build (vite build)
+      - name: Build (next build)
         run: npm run build
 
       - name: Bundle gate (N4)

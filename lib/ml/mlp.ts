@@ -21,7 +21,7 @@ function isActivation(name: string): name is Activation {
   return name === 'tanh' || name === 'sigmoid';
 }
 
-/** Validate the JSON written by `scripts/mlp/train.py` and return it typed. */
+/** Validate the JSON written by `scripts/ml/train.py` and return it typed. */
 export function parseWeights(json: {
   layerSizes: number[];
   activations: string[];

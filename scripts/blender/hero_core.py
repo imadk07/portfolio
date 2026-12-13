@@ -3,7 +3,7 @@ inner edge. It frames the portrait medallion, so its axis faces the camera:
 Blender's Y axis, which the +Y-up glTF export turns into three.js Z.
 
 Run only as:
-    /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python assets/blender/hero_core.py
+    /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/blender/hero_core.py
 
 Writes docs/previews/hero_core.png and build/hero_core.glb (1 unit = 1 metre).
 """
@@ -72,7 +72,7 @@ def build():
 
 
 def glow_card() -> None:
-    """Preview only, never exported: the site's glow card (src/scenes/GlowCard.tsx), an
+    """Preview only, never exported: the site's glow card (world/GlowCard.tsx), an
     emissive radial gradient behind the ring that the glass refracts."""
     import bpy
 

@@ -13,12 +13,15 @@ const PHONE_PATTERNS = [
 ];
 const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
 
+// The digit alphabet appears in framework code (base conversion tables); it is not a phone number.
+const DIGIT_ALPHABET = '0123456789';
+
 export function scanText(text: string, where: string): Finding[] {
   const findings: Finding[] = [];
   const seen = new Set<string>();
   for (const pattern of PHONE_PATTERNS) {
     for (const [match] of text.matchAll(pattern)) {
-      if (seen.has(match)) continue;
+      if (match === DIGIT_ALPHABET || seen.has(match)) continue;
       seen.add(match);
       findings.push({ rule: 'phone', match, where });
     }
@@ -32,7 +35,7 @@ export function scanText(text: string, where: string): Finding[] {
 }
 
 const TEXT_EXTENSIONS = new Set([
-  '.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt', '.xml', '.webmanifest', '.ts', '.tsx', '.md', '.map',
+  '.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt', '.xml', '.webmanifest', '.ts', '.tsx', '.md', '.mdx', '.map',
 ]);
 
 function* walk(dir: string): Generator<string> {
@@ -45,12 +48,12 @@ function* walk(dir: string): Generator<string> {
 
 if (import.meta.main) {
   const findings: Finding[] = [];
-  for (const root of ['src', 'public', 'dist']) {
+  for (const root of ['app', 'components', 'world', 'lib', 'content', 'styles', 'public', 'out']) {
     let paths: string[];
     try {
       paths = [...walk(root)];
     } catch {
-      continue; // public/ may not exist yet
+      continue; // a folder may not exist yet
     }
     for (const path of paths) {
       if (!TEXT_EXTENSIONS.has(extname(path))) continue;
