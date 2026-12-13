@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement each feature plan task by task. Each feature below gets its own detailed plan, written with superpowers:writing-plans when that feature starts. The first one is `2026-12-08-feat-foundation.md`.
 
-**Goal:** Take the approved design (`docs/DESIGN.md`, revision 2) to a live site on S3 plus CloudFront by 31 January 2027, one reviewed feature branch at a time.
+**Goal:** Take the approved design (`docs/DESIGN.md`, revision 3) to a live site on S3 plus CloudFront by 31 January 2027, one reviewed feature branch at a time.
 
 **Architecture:** One Vite and React page with the text in the HTML first and a single lazy-loaded R3F canvas behind it. Copy lives in `src/content.ts`. Scroll and pointer reach the 3D scene through plain mutable objects, never React state. Every feature lands on `main` through a pull request that the `supervisor` and `security-auditor` agents have reviewed and CI has passed.
 
@@ -60,16 +60,17 @@ Work may start early in a parallel worktree where files do not overlap, but merg
 | 0 | `feat/foundation` | Scaffold with exact pins, `content.ts` with all copy (DESIGN 7.4), theme tokens (3.1 to 3.4), fonts, link bar, text-only section shells S1 to S5, `scrollState`, `pointerState`, empty lazy `Stage`, WebGL and reduced-motion gate, quality-gate scripts, CI, agents, `verify-portfolio` skill | none |
 | 1 | `feat/look` | Lightformer studio, chrome and glass presets, `Effects.tsx`, quality store (N2 unit test), Blender pipeline, hero core and token models; a PNG preview of each model rendered to `docs/previews/` and its path given to Imad | `feat/ml-data` |
 | 1b | `feat/ml-data` | `scripts/mlp/train.py`, `scripts/attention/extract.py` (download waits for Imad), committed JSON, `src/ml/` with golden tests | `feat/look` |
-| 2 | `feat/particles-hero` | GPGPU simulation behind `simulation.ts`, shape 1, A1 network, hero section with portrait and ring, boot sequence, first camera rig | none |
-| 3 | `feat/loss-surface` | A3 surface, ball, trail, learning-rate slider, shape 2, Projects section and cards (no hover polish) | `feat/attention`, `feat/cursor` |
-| 4 | `feat/attention` | A4 seven stages, attention band, shape 3, plinth | `feat/loss-surface`, `feat/cursor` |
-| 5 | `feat/cursor` | A6 cursor and its Playwright checks | `feat/loss-surface`, `feat/attention` |
-| 6 | `feat/sections` | S2, S4 semantic list, S5, N9 tags and `og.png`, token layout function and shape 4 | none |
-| 7 | `feat/choreography` | Camera path, blends between all four shapes, SplitText headings | none |
-| 8 | `feat/stack-tokens` | A5 instanced chrome tokens, name atlas, co-usage lines, drag springs | none |
-| 9 | `feat/should` | A7 portal and case studies, A8 card and link feedback, A11 grouped-query toggle | none |
-| 10 | `feat/could` | A9 sound, A10 easter egg | none |
-| 11 | `feat/resilience` | Quality presets tuned on real devices, stills for N5 and N6, final performance pass, release audit, then hosting: Terraform in `infra/`, the CI `infra` job, `deploy.yml` and the first deploy (`deferred-infra-and-deploy.md`) | none |
+| 2 | `feat/world-blockout` | D24: grey-box stations built by a headless Blender script, `src/world/stations.json`, the station camera, hold and travel zones with ScrollTrigger snapping, a hotspot per station and a keyboard Stations list, sections placed at their stations, a still per station for N5 and N6. Imad reviews layout and camera before any detail | none |
+| 3 | `feat/world-bake` | Stations modelled in Blender, lighting baked to atlases, KTX2 or WebP textures, unlit materials; previews to Imad before export | none |
+| 4 | `feat/station-hero` | Control room: portrait, ring anchored to it, A1 network, GPGPU particles, boot sequence (reuses the superseded particles-hero plan's simulation module, A1 controller and anchor maths) | none |
+| 5 | `feat/station-training` | Training bay: A3 surface, ball, trail, learning-rate slider | `feat/station-core` |
+| 6 | `feat/station-core` | Model core: A4 seven stages, A11 | `feat/station-training` |
+| 7 | `feat/station-qc` | Quality control: the Antumbra gate with synthetic traces | none |
+| 8 | `feat/station-tools-intake` | Toolroom (A5 tools, co-usage lines) and intake (two-moons data particles) | none |
+| 9 | `feat/panels-cursor-sound` | A7 project panels with render pause, A8, A6 cursor, A9 sound, A10 easter egg | none |
+| 10 | `feat/resilience` | Phone tuning on real devices, final stills, performance pass, N9 tags and `og.png`, release audit, then hosting: Terraform in `infra/`, the CI `infra` job, `deploy.yml`, the first deploy and the domain (`deferred-infra-and-deploy.md`) | none |
+
+**Revised 13 December 2026 (D24).** Rows 2 onward replace the earlier particles-hero, loss-surface, attention, cursor, sections, choreography, stack-tokens, should and could branches. `docs/REDESIGN-world.md` gives the reasons. The cursor (A6, a Must) moves to row 9, beside the other pointer feedback. Lenis is deferred: the blockout uses ScrollTrigger on native scroll, and Lenis is added in `feat/resilience` only if the travel feels rough on real devices.
 
 **Every milestone** (end of each branch): the worker uses `webapp-testing` to screenshot every section at 1280 px and 360 px, looks at them, and logs fps in `docs/perf-log.md`. The supervisor reads both before approving.
 

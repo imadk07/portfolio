@@ -83,12 +83,12 @@ Every 3D visual must show a real ML concept that Imad understands, not generic "
 | ID | Where | Requirement | Concept shown | Priority |
 | --- | --- | --- | --- | --- |
 | A1 | Hero | A trained MLP (real weights from a toy 2D dataset) that runs a forward pass on the pointer position each frame, lights nodes by activation, sends a pulse on click and boots up node by node on first load | Forward pass through an MLP | Must |
-| A2 | Whole page | One GPGPU particle system that morphs between the network, the loss surface, the attention block and the token cloud as the page scrolls, swirling with curl noise and pushed by the pointer; the camera flies one path through the scene | Visual continuity | Must |
+| A2 | Whole page | One scroll-driven 3D world, a night-time model factory: each section is a station, and scroll moves the camera from station to station, snapping between them. Particles appear where they carry data (the hero network, the intake data) and react to the pointer (changed by D24) | Visual continuity | Must |
 | A3 | Projects | A loss surface with at least two minima; a click drops a ball that descends by real gradient descent and leaves a trail; a learning-rate slider shows overshoot and divergence; momentum toggle optional | Gradient descent | Must |
 | A4 | Between Projects and Stack | Real attention weights from a small open model for one fixed sentence, stepped through by scroll: tokens, Q K V, scores, scaling, softmax, weighted sum, then heads fanning out; hovering a token highlights its row | Transformer attention | Must |
 | A5 | Stack | One chrome token mesh instanced per tool; the group tilts toward the pointer; pointing at a token draws lines to the tools used with it most; tokens can be dragged and spring back | Tools used together | Should |
 | A6 | Whole page | Custom cursor: a dot in a ring with magnetic, "drag" and "view" states; desktop pointers only; off for touch and reduced motion | UI feedback | Must |
-| A7 | Projects | Clicking a project card flies the camera through a chrome portal into the case-study view | UI feedback | Should |
+| A7 | Projects | Opening a project slides a case-study panel over the world, which dims and pauses rendering underneath (changed by D24) | UI feedback | Should |
 | A8 | Cards | Small hover and reveal animations on project cards and links | UI feedback | Should |
 | A9 | Whole page | Sound, off by default | Atmosphere | Could |
 | A10 | Whole page | An easter egg key combination | Delight | Could |
@@ -98,10 +98,10 @@ Every 3D visual must show a real ML concept that Imad understands, not generic "
 
 - R1: Text must stay readable over any 3D scene (contrast checked).
 - R2: No animation blocks reading. Content appears within 1 second of a section entering view.
-- R3: Scenes are built from code (geometry, particles, shaders); hand-shaped objects may come from Blender under R5 and R7 (changed by D13).
+- R3: Scenes are built from code (geometry, particles, shaders) and from committed headless Blender scripts under R5 and R7 (changed by D13 and D24). The factory world is modelled in Blender with its lighting baked.
 - R4: Each 3D concept gets one plain-language caption, so non-ML visitors still understand it.
-- R5: Blender assets come only from committed Python scripts run headless; each model is at most 200 KB and all models together at most 1 MB; no models, textures, HDRIs or add-ons are downloaded.
-- R6: Build order: the look and lighting, the particle system with the hero, the loss surface, the attention block, the cursor, then the Should and Could items.
+- R5: Blender assets come only from committed Python scripts run headless; each model file is at most 300 KB and all models together at most 1.5 MB; baked textures total at most 2 MB and load after the hero; no models, textures, HDRIs or add-ons are downloaded (changed by D24).
+- R6: Build order (changed by D24): the look and lighting, the world blockout, the Blender world and bake, the hero station, the training bay, the model core, quality control, the toolroom and intake, then panels, clickable stations, the cursor and sound, then resilience and release.
 - R7: Anything that shows maths or data is generated in code from real computations; Blender is used only where hand-shaped geometry looks clearly better.
 
 ## Non-functional requirements
@@ -158,3 +158,5 @@ Version 1 is done when every Must requirement passes its check and these hold:
 | D20 | 12 December 2026: Antumbra (PR0, Imad's public repo) is added as the first project card, so S3 has 3 cards. OpenTelemetry is added to the stack under AI engineering and agents |
 | D21 | 12 December 2026: Imad approved the Blender models (hero core and token, previews in `docs/previews/`) and the glass look, including the additions beyond DESIGN 5.3 rev 2: the glow card behind the ring, the front softbox, phone glass at IOR 1.7 with clearcoat, and chromatic aberration on High only. DESIGN 5.3 now describes the approved look |
 | D22 | 12 December 2026: no in-progress wording anywhere on the site. Project cards show no status line, and a card has a Result row only when there is a real result; PR1 and PR2 show none for now. No metrics are invented |
+| D23 | 12 December 2026: a camera shot list (dolly, orbit, crane, low-angle push, wide reveal and lens changes, one distinct move per section) was proposed for the page-with-3D design. It was not adopted on its own; its moves became the moves between stations in D24 |
+| D24 | 13 December 2026: Imad chose the model factory (`docs/REDESIGN-world.md`, option A). The site becomes one scroll-driven 3D world: a night-time production line on a floating platform with seven stations. Control room (S1 Hero), intake (S2 About), quality control (the Antumbra card), training bay (the other project cards and A3), model core (A4), toolroom (S4 Stack) and shipping dock (S5 Contact). The world is modelled in Blender with baked lighting on unlit materials; only the glass ring, the model core and the chrome tools keep real-time materials. Scroll moves the camera between stations and snaps in the travel between them, never mid-text. Every station is clickable, with a keyboard list of the same links. Budgets: models 1.5 MB, each file 300 KB, baked textures 2 MB after the hero. Unchanged: all copy in content.ts, text before 3D, the no-WebGL and reduced-motion fallbacks (now a still per station), the real ML data, the CI gates, the frame-rate targets in N1 and the approved ring and token look (D21). Open with Imad: KTX-Software for KTX2 textures, and whether sound (A9) becomes a Should |
