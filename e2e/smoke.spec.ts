@@ -1,3 +1,4 @@
+// The smoke tests: no console errors, text without JavaScript, no canvas without WebGL or with reduced motion, project pages.
 import { test, expect, type Page } from '@playwright/test';
 import { content } from '../content/profile';
 

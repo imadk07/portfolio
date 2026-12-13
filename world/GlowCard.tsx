@@ -1,3 +1,4 @@
+// The glowing card mesh, with its softbox texture, that sits behind the hero core.
 import { forwardRef, useEffect, useMemo } from 'react';
 import { DataTexture, type Mesh, LinearFilter, RGBAFormat, SRGBColorSpace, UnsignedByteType } from 'three';
 import { canvasBackground } from './background';

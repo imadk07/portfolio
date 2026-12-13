@@ -1,3 +1,4 @@
+// The hero core model (glass over chrome), its drift animation and its transmission material.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MeshTransmissionMaterial, useGLTF } from '@react-three/drei';

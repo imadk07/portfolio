@@ -1,3 +1,4 @@
+// The post-processing settings for each quality level.
 import { QUALITY_PRESETS, type QualityLevel } from './quality';
 
 export interface EffectSettings {

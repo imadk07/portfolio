@@ -1,3 +1,4 @@
+// Checks for softmax and the co-usage weights.
 import { describe, expect, it } from 'vitest';
 import { coUsageWeights, softmaxRows } from './softmax';
 

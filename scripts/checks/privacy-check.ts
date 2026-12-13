@@ -1,3 +1,4 @@
+// The privacy gate: fails if a phone number, or an email other than the contact address, appears in the source or the build.
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 

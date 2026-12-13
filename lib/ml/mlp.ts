@@ -1,4 +1,4 @@
-/** A1: the trained 2-8-8-1 MLP, run in the browser as a plain forward pass. */
+/** The trained 2-8-8-1 MLP, run in the browser as a plain forward pass. */
 
 export type Activation = 'tanh' | 'sigmoid';
 

@@ -1,3 +1,4 @@
+// Tests for the adaptive quality store.
 import { describe, expect, it, vi } from 'vitest';
 import { QUALITY_PRESETS, createQualityStore } from './quality';
 

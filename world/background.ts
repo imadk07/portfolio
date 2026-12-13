@@ -1,3 +1,4 @@
+// The canvas background colour, shared so the renderer and the glow texture match the page.
 import { Color, LinearSRGBColorSpace } from 'three';
 
 /** `--color-bg-deep`, the colour the canvas must show behind everything. */

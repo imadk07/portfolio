@@ -1,3 +1,4 @@
+// The Hero section: name, role and hook, over a scrim so the text stays readable on the canvas.
 import { content } from '@/content/profile';
 
 // The scrim keeps text above 4.5:1 over the canvas (DESIGN 3.1). On phones the hero core sits in a

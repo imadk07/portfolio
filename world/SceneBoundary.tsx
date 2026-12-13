@@ -1,3 +1,4 @@
+// An error boundary around the 3D layer, so a 3D failure leaves the text page intact.
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 /**

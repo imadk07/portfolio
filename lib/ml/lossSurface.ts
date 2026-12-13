@@ -1,5 +1,5 @@
 /**
- * A3: the loss surface. Two Gaussian wells of different depth, a ridge between
+ * The loss surface. Two Gaussian wells of different depth, a ridge between
  * them, a weak bowl and a quartic wall that keeps the surface bounded and
  * makes oversized learning rates blow up near the edge.
  */

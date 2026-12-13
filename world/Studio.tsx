@@ -1,3 +1,4 @@
+// The studio lighting: an environment of lightformers that drift slowly, which the chrome and glass reflect.
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';

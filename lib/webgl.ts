@@ -1,3 +1,4 @@
+// Browser checks that decide whether the 3D stage may mount: WebGL 2 support and reduced motion.
 export function hasWebGL2(doc: Document = document): boolean {
   try {
     const gl = doc.createElement('canvas').getContext('webgl2');

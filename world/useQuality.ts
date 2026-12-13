@@ -1,3 +1,4 @@
+// React hooks that read the current quality level from the quality store.
 import { useSyncExternalStore } from 'react';
 import { quality, type QualityLevel } from './quality';
 

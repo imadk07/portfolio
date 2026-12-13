@@ -1,4 +1,4 @@
-/** A3: plain gradient descent with optional momentum, one step per call. */
+/** Plain gradient descent with optional momentum, one step per call. */
 
 import { SURFACE_EXTENT } from './lossSurface';
 

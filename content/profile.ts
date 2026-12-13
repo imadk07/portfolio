@@ -10,7 +10,7 @@ type Content = {
   links: readonly Link[];
   openTo: string;
   sections: { about: string; projects: string; stack: string; contact: string };
-  captions: { a1: string; a3: string; a5: string };
+  captions: { network: string; lossLandscape: string; stack: string };
   footer: { built: string; sourceLabel: string; sourceHref: string };
   ui: {
     navLabel: string;
@@ -39,9 +39,11 @@ export const content = {
     'Open to applied ML and AI engineering roles: working out what a business actually needs, then building the agents, integrations and models that deliver it, and evals that prove they do.',
   sections: { about: 'About', projects: 'Projects', stack: 'Stack', contact: 'Contact' },
   captions: {
-    a1: 'A small neural network trained to tell two shapes apart. Your pointer is its input: watch each layer light up as it decides.',
-    a3: 'Training is walking downhill on the error. Drop a ball, then raise the learning rate to see it overshoot.',
-    a5: "Each tool links to the ones it's used with most. Drag one and let go.",
+    network:
+      'A small neural network trained to tell two shapes apart. Your pointer is its input: watch each layer light up as it decides.',
+    lossLandscape:
+      'Training is walking downhill on the error. Drop a ball, then raise the learning rate to see it overshoot.',
+    stack: "Each tool links to the ones it's used with most. Drag one and let go.",
   },
   footer: {
     built: 'Built with React, Three.js and real ML.',

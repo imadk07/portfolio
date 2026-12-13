@@ -1,3 +1,4 @@
+// Golden checks that the TypeScript network matches the Python one.
 import { describe, expect, it } from 'vitest';
 import golden from './__fixtures__/mlp-golden.json';
 import weightsJson from '@/public/data/mlp-weights.json';

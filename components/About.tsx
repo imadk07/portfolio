@@ -1,3 +1,4 @@
+// The About section: the short bio from content/profile.ts.
 import { content } from '@/content/profile';
 import { SectionShell } from './SectionShell';
 

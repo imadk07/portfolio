@@ -1,3 +1,4 @@
+// The post-processing chain: bloom, grain and tone mapping, chosen by quality level.
 import { Bloom, EffectComposer, Noise, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { effectSettings } from './post';

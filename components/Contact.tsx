@@ -1,3 +1,4 @@
+// The Contact section: the open-to line and the contact links from content/profile.ts.
 import { content } from '@/content/profile';
 import { SectionShell } from './SectionShell';
 

@@ -1,3 +1,4 @@
+// Tests for the model gate.
 import { describe, expect, it } from 'vitest';
 import { checkModels, parseGlbJson } from './check-models.ts';
 

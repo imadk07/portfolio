@@ -1,3 +1,4 @@
+// Tests for the bundle gate.
 import { describe, expect, it } from 'vitest';
 import { LIMIT_BYTES, scriptSources } from './check-bundle.ts';
 

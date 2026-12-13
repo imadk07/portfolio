@@ -1,3 +1,4 @@
+// Connects the frame-rate monitor to the quality store and applies each level to the renderer.
 import { useEffect, type RefObject } from 'react';
 import { useThree } from '@react-three/fiber';
 import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';

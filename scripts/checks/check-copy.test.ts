@@ -1,3 +1,4 @@
+// Tests for the copy gate.
 import { describe, expect, it } from 'vitest';
 import { findEmDashes, findHardcodedCopy, findScenesOutside } from './check-copy.ts';
 

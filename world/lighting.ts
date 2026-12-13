@@ -1,3 +1,4 @@
+// Lighting and renderer numbers: lightformer layout, drift periods, pixel ratio and tone mapping per quality level.
 import { AgXToneMapping, NoToneMapping, type ToneMapping } from 'three';
 
 type Vec3 = readonly [number, number, number];

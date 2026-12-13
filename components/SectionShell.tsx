@@ -1,3 +1,4 @@
+// The shared wrapper for each page section: spacing, width and the heading.
 import type { ReactNode } from 'react';
 
 type SectionShellProps = {

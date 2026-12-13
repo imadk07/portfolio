@@ -1,3 +1,4 @@
+// Checks for the loss surface: where the minima are, and that the gradient matches the loss.
 import { describe, expect, it } from 'vitest';
 import { DEEP_MINIMUM, SHALLOW_MINIMUM, gradient, loss } from './lossSurface';
 

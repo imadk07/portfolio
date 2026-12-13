@@ -1,3 +1,4 @@
+// The accessibility check: the home page has no serious or critical axe violations.
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
 

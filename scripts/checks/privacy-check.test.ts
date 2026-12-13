@@ -1,3 +1,4 @@
+// Tests for the privacy gate.
 import { describe, expect, it } from 'vitest';
 import { CONTACT_EMAIL, scanText } from './privacy-check.ts';
 

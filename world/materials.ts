@@ -1,3 +1,4 @@
+// Material builders for the chrome and glass, plus the counter that caps transmission materials.
 import {
   DataTexture,
   LinearFilter,

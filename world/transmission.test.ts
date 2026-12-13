@@ -1,3 +1,4 @@
+// Tests for the transmission material counter.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { trackTransmission, transmissionCount } from './materials';
 

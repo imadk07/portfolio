@@ -1,3 +1,4 @@
+// Golden checks for the gradient descent step.
 import { describe, expect, it } from 'vitest';
 import { createDescent, step, type DescentOptions } from './descent';
 import { DEEP_MINIMUM, gradient } from './lossSurface';

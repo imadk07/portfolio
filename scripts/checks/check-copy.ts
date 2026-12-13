@@ -1,5 +1,7 @@
+// The copy gate: fails on hard-coded copy in components and on em dashes in code, styles, content and docs.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+// vite is a dev dependency only because parseAst (a JS/TS parser) is imported from it here.
 import { parseAst } from 'vite';
 
 // Attributes whose value is read aloud or shown to people.
