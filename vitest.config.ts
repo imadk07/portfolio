@@ -1,4 +1,4 @@
-// Unit tests: the ML maths, the quality store and the gate scripts, run in Node.
+// Unit tests: the project file checks, the quality store and the gate scripts, run in Node.
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';

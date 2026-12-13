@@ -14,7 +14,6 @@ test-results/
 playwright-report/
 .lighthouseci/
 *.tsbuildinfo
-lib/ml/__fixtures__/
 # Approved spec documents keep their hand-aligned tables
 REQUIREMENTS.md
 docs/DESIGN.md
