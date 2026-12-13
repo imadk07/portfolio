@@ -54,7 +54,7 @@ Short guides for the common changes. Each one lists the real files and commands.
    - `openTo` is the line in the Contact section.
    - `sections`, `ui` and `footer` are labels and small texts.
    - `captions` are the explainer lines for the 3D stops; nothing shows them yet.
-3. Keep your first name only, and no phone number or other email: `npm run check:privacy` and `npm run check:copy` fail if they find one.
+3. Keep your first name only, and no phone number or other email: `npm run check:privacy` fails if they find one.
 4. Check it in `npm run dev`, then `npm run check:all`.
 
 ## 4. Add or remove a tool in the stack

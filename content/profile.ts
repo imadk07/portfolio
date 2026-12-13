@@ -2,6 +2,7 @@
 export type Link = { label: 'GitHub' | 'Email'; href: string; display: string };
 
 type Content = {
+  site: { title: string; description: string; titleSuffix: string };
   name: string;
   role: string;
   hook: string;
@@ -21,6 +22,11 @@ type Content = {
 };
 
 export const content = {
+  site: {
+    title: 'Imad, applied ML and AI engineer',
+    description: 'Imad builds AI agents, evaluation harnesses and ML models, and wires them into real systems.',
+    titleSuffix: ' | Imad',
+  },
   name: 'Imad',
   role: 'Applied ML and AI engineer',
   hook: 'I build AI agents, evaluation harnesses and ML models, and wire them into real systems so they hold up in production.',

@@ -516,7 +516,7 @@ The page is still a normal document: every section's text is in the HTML, in rea
 | `@react-three/postprocessing` | Bloom with a luminance threshold above 1 for selective glow, grain, AgX tone mapping (5.5). |
 | GSAP `SplitText` and `quickTo` | Headings (3.5) and the cursor (3.6). SplitText has been free and rewritten since 3.13 ([GSAP 3.13 release](https://gsap.com/blog/3-13/)). |
 | `@gltf-transform/cli`, pinned devDependency | Meshopt compression of the Blender exports. It runs from an npm script, never as a global or unpinned `npx` install. |
-| Python (Blender scripts only) | Python is used only for the Blender scripts in `scripts/blender/`. `scripts/ml/` and `lib/ml/` are gone (D29), and none of it ever shipped to the browser. |
+| Python (Blender scripts and the font subsetter) | Python is used only for the Blender scripts in `scripts/blender/` and the font subsetter in `scripts/fonts/`. `scripts/ml/` and `lib/ml/` are gone (D29), and none of it ever shipped to the browser. |
 
 ### 7.2 Folder layout (D28, from `docs/PLAN.md` section 4)
 

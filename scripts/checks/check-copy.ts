@@ -107,7 +107,7 @@ if (import.meta.main) {
   const files = all.map((path) => ({ path, source: readFileSync(path, 'utf8') }));
 
   for (const { path, source } of files) {
-    if (!path.startsWith('components/') || !path.endsWith('.tsx') || path.endsWith('.test.tsx')) continue;
+    if (!/^(components|app)\//.test(path) || !path.endsWith('.tsx') || path.endsWith('.test.tsx')) continue;
     for (const text of findHardcodedCopy(source)) problems.push(`hardcoded copy in ${path}: "${text}"`);
   }
   for (const path of findScenesOutside(files)) problems.push(`scene code outside world/: ${path}`);

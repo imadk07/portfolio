@@ -13,7 +13,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { project } = await getProject((await params).slug);
-  return { title: `${project.title} | Imad`, description: project.summary };
+  return { title: `${project.title}${copy.site.titleSuffix}`, description: project.summary };
 }
 
 const label = 'font-sans text-small text-text-secondary';

@@ -13,7 +13,11 @@ export const projectSchema = z
     decision: z.string().min(1),
     decisionWhy: z.string().min(1),
     result: z.string().min(1).optional(),
-    github: z.string().url().optional(),
+    github: z
+      .string()
+      .url()
+      .refine((v) => v.startsWith('https://'), 'must start with https://')
+      .optional(),
     scene: z.string().min(1).optional(),
     featured: z.boolean().optional(),
   })

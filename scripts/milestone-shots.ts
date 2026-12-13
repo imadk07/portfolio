@@ -4,7 +4,7 @@
  * stage takes its phone path. The verify-portfolio skill's milestone.ts covers
  * per-section shots at desktop pointer settings; this covers the phone path.
  *
- * Start the server first: `npm run build && npx vite preview --port 4175 --strictPort`, then
+ * Start the server first: `npm run build && node scripts/serve.ts out 4175`, then
  * `node scripts/milestone-shots.ts <out-dir> [name] [base-url]`.
  * `name` prefixes the viewport shots (default `hero`); full-page shots are only
  * taken with the default name.

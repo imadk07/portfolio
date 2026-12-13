@@ -10,7 +10,7 @@ The site is a Next.js static export. `npm run build` renders every page once, at
 
 - **Text sections are server components** (`components/*`, composed in `app/page.tsx`). They render to HTML at build time, so the page reads fine with JavaScript off.
 - **The 3D stage is a client component**, loaded late. `world/StageGate.tsx` renders nothing on the server and on the first client render, so hydration matches. After that it checks WebGL 2 and the reduced-motion preference (`lib/webgl.ts`) and only then loads `world/World.tsx` with `next/dynamic` (`ssr: false`). A browser without WebGL 2, or one asking for reduced motion, never downloads the 3D code and just shows the page over the plain background.
-- **What the 3D is made of.** Models built in Blender with baked lighting (`scripts/blender/*.py`, output in `public/models/`), plus a data-stream particle shader written in code. No machine learning runs in the browser (D29).
+- **What the 3D is made of.** Models built in Blender with baked lighting (`scripts/blender/*.py`, output in `public/models/`), plus a data-stream particle shader (planned, not built yet). No machine learning runs in the browser (D29).
 - `world/SceneBoundary.tsx` catches anything the 3D layer throws, so a failed model load leaves the text page intact.
 
 ## How content flows

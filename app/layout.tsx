@@ -2,12 +2,13 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
+import { content as copy } from '@/content/profile';
 import '@/styles/fonts.css';
 import '@/styles/theme.css';
 
 export const metadata: Metadata = {
-  title: 'Imad, applied ML and AI engineer',
-  description: 'Imad builds AI agents, evaluation harnesses and ML models, and wires them into real systems.',
+  title: copy.site.title,
+  description: copy.site.description,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
