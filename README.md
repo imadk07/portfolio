@@ -34,13 +34,12 @@ content/                 everything you edit to change what the site says
   profile.ts             name, role, About text, links, interface labels
   stack.ts               your tools, in groups
   projects/*.mdx         one file per project
-lib/                     plain helpers: project loading (content/), WebGL checks (ml/ is being removed, D29)
+lib/                     plain helpers: project loading (content/), WebGL checks
 styles/                  theme.css (colours, type, spacing) and fonts.css
 public/                  fonts and 3D models, served as they are
 scripts/
   checks/                the bundle, copy, privacy and model checks
   blender/               Python: builds the 3D models, one script per model
-  ml/                    Python: the old network trainer (being removed, D29)
   fonts/                 Python: subsets the serif font
   serve.ts               the small static server behind `npm run serve`
 e2e/                     browser tests (Playwright)

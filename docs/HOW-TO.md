@@ -120,7 +120,7 @@ Every stop's subject is modelled in Blender, with baked lighting. Today there ar
 
    It writes `build/hero_core.glb` and a preview image in `docs/previews/`. Open the preview and check it.
 
-4. Compress it into the site: `npx --no-install gltf-transform optimize build/hero_core.glb public/models/hero_core.glb --compress meshopt` (the same step `npm run models:optimize` runs for every file), then `npm run check:models`.
+4. Compress it into the site with `npm run models:optimize`, then run `npm run check:models`.
 5. `npm run dev` and look at the result. To rebuild all models at once, use guide 7.
 
 ## 9. Run the site locally, run the checks, and deploy

@@ -10,7 +10,7 @@ The site is a Next.js static export. `npm run build` renders every page once, at
 
 - **Text sections are server components** (`components/*`, composed in `app/page.tsx`). They render to HTML at build time, so the page reads fine with JavaScript off.
 - **The 3D stage is a client component**, loaded late. `world/StageGate.tsx` renders nothing on the server and on the first client render, so hydration matches. After that it checks WebGL 2 and the reduced-motion preference (`lib/webgl.ts`) and only then loads `world/World.tsx` with `next/dynamic` (`ssr: false`). A browser without WebGL 2, or one asking for reduced motion, never downloads the 3D code and just shows the page over the plain background.
-- **What the 3D is made of.** Models built in Blender with baked lighting (`scripts/blender/*.py`, output in `public/models/`), plus a data-stream particle shader written in code. No machine learning runs in the browser (D29). `lib/ml` is a leftover that is being removed.
+- **What the 3D is made of.** Models built in Blender with baked lighting (`scripts/blender/*.py`, output in `public/models/`), plus a data-stream particle shader written in code. No machine learning runs in the browser (D29).
 - `world/SceneBoundary.tsx` catches anything the 3D layer throws, so a failed model load leaves the text page intact.
 
 ## How content flows
@@ -28,16 +28,16 @@ Scroll and pointer positions are plain mutable objects, not React state: `scroll
 
 `npm run check:all` runs the same steps as CI (`.github/workflows/ci.yml`):
 
-| Step            | What it protects                                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `typecheck`     | TypeScript strict, for the app and for the scripts                                                                                          |
-| `format:check`  | Prettier formatting                                                                                                                         |
-| `lint`          | oxlint, with warnings denied                                                                                                                |
-| `test`          | Vitest: the project file checks (Zod, tags, order), the gate scripts and the quality store. The old ML golden tests are being removed (D29) |
-| `build`         | `next build`, which also fails on a bad project file                                                                                        |
-| `check:bundle`  | initial JavaScript, summed from the scripts `out/index.html` loads, stays under 500 KB gzipped                                              |
-| `check:copy`    | no hard-coded copy in components, no em dashes                                                                                              |
-| `check:privacy` | no phone numbers, and no email other than the contact address, in the source or the build                                                   |
-| `check:models`  | each 3D model stays under 200 KB (1 MB in total), is compressed, and carries no cameras or lights                                           |
+| Step            | What it protects                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| `typecheck`     | TypeScript strict, for the app and for the scripts                                                |
+| `format:check`  | Prettier formatting                                                                               |
+| `lint`          | oxlint, with warnings denied                                                                      |
+| `test`          | Vitest: the project file checks (Zod, tags, order), the gate scripts and the quality store.       |
+| `build`         | `next build`, which also fails on a bad project file                                              |
+| `check:bundle`  | initial JavaScript, summed from the scripts `out/index.html` loads, stays under 500 KB gzipped    |
+| `check:copy`    | no hard-coded copy in components, no em dashes                                                    |
+| `check:privacy` | no phone numbers, and no email other than the contact address, in the source or the build         |
+| `check:models`  | each 3D model stays under 200 KB (1 MB in total), is compressed, and carries no cameras or lights |
 
 CI also runs Lighthouse (accessibility, LCP, layout shift) on the home page and one project page, and the Playwright tests (`npm run test:e2e`): a smoke file and an accessibility check against the static export.

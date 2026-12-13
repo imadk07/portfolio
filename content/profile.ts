@@ -38,6 +38,9 @@ export const content = {
   openTo:
     'Open to applied ML and AI engineering roles: working out what a business actually needs, then building the agents, integrations and models that deliver it, and evals that prove they do.',
   sections: { about: 'About', projects: 'Projects', stack: 'Stack', contact: 'Contact' },
+  // Out of date under D29 (no ML runs in the browser). These are not rendered anywhere today,
+  // must not be shown or shipped as they are, and will be replaced by each stop's branch with
+  // plain descriptive copy for Imad to approve.
   captions: {
     network:
       'A small neural network trained to tell two shapes apart. Your pointer is its input: watch each layer light up as it decides.',
