@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { Group, Mesh, MeshStandardMaterial, Vector3, MathUtils, PerspectiveCamera } from 'three';
+import { Group, type Object3D, Vector3, MathUtils, PerspectiveCamera } from 'three';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { content } from '@/content/profile';
 import { STOPS } from '../../stations';
@@ -11,27 +11,69 @@ import { PHONE_WIDTH } from '../../quality';
 
 function setup(scene: Group) {
   const buttons = document.querySelectorAll<HTMLButtonElement>('.cluster-targets button');
-  const topics = document.querySelectorAll<HTMLDetailsElement>('.about-topics details');
+  const topics = document.querySelectorAll<HTMLDetailsElement>('.about-topics > details');
   return content.about.map(({ title }, i) => {
     const mesh = scene.children.find((child) => child.name.replaceAll('_', ' ') === title);
-    if (!(mesh instanceof Mesh && mesh.material instanceof MeshStandardMaterial))
-      throw Error('Missing cluster ' + title);
-    const material = mesh.material.clone();
-    material.metalness = 0.46;
-    material.emissive.set(['#5085ee', '#ef335d', '#9866ed', '#34bbbb'][i]!);
+    if (!mesh) throw Error('Missing artefact ' + title);
+    const model = mesh.clone();
+    model.position.set(0, 0, 0);
+    const motions: ((t: number) => void)[] = [];
+    const branches = model.children.filter((c) => c.name.startsWith('Pulse_')).length;
+    model.traverse((obj: Object3D) => {
+      const [kind, index] = obj.name.split('_');
+      const n = Number(index);
+      const { x, y } = obj.position;
+      // Meshopt moves each primitive's centre and size into the node transform.
+      const baseScale = obj.scale.clone();
+      switch (kind) {
+        case 'Cursor':
+          motions.push((t) => {
+            obj.visible = t % 1 < 0.55;
+          });
+          break;
+        case 'Pixel':
+          motions.push((t) => {
+            const f = (t / 4 + n / 12) % 1;
+            obj.position.setX(x + 0.085 * Math.sin(f * 2 * Math.PI)).setY(0.99 + 0.84 * f);
+            obj.scale.copy(baseScale).multiplyScalar(Math.sin(Math.PI * f) ** 0.7);
+          });
+          break;
+        case 'Pulse':
+          motions.push((t) => {
+            const f = (t / 2 + 1 - n / branches) % 1;
+            obj.position.setX(x * (0.42 + 0.43 * f)).setY(y * (0.42 + 0.43 * f));
+            obj.scale.copy(baseScale).multiplyScalar(Math.sin(Math.PI * f));
+          });
+          break;
+        case 'Graph':
+          motions.push((t) => {
+            obj.position.y = y + 0.105 * Math.sin((t * Math.PI) / 2);
+          });
+          break;
+        case 'Needle':
+          motions.push((t) => {
+            const turn = -0.34 * Math.sin((t * Math.PI) / 2) - 0.07 * Math.sin(t * 1.5 * Math.PI);
+            obj.rotation.z = -0.53 + turn;
+            obj.position.x = x * Math.cos(turn) - y * Math.sin(turn);
+            obj.position.y = x * Math.sin(turn) + y * Math.cos(turn);
+          });
+          break;
+        case 'Ring':
+          motions.push((t) => {
+            obj.rotation.x = 0.3 * Math.sin((t * Math.PI) / 2);
+          });
+          break;
+      }
+    });
     const button = buttons[i]!;
     const topic = topics[i]!;
     const activate = () => {
       topic.open = !topic.open;
       topic.querySelector('summary')?.focus({ preventScroll: true });
     };
-    return { mesh, material, button, topic, activate };
+    return { mesh, model, motions, button, topic, activate };
   });
 }
-function illuminate(material: MeshStandardMaterial, active: boolean) {
-  material.emissiveIntensity = active ? 0.45 : 0.08;
-}
-
 export function Clusters() {
   const { scene } = useGLTF('/models/about_clusters.glb', false, true);
   const entries = useMemo(() => setup(scene), [scene]);
@@ -53,11 +95,10 @@ export function Clusters() {
     }
     return () => {
       window.removeEventListener('keydown', escape);
-      for (const { button, topic, activate, material } of entries) {
+      for (const { button, topic, activate } of entries) {
         button.removeEventListener('click', activate);
         topic.removeEventListener('toggle', refresh);
         button.style.display = '';
-        material.dispose();
       }
     };
   }, [entries]);
@@ -81,9 +122,9 @@ export function Clusters() {
     const fit = inspect
       ? Math.min(width, height) * 0.135
       : phone
-        ? Math.min(width * 0.15, height * 0.053)
-        : Math.min(width * 0.07, height * 0.12);
-    const offset = inspect ? 0 : phone ? 0.25 : 0;
+        ? Math.min(width * 0.123, height * 0.047)
+        : Math.min(width * 0.061, height * 0.103);
+    const offset = inspect ? 0 : phone ? 0.26 : 0;
     point
       .set(phone || inspect ? 0 : -width * 0.235, height * offset, -home.distanceTo(camera.position))
       .applyQuaternion(camera.quaternion)
@@ -93,21 +134,21 @@ export function Clusters() {
     root.quaternion.identity().slerp(camera.quaternion, blend);
     root.updateMatrixWorld();
     for (let i = 0; i < entries.length; i++) {
-      const { mesh, material, button, topic } = entries[i]!;
+      const { mesh, motions, button, topic } = entries[i]!;
       const child = root.children[i]!;
       const active = topic.open || button.matches(':hover');
       child.scale.setScalar(MathUtils.damp(child.scale.x, active ? 1.15 : 1, 6, delta));
       child.rotation.y = 0.12 * Math.sin(clock.elapsedTime * 0.42 + i);
       child.position.y = mesh.position.y + 0.06 * Math.sin(clock.elapsedTime * 0.8 + i);
-      illuminate(material, active);
+      if (blend > 0 || inspect) for (const animate of motions) animate(clock.elapsedTime);
       project(button, child, camera, point, size, fit, height, show);
     }
   });
   return (
     <group ref={group}>
-      {entries.map(({ mesh, material }) => (
+      {entries.map(({ mesh, model }) => (
         <group key={mesh.name} position={mesh.position}>
-          <mesh geometry={mesh.geometry} material={material} scale={mesh.scale} quaternion={mesh.quaternion} />
+          <primitive object={model} dispose={null} />
         </group>
       ))}
     </group>

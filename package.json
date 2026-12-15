@@ -18,8 +18,8 @@
     "check:privacy": "node scripts/checks/privacy-check.ts",
     "check:copy": "node scripts/checks/check-copy.ts",
     "check:all": "npm run typecheck && npm run format:check && npm run lint && npm run test && npm run build && npm run check:bundle && npm run check:copy && npm run check:privacy && npm run check:models",
-    "models:blender": "for f in hero_core token world/network world/clusters; do /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/blender/$f.py || exit 1; done",
-    "models:optimize": "mkdir -p public/models && for f in build/*.glb; do gltf-transform optimize \"$f\" \"public/models/$(basename \"$f\")\" --compress meshopt || exit 1; done && gltf-transform optimize build/previews/about_clusters.glb public/models/about_clusters.glb --compress meshopt --join false --flatten false",
+    "models:blender": "for f in hero_core token world/network; do /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/blender/$f.py || exit 1; done && /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python-exit-code 1 --python scripts/blender/world/artefacts.py -- export",
+    "models:optimize": "mkdir -p public/models && for f in build/*.glb; do gltf-transform optimize \"$f\" \"public/models/$(basename \"$f\")\" --compress meshopt || exit 1; done && gltf-transform optimize build/previews/about_clusters.glb public/models/about_clusters.glb --compress meshopt --join false --flatten false --instance false",
     "check:models": "node scripts/checks/check-models.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

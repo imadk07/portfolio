@@ -1,3 +1,4 @@
+import skills from '@/scripts/blender/world/skills.json';
 // The About section: the short bio from content/profile.ts.
 import { content } from '@/content/profile';
 import { SectionShell, textSideOf } from './SectionShell';
@@ -14,6 +15,21 @@ export function About() {
               {paragraphs.map((text) => (
                 <p key={text}>{text}</p>
               ))}
+              {title === 'Experience' && (
+                <div className="disciplines">
+                  {skills.map((skill) => (
+                    <details key={skill.name} name="discipline">
+                      <summary>
+                        {skill.mark} · {skill.name}
+                      </summary>
+                      <p>
+                        <strong>{skill.question}</strong>
+                      </p>
+                      <p>{skill.detail}</p>
+                    </details>
+                  ))}
+                </div>
+              )}
             </details>
           ))}
         </div>

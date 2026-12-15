@@ -1,24 +1,24 @@
 # About
 
-I’m a self-taught engineer. I like following a problem all the way from the first experiment to the person who’ll use the result.
+My background spans mathematics, data science and software engineering. I start with the decision someone needs to make and work back to the data and software it takes to support it.
 
 ## Origins
 
-I learned to build software by making small things and figuring out why they broke. With machine learning, I ran into a different puzzle. A program can run exactly as written and still give someone poor advice.
+I taught myself to program by building small tools and working out why they broke. With machine learning, I ran into a different puzzle. A program can run exactly as written and still give someone poor advice.
 
 That’s what keeps me interested. Once a model gives me a prediction, I want to know who needs it, how much time they have to act and what happens if it’s wrong.
 
 ## Experience
 
-I work on automation and the connections between software systems. Sometimes that means giving an AI agent a tool it can call. Other times it means putting a predictive model behind an API so another application can use it.
+My work spans data cleaning and processing, predictive modelling and the APIs that connect models to other software. When I clean a dataset, I look for information I might accidentally erase. A missing reading, for instance, could be the first sign of a sensor fault.
 
-For a maintenance project, I built a service that estimates the risk of failure. I also added a way to spot changes in the incoming data. That gives me a reason to check whether the model still fits the equipment it’s seeing.
+For a maintenance service, I weighed the cost of an unnecessary inspection against the cost of missing a fault. That trade-off shaped when the service should raise an alert.
 
 ## How I learn
 
 I start with a question I can test. When I built a local AI agent, I wrote down the tasks I wanted it to handle before writing the agent. Running the same tasks after each change made it easier to see where an apparent improvement came from.
 
-I write up the surprises, too. In one study, I found that gaps in test coverage didn’t reliably predict failures. That result was worth keeping. It changed the question I wanted to ask next.
+I also write up results that challenge my assumptions. In one study, gaps in test coverage were a poor predictor of failure. In another, failures clustered in those gaps. Now I use coverage to decide where to investigate and inspect the individual runs to understand what happened.
 
 ## Direction
 

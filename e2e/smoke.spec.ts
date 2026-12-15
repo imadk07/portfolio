@@ -136,3 +136,22 @@ test('About topics work without the 3D scene', async ({ browser }) => {
     await page.close();
   }
 });
+
+test('the network opens a route to the six Experience disciplines', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/');
+  const trigger = page.locator('.pulse-network');
+  await trigger.click();
+  const routes = page.locator('#network-routes a');
+  await expect(routes).toHaveCount(5);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await trigger.press('Enter');
+  await routes.first().click();
+  await expect(page).toHaveURL(/#about$/);
+  await page.locator('.cluster-targets button').nth(1).click();
+  const choices = page.locator('.disciplines summary');
+  await expect(choices).toHaveCount(6);
+  await choices.filter({ hasText: 'AI Engineering' }).click();
+  await expect(page.locator('.disciplines details[open] strong')).toBeVisible();
+});

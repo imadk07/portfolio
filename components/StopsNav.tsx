@@ -28,7 +28,10 @@ export function StopsNav() {
     >
       <ol className="flex rounded-full bg-bg/90 md:flex-col">
         {STOPS.map(({ id, anchor }, i) => (
-          <li key={id}>
+          <li
+            key={id}
+            className={i < active ? 'route-step relative text-signal' : 'route-step relative text-text-secondary'}
+          >
             <a
               href={'#' + anchor}
               aria-current={active === i ? 'location' : undefined}
@@ -39,7 +42,7 @@ export function StopsNav() {
               }}
               className="group relative grid size-11 place-items-center text-text-secondary aria-current:text-signal"
             >
-              <span className="size-2 rounded-full border border-current group-aria-current:bg-current" />
+              <span className="route-node size-2 rounded-full border border-current group-aria-current:bg-current" />
               <span className="sr-only md:group-hover:not-sr-only md:group-focus-visible:not-sr-only md:group-hover:absolute md:group-focus-visible:absolute right-full w-max whitespace-nowrap bg-bg text-text">
                 {content.stops[id]}
               </span>
