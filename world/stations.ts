@@ -20,10 +20,14 @@ export interface Travel {
   from: StopId;
   to: StopId;
   via: readonly Vec3[];
+  phoneVia?: readonly Vec3[];
   targetVia: readonly Vec3[];
 }
 
-// Phone keyframes are the desktop position moved 1.25 times further from the target, with fov plus 6 (computed, rounded to 2 decimals).
+// Keyframes frame each subject on the side away from its section's text (textSide). Desktop, at 1280 x 800: the subject
+// sits in the free half, about 500 px across (the ring 360 px, right of the hero text). Phones, at 360 x 780: the subject
+// is centred behind the full-width text, about 340 px across (the ring 150 px, above the hero text). Fitted by projecting
+// each placeholder's bounds, then checked by eye; rounded to 2 decimals.
 export const STOPS: readonly Stop[] = [
   {
     id: 'input',
@@ -31,8 +35,8 @@ export const STOPS: readonly Stop[] = [
     position: [0, 1, 14],
     hotspot: [0, 3.5, 14], // position plus 2.5 in y
     camera: {
-      desktop: { position: [0, 1.4, 18.5], target: [0, 1, 9], fov: 35 },
-      phone: { position: [0, 1.5, 20.88], target: [0, 1, 9], fov: 41 },
+      desktop: { position: [0, 1.3, 19.8], target: [-1.38, 0.92, 14], fov: 35 },
+      phone: { position: [0, 1.58, 25.07], target: [0, -1.73, 14.14], fov: 41 },
     },
     textSide: 'left',
   },
@@ -42,8 +46,8 @@ export const STOPS: readonly Stop[] = [
     position: [-13, 2, 4],
     hotspot: [-13, 4.5, 4],
     camera: {
-      desktop: { position: [-7.5, 3, 8.5], target: [-13, 2, 3], fov: 40 },
-      phone: { position: [-6.13, 3.25, 9.88], target: [-13, 2, 3], fov: 46 },
+      desktop: { position: [1.02, 4.63, 9.1], target: [-11.65, 2.22, 0.18], fov: 40 },
+      phone: { position: [4.24, 5.23, 10.27], target: [-13.17, 2.96, 3.96], fov: 46 },
     },
     textSide: 'right',
   },
@@ -53,8 +57,8 @@ export const STOPS: readonly Stop[] = [
     position: [-10, 5, -10],
     hotspot: [-10, 7.5, -10],
     camera: {
-      desktop: { position: [-3.5, 7, -4.5], target: [-10, 5, -10], fov: 35 },
-      phone: { position: [-1.88, 7.5, -3.13], target: [-10, 5, -10], fov: 41 },
+      desktop: { position: [-2.02, 9.01, 7.1], target: [-13.72, 4.99, -8.26], fov: 35 },
+      phone: { position: [0.12, 10.09, 11.71], target: [-9.56, 6.03, -10.45], fov: 41 },
     },
     textSide: 'left',
   },
@@ -64,8 +68,8 @@ export const STOPS: readonly Stop[] = [
     position: [4, -3, -13],
     hotspot: [4, -0.5, -13],
     camera: {
-      desktop: { position: [0.5, -1.2, -6.5], target: [5, -3, -14], fov: 32 },
-      phone: { position: [-0.63, -0.75, -4.63], target: [5, -3, -14], fov: 38 },
+      desktop: { position: [4, 7.33, 8.31], target: [10.48, -3.52, -13.27], fov: 40 },
+      phone: { position: [4, 12.55, 15.66], target: [4, -1.94, -14.19], fov: 46 },
     },
     textSide: 'right',
   },
@@ -75,8 +79,8 @@ export const STOPS: readonly Stop[] = [
     position: [14, 3, -2],
     hotspot: [14, 5.5, -2],
     camera: {
-      desktop: { position: [8.5, 3.6, 2.5], target: [14, 3, -2], fov: 40 },
-      phone: { position: [7.13, 3.75, 3.63], target: [14, 3, -2], fov: 46 },
+      desktop: { position: [0.99, 5.81, 0.29], target: [13.37, 3.14, -5.74], fov: 40 },
+      phone: { position: [-0.18, 6.06, 0.5], target: [14.16, 3.75, -2.01], fov: 46 },
     },
     textSide: 'left',
   },
@@ -86,20 +90,35 @@ export const STOPS: readonly Stop[] = [
     position: [3, 1, 13],
     hotspot: [3, 1, 13], // the stream's last node beside the ring, so no lift
     camera: {
-      desktop: { position: [2, 28, 30], target: [0, 0, -1], fov: 50 },
-      phone: { position: [2.5, 35, 37.75], target: [0, 0, -1], fov: 56 },
+      desktop: { position: [2.99, 33.14, 36.11], target: [-15.41, -0.92, 3.12], fov: 50 },
+      phone: { position: [3.63, 41.45, 45.32], target: [0.09, 2.16, -0.52], fov: 56 },
     },
     textSide: 'left',
   },
 ];
 
-// Each travel's target waypoint is the midpoint of the two stops' camera targets.
+// Rise above the network before looking west. Keep the layers centred through the first bank.
 export const TRAVELS: readonly Travel[] = [
-  { from: 'input', to: 'embedding', via: [[-4, 4, 10]], targetVia: [[-6.5, 1.5, 6]] }, // rising over the ring, banking left
-  { from: 'embedding', to: 'traces', via: [[-11, 9, -1]], targetVia: [[-11.5, 3.5, -3.5]] }, // a crane up through the clusters
-  { from: 'traces', to: 'loss', via: [[-3, 1, -10]], targetVia: [[-2.5, 1, -12]] }, // a dive along a track
-  { from: 'loss', to: 'tools', via: [[10, 2, -9]], targetVia: [[9.5, 0, -8]] }, // a rising orbit
-  { from: 'tools', to: 'output', via: [[12, 14, 14]], targetVia: [[7, 1.5, -1.5]] }, // a pull back
+  {
+    from: 'input',
+    to: 'embedding',
+    via: [
+      [2.6, 7.8, 16],
+      [2, 7, 11],
+    ],
+    phoneVia: [
+      [2, 13, 19],
+      [2, 11, 12],
+    ],
+    targetVia: [
+      [0, 1, 10],
+      [-2, 1, 7],
+    ],
+  }, // rising over the ring, banking left
+  { from: 'embedding', to: 'traces', via: [[0.5, 7.5, 8.6]], targetVia: [[-12.69, 3.61, -4.04]] }, // a crane up, the clusters falling away
+  { from: 'traces', to: 'loss', via: [[1, 5.5, 5.5]], targetVia: [[-1.62, 0.74, -10.77]] }, // a dive along a track, east under the trace graph
+  { from: 'loss', to: 'tools', via: [[4.5, 8, 4]], targetVia: [[11.93, -0.19, -9.5]] }, // a rising orbit round to the constellation
+  { from: 'tools', to: 'output', via: [[1.5, 15, 16]], targetVia: [[-1.02, 1.11, -1.31]] }, // a pull back and up over the whole loop
 ];
 
 // Control points of the data stream, in flow order; it ends in the ring.

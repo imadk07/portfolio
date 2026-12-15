@@ -89,3 +89,24 @@ test('a project page loads with its heading and a working link back to the home 
   await expect(page).toHaveURL('/#projects');
   await expect(page.getByRole('heading', { level: 1, name: content.name })).toBeVisible();
 });
+
+test('stop navigation and changing motion preferences', async ({ page }) => {
+  await page.goto('/#contact');
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'on', { timeout: 20000 });
+  const links = page.getByRole('navigation', { name: content.ui.stopsLabel }).getByRole('link');
+  await expect(links).toHaveCount(6);
+  await expect(links.last()).toHaveAttribute('aria-current', 'location');
+  const explore = page.locator('.inspect-stop');
+  const position = await page.evaluate(() => scrollY);
+  await explore.click();
+  await expect(page.locator('main')).toHaveAttribute('inert', '');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('main')).not.toHaveAttribute('inert', '');
+  expect(await page.evaluate(() => scrollY)).toBe(position);
+  await links.first().click();
+  await expect(page.locator('#hero')).toBeInViewport();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('.stop-still')).toHaveCount(6);
+  await expect(page.locator('.stop-still img').first()).toBeVisible();
+});

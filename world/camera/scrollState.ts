@@ -1,27 +1,29 @@
-/** Number of scroll-driven sections on the page. */
-export const SECTION_COUNT = 5;
+// Where the page is scrolled, for the camera: a plain mutable object read inside `useFrame` (DESIGN 7.3).
+// Never replaced and never React state: world/camera/travel.ts writes it through `writeScroll`.
 
-/**
- * Plain mutable object read inside `useFrame` (DESIGN 7.3). Never replaced,
- * never React state: mutate it through `writeScroll`.
- */
-export const scrollState: { page: number; sections: number[] } = {
+/** The last stop index (camera order, 0 to 5). */
+export const LAST_STATION = 5;
+
+export const scrollState: { page: number; station: number; travel: number } = {
+  /** 0 at the top of the page, 1 at the bottom. */
   page: 0,
-  sections: Array.from({ length: SECTION_COUNT }, () => 0),
+  /** Index of the last stop whose anchor has passed the viewport top, 0 to 5. */
+  station: 0,
+  /** 0 to 1 inside the travel after `station`; 0 while holding at the stop. */
+  travel: 0,
 };
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
-export function writeScroll(next: { page?: number; section?: readonly [index: number, progress: number] }): void {
-  if (next.page !== undefined && Number.isFinite(next.page)) {
-    scrollState.page = clamp01(next.page);
+export function writeScroll(next: { page?: number; station?: number; travel?: number }): void {
+  if (next.page !== undefined && Number.isFinite(next.page)) scrollState.page = clamp01(next.page);
+  if (next.station !== undefined && Number.isInteger(next.station)) {
+    scrollState.station = Math.min(LAST_STATION, Math.max(0, next.station));
   }
-  if (next.section !== undefined) {
-    const [index, progress] = next.section;
-    if (Number.isInteger(index) && index >= 0 && index < SECTION_COUNT && Number.isFinite(progress)) {
-      scrollState.sections[index] = clamp01(progress);
-    }
+  if (next.travel !== undefined && Number.isFinite(next.travel)) {
+    // The last stop has no travel after it.
+    scrollState.travel = scrollState.station === LAST_STATION ? 0 : clamp01(next.travel);
   }
 }

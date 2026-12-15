@@ -71,8 +71,11 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = Ob
 
 const ORDER: readonly QualityLevel[] = ['low', 'medium', 'high'];
 
+/** Below this viewport width (CSS px) the phone layout and camera keyframes apply; matches the md breakpoint in styles/theme.css. */
+export const PHONE_WIDTH = 768;
+
 export function isPhone(env: { coarsePointer: boolean; viewportWidth: number }): boolean {
-  return env.coarsePointer && env.viewportWidth < 768;
+  return env.coarsePointer && env.viewportWidth < PHONE_WIDTH;
 }
 
 export function initialLevel(env: { phone: boolean }): QualityLevel {

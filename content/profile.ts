@@ -16,6 +16,8 @@ type Content = {
   footer: { built: string; sourceLabel: string; sourceHref: string };
   ui: {
     navLabel: string;
+    inspect: string;
+    close: string;
     stopsLabel: string;
     homeLabel: string;
     projectFields: { problem: string; approach: string; decision: string; result: string };
@@ -72,6 +74,8 @@ export const content = {
   },
   ui: {
     navLabel: 'Site links',
+    inspect: 'Explore',
+    close: 'Close',
     stopsLabel: 'Stops',
     homeLabel: 'Back to the top',
     projectFields: {

@@ -110,3 +110,68 @@ html[data-world='on'] [data-travel] {
     height: 80svh;
   }
 }
+
+/* While the world is on, each stop's section is at least one full screen tall, so the travels either side of a
+   short section (About, Contact) never overlap and the last travel can finish at the bottom of the page. lvh is
+   the largest viewport height, never below the height ScrollTrigger measures. */
+html[data-world='on'] main > section {
+  min-height: 100lvh;
+}
+/* A snap leaves a section's top at the viewport top, under the fixed link bar, so keep its first line clear of the
+   bar (the same 5rem as the anchors' scroll margin). The hero places its own text. */
+html[data-world='on'] main > section:not(#hero) {
+  padding-top: max(var(--section-pad), 5rem);
+}
+
+/* A section whose content carries on after a travel spacer (Projects, whose later cards sit at the loss stop).
+   With no spacer the two halves close up to the cards' usual 2rem gap. */
+html:not([data-world='on']) .split-below {
+  padding-bottom: 0;
+}
+
+[data-quality] {
+  transition: opacity 200ms;
+}
+html[data-cut] [data-quality],
+html[data-cut] .world-marker {
+  opacity: 0;
+}
+
+@media (max-width: 767px) {
+  #contact {
+    padding-bottom: 5rem;
+  }
+}
+
+main > section {
+  position: relative;
+}
+.stop-still {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-world] .stop-still {
+  display: none;
+}
+
+html[data-world] main {
+  transition: opacity 200ms;
+}
+main[data-inspect] {
+  opacity: 0;
+}
+
+@media (max-width: 767px) {
+  /* The header control provides the same inspection without a marker over the reading column. */
+  #markers {
+    display: none;
+  }
+  main {
+    scroll-padding-bottom: 4rem;
+  }
+  main a {
+    scroll-margin-bottom: 4rem;
+  }
+}

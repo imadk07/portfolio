@@ -12,9 +12,12 @@ export function StageGate() {
   const [mount, setMount] = useState(false);
 
   useEffect(() => {
-    // Deciding after hydration is the point: the server and first client render both return null.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setMount(shouldMountStage({ webgl2: hasWebGL2(), reducedMotion: prefersReducedMotion() }));
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const webgl2 = hasWebGL2();
+    const update = () => setMount(shouldMountStage({ webgl2, reducedMotion: prefersReducedMotion() }));
+    update();
+    motion.addEventListener('change', update);
+    return () => motion.removeEventListener('change', update);
   }, []);
 
   if (!mount) return null;

@@ -12,8 +12,9 @@ const STREAM_SAMPLES = 240;
 const STREAM_OPACITY = 0.6;
 /** Plot grid: side length and height in metres, the minor cell, the major cell, and their opacities. */
 const GRID = { size: 48, y: -5, minor: 1, major: 4, minorOpacity: 0.06, majorOpacity: 0.12 } as const;
-/** Fog from this near distance (full clarity) to this far one (fully faded), in metres. */
-const FOG = { near: 18, far: 70 } as const;
+/** Fog from this near distance (full clarity) to this far one (fully faded), in metres. The Output view sees the
+ *  loop from 35 to 65 m away, so the fog starts past the stop cameras (13 to 25 m) and ends inside the camera's far 120. */
+const FOG = { near: 30, far: 110 } as const;
 
 /** Grid lines (as segment pairs) every `step` metres, skipping multiples of `skip` when it is set. */
 function gridGeometry(step: number, skip?: number): BufferGeometry {

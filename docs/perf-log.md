@@ -12,3 +12,16 @@ Headless numbers are a baseline for comparing later runs in the same environment
 | 2026-12-09 | feat/look       | Apple M3, headless Chromium (Playwright 1.65.1), SwiftShader software WebGL  | 1280  | High, stepped to Low   | 12.7 | At e09dc6f, `scripts/milestone-shots.ts`. Adds the glow card, the AgX-compensated clear colour and the error boundary since the last row. Shot taken at High; PerformanceMonitor had stepped down to Low by the end of the 5 s window, so the reading is mostly Low. Software rendering, so a floor, not a reading for real GPUs.                                                     |
 | 2026-12-09 | feat/look       | same, phone emulation (touch, DPR 2)                                         | 360   | Medium, stepped to Low | 32.5 | Same run. Medium now bakes the environment once (envFrames 1). Shot taken at Medium, Low by the end of the window. Same caveat; a real-GPU reading on the laptop and a mid-range phone is still owed.                                                                                                                                                                                 |
 | 2026-12-13 | feat/nextjs     | Next 16.5.0 static export, `npm run build`                                   | n/a   | n/a                    | n/a  | Size row, no fps reading. Initial JS 175.8 KB gzipped (`npm run check:bundle`, limit 500 KB). `out/` is 3.1 MB in total. Fonts: Newsreader subset 33.4 KB and Instrument Sans 30.1 KB (woff2). Lighthouse: passed in CI (run 49162479999).                                                                                                                                            |
+
+## World blockout, 15 December 2026
+
+Headless Chromium with SwiftShader against the live dev server. Each sample counts animation frames for 1.3 seconds after a 1.5 second settling period. Adaptive quality stayed enabled. These short samples include startup work and need a real GPU follow-up.
+
+| Stop      | 360 × 780 fps | 1280 × 800 fps |
+| --------- | ------------- | -------------- |
+| Input     | 8 low         | 3 high         |
+| Embedding | 32 low        | 13 medium      |
+| Traces    | 34 medium     | 11 low         |
+| Loss      | 36 medium     | 25 low         |
+| Tools     | 41 medium     | 37 low         |
+| Output    | 13 medium     | 9 low          |

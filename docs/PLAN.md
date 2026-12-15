@@ -67,7 +67,7 @@ From that one file the site builds:
 The other content is just as simple:
 
 - `content/profile.ts`: name, role, hook, About text, links and the "open to" line.
-- `content/stack.ts`: your tools, in groups. Adding a tool adds a chrome token to the constellation.
+- `content/stack.ts`: your tools, in groups. Each item has a readable label and can have a dedicated Blender logo (D30).
 
 ## 4. Folder structure
 
@@ -126,13 +126,20 @@ Each one is a short numbered list a person can follow:
 
 ## 7. Order of work
 
-1. **Move to Next.js.** Port what's built (text, theme, link bar, sections, the 3D stage, the checks and CI) to Next.js with a static export. Projects move to MDX files. Write README, ARCHITECTURE and the first HOW-TO guides. The site should look exactly as it does now.
-2. **World blockout.** Grey shapes for all six stops, the camera route, scroll stepping and clickable stops. You review the layout and the camera.
-3. **Input stop.** Portrait, ring, the Blender network and the data-stream particles. Preview renders go to Imad before it ships.
-4. **Loss landscape.** The Blender terrain with its 8 project slots, the projects placed by `order`, and the decorative ball. Preview renders go to Imad before it ships.
-5. **Agent trace graph.** Antumbra's stop, as Blender light tracks. Preview renders go to Imad before it ships.
-6. **Embedding space and tool constellation.** Blender clusters and a Blender centrepiece around the chrome token. Preview renders go to Imad before each ships.
-7. **Output reveal, sound and the custom cursor.**
-8. **Polish and release.** Phone tuning, fallback stills, a speed pass, then deploy to S3 and CloudFront with your domain.
+Approved 15 December 2026 (D31). Phase numbers below are the development order. The six stops keep their existing anchors.
 
-Each step ends with screenshots for you, and a check that the HOW-TO guides still match the code.
+| Phase | Milestone | Review criteria |
+| --- | --- | --- |
+| 0 | Foundation, Next.js, MDX | Complete. Static export and individual project pages work. |
+| 1 | Blockout | Review all five transitions, network visibility, scene inspection, reading views and fallbacks on desktop and phone. Pause for layout approval. |
+| 2 | Hero | Frame the portrait and ring, light the Blender network in sequence, then follow a pulse into the data stream. |
+| 3 | About | Anchor details from the profile to embedding clusters. Keep a short introduction readable. |
+| 4 | Antumbra | Inspect covered and uncovered trace paths. Link the summary to the case study. |
+| 5 | Projects | Place MDX projects by order in eight terrain slots. Compare results in cards and open full pages. |
+| 6 | Stack | Prototype JS, TypeScript and React in Blender, then expand to five groups. Test labels, project links and list access. |
+| 7 | Contact | Pull back to the full loop. Keep GitHub and email directly actionable. |
+| 8 | Cinematic polish | Balance motion, lighting, particles and opt-in sound across the journey. |
+| 9 | Optimisation | Verify asset budgets, accessibility, real-device performance, fallbacks and production checks. |
+| 10 | Deployment | Deferred until release approval. Configure S3, CloudFront, domain and cost controls. |
+
+For each environment, plan the framing and content, build from committed Blender scripts, then present renders for approval. Optimise approved assets, integrate interactions and refresh fallback images. Test keyboard, touch, scroll and reduced motion. Update the guides and progress record, then present the milestone before advancing.

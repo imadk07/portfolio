@@ -60,9 +60,11 @@ Short guides for the common changes. Each one lists the real files and commands.
 ## 4. Add or remove a tool in the stack
 
 1. Open `content/stack.ts`. It is a list of groups, each with a `group` name and a list of `items`.
-2. To add a tool, add its name to a group's `items`. To add a group, copy one of the objects. The Stack section lists every item. A 3D token for each tool arrives with the constellation branch.
+2. To add a tool, add its name to a group's `items`. To add a group, copy one of the objects. The Stack section lists every item. The planned D30 constellation uses a labelled fallback until a custom logo exists.
 3. To remove a tool, delete its line. If a project still uses it in `tags`, the build stops and names that file and tag; remove the tag from the project first.
 4. A project can only tag tools that are in this list, so add a new tool here before using it in a project.
+
+When the Phase 6 Stack prototype lands, add dedicated logos through committed Blender scripts. Match the mesh to the existing tool name. Check recognition at phone size, keyboard and tap selection, the grouped list and the compressed model budget. Project links come from MDX tags.
 
 ## 5. Change colours or fonts
 
@@ -87,13 +89,10 @@ Fonts:
 
 ## 6. Move a stop or adjust a camera move
 
-1. Today there are no stops to move. The 3D is one scene: the hero core behind the text. What you can adjust now:
-   - lighting, drift and renderer numbers: `world/lighting.ts`;
-   - the three quality levels (low, medium, high): `world/quality.ts`;
-   - bloom and grain: `world/post.ts`;
-   - the colour the canvas shows behind everything: `world/background.ts`.
-2. The six stops, the camera route and the scroll stepping arrive in `feat/world-blockout`. That branch adds `world/stations.ts` (positions and camera moves, numbers only) and one folder per stop under `world/stops/`. This guide will then say: edit the numbers for that stop in `stations.ts`, and look at the result in `npm run dev`.
-3. The scroll position the camera will follow is already available: `scrollState` in `world/camera/scrollState.ts`, read inside `useFrame`.
+1. In `world/stations.ts`, change the stop position and hotspot together. Adjust the desktop and phone camera positions, targets and fields of view separately.
+2. In `TRAVELS`, edit `via` for the route and `targetVia` for where the camera looks. Use `phoneVia` for extra clearance on narrow screens.
+3. Check both directions in `npm run dev` at 1280 and 360 pixels wide. Check the Input network halfway to About. At each stop, select Explore, check the subject framing, then press Escape or Close and verify the same text returns. The inspection framing lives in `world/camera/StopCamera.tsx`.
+4. Run `npm run build`, serve with `node scripts/serve.ts out 4174`, then run `node scripts/capture-stills.ts` in another terminal. Inspect the images under `public/stills` and rebuild.
 
 ## 7. Rebuild the 3D models and textures
 

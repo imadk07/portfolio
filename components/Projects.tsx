@@ -12,7 +12,7 @@ export async function Projects() {
   const [first, ...rest] = await getProjects();
   return (
     <>
-      <SectionShell id="projects" side={textSideOf('projects')} heading={content.sections.projects}>
+      <SectionShell id="projects" side={textSideOf('projects')} heading={content.sections.projects} splitBelow>
         <div className="mt-8 space-y-8">{first ? <ProjectCard project={first} /> : null}</div>
       </SectionShell>
       <Travel index={TRAVEL_INDEX} />

@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { MeshTransmissionMaterial, useGLTF } from '@react-three/drei';
 import { Mesh, type Group } from 'three';
 import { createChromeMaterial, glassPreset, trackTransmission } from './materials';
-import { phone } from './quality';
+import { PHONE_WIDTH, phone } from './quality';
 import { driftOffset } from './lighting';
 import { useQualityLevel } from './useQuality';
 import { GlowCard } from './GlowCard';
@@ -23,7 +23,7 @@ const CAMERA_Z = 4;
  * right of the hero text on wide screens, above it on narrow ones.
  */
 function layout(viewport: { width: number; height: number }, size: { width: number; height: number }) {
-  const narrow = size.width < 768;
+  const narrow = size.width < PHONE_WIDTH;
   const unitsPerPx = viewport.height / size.height;
   const scale = (narrow ? RING_PX.phone : RING_PX.desktop) * unitsPerPx;
   if (narrow) {
@@ -85,7 +85,7 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
   const ring = useRef<Group>(null);
   const card = useRef<Mesh>(null);
   // The phone ring is small, so give its glow a little more reach around it.
-  const narrow = useThree((s) => s.size.width < 768);
+  const narrow = useThree((s) => s.size.width < PHONE_WIDTH);
   // R3F replaces `size` and `viewport` on resize, so this runs then and not every frame.
   const size = useThree((s) => s.size);
   const viewport = useThree((s) => s.viewport);

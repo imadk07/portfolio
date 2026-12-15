@@ -150,7 +150,7 @@ The cursor is a DOM element above the page, not a canvas object, so it stays sha
 | --- | --- | --- |
 | Default | anywhere | Dot plus ring |
 | Link or button | `a`, `button`, `[role=button]` | Ring grows to 56px and is pulled magnetically toward the element's centre (up to 30% of the offset) |
-| Draggable 3D | A5 tokens, A3 surface | Ring shows "drag" |
+| Draggable 3D | A3 surface | Ring shows "drag" |
 | Project card | `.project-card` | Ring shows "view" |
 | Canvas | over the canvas | Also drives the particle push field, through the same `pointerState` |
 | Input | `input`, `textarea` | Custom cursor hides and the native cursor shows |
@@ -213,18 +213,13 @@ Desktop                                              Phone (360)
 - **Card fields** (C2, S3): title, status, problem, approach, key decision, result, stack tags, GitHub link.
 - **Field layout:** on desktop the labels sit in a 9rem left column. On phones the fields stack.
 
-**S4 Stack.** Five tool groups as a semantic list in the left column, which is the accessible source of truth. The A5 chrome tokens are on the right. On phones the tokens sit in a 50vh band above the list, and they react to tap instead of hover.
+**S4 Stack (D30).** The camera settles on five labelled groups drawn from `content/stack.ts`. Give the constellation the full width. Keep a small “View list” control within reach. On phones, show group names first and frame the selected group so each tool has a 44 px touch target. Keep ordinary vertical scrolling available.
 
-The attention band was removed by D27.
+For Web and backend, make JavaScript a bevelled yellow JS tile, TypeScript a blue TS tile and React a set of intersecting orbital rings. Give each a readable silhouette and restrained highlights. Model these in Blender. For skills without a brand mark, such as retrieval, use a labelled symbol. A new item with no mesh gets a labelled token.
 
-```
-| Stack                             chrome tool tokens,       |   | Stack            |
-| ML and data: ...                  co-usage lines            |   | [tokens band,    |
-| Deep learning: ...                                          |   |  band, 50vh]     |
-| AI engineering and agents: ...                              |   | groups, stacked  |
-| Web and backend: ...                                        |   |                  |
-| Cloud and delivery: ...                                     |   |                  |
-```
+Hover or focus reveals the name. Tap, click or Enter selects one object. Anchor a short caption to it and show only matching project links. Move the caption to a compact bottom card if it would obscure a neighbouring object. Escape or Close restores focus and framing. Leaving the stop clears selection.
+
+**Where cards help.** Keep the hero introduction visible. Use embedding clusters to reveal related About details. Let visitors inspect Antumbra paths and choose projects on the terrain. Keep a short project card for comparing results and a full page for the technical story. Keep Contact links directly actionable. The earlier card layouts remain reading views.
 
 **S5 Contact.** One line on what Imad is open to, then three large links. The camera pulls back to show all three scenes connected.
 
@@ -256,7 +251,7 @@ Revision 3 replaces "a page with 3D behind it" with one 3D world that you scroll
 | 2 | Embedding space | S2 About | Orbs and shards in clusters, drifting like a map of meaning | Orbs and shards drift gently and glow when the pointer is near |
 | 3 | Agent trace graph | S3, Antumbra card | Sweeping light tracks branching through space like an agent's tool-call paths: covered paths white, uncovered ones crimson | Tracks light up in turn as pulses sweep along them |
 | 4 | Loss landscape | S3, the other cards | The A3 terrain, sculpted in Blender and flown over low, with the ball. Since D29 it has 8 marker slots in its valleys (`ProjectSlot_1` to `ProjectSlot_8`, named empties in the glb), and each project fills the next slot by `order`, with its title above it | A ball rolls down the terrain as decoration, and the valleys glow on hover. There is no slider |
-| 5 | Tool constellation | S4 Stack | The chrome tokens orbiting around a Blender centrepiece, with visual groupings | The tokens tilt toward the pointer and glow on hover |
+| 5 | Tool constellation | S4 Stack | Five groups of recognisable Blender logos and labelled symbols | Inspect a tool or switch to the grouped list |
 | 6 | Output | S5 Contact | A pull back that reveals the whole world as one network diagram, the stream ending in the ring | none |
 
 **Layout** (approved by Imad on 13 December 2026). The stream runs as a loop about 32 by 30 units, so the camera never flies back over ground it has covered, and the final pull back shows the loop end to end. Units are metres, x points east, z points south and y is up, matching three.js with north into the screen. Heights vary from stop to stop, so the moves between them climb and dive. The positions live in `world/stations.ts` (D28), as plain numbers with a comment on each.
@@ -292,7 +287,7 @@ The stream leaves the far end of the A1 network, runs west into the embedding sp
 - **Blender** models every stop's subject, from committed scripts run headless: the network (glass nodes, glowing connections), the embedding clusters (orbs and shards), the Antumbra trace tracks (sweeping light tracks), the loss terrain (sculpted), the constellation centrepiece around the chrome token (5.3, D21), and the plinths and bases. Lighting is baked into texture atlases, read by an unlit material.
 - **A code shader** draws only the data stream.
 - **UI** is code: the page text, the link bar, the cursor and the sound toggle.
-- **Real-time materials:** only the glass ring and the chrome tokens.
+- **Real-time materials:** the glass ring and selected tool accents.
 - **Repeated things** (tokens, stream particles) are instanced. Textures are KTX2 (D26).
 - **Cheap rendering:** hover checks run 30 times a second, not every frame. Rendering pauses behind a project panel (A7) and when the tab is hidden.
 - **Blockout first:** `feat/world-blockout` places every stop as a simple placeholder shape, with the stream as a plain line, so the layout and camera can be judged before anything is detailed.
@@ -336,7 +331,7 @@ Since D24 each interaction lives at its stop (5.0). A4 and A11 were dropped by D
 | --- | --- | --- | --- | --- |
 | **A1 Hero network** | A Blender network of glass nodes and glowing connections behind the ring. It is decoration, not a real model. | Nodes glow when the pointer is near. A click sends a pulse through the network into the ring. On first load the network boots node by node while the 3D loads. | The network lit as a still. | Fewer nodes. Pulses on one path. |
 | **A3 Loss terrain** | A sculpted Blender terrain with a marker slot in each valley. Each project's title sits above the next free slot. | A ball rolls down the terrain as decoration, and the valleys glow when the pointer is near. There is no slider. | The terrain with the ball at rest in a valley. | Lower-detail terrain. |
-| **A5 Stack tokens** | The chrome token mesh from Blender, instanced once per tool in `content/stack.ts`, around a Blender centrepiece. Tool names are drawn in code onto a runtime canvas texture atlas. No logos are used. Visual groupings and optional decorative lines do not come from computed data. | The group tilts toward the pointer (up to 8 degrees). Pointing at a token, tapping it or focusing its list item makes it glow. Tokens can be dragged and spring back through a damped spring written in `useFrame` (stiffness 120, damping 14), with no physics engine. | Tokens at rest. | Up to 16 tokens, no drag (tap only). |
+| **A5 Stack logos** | Grouped meshes keyed to stack entries | Focus or select to reveal the name and related projects | Grouped list | One group at a time |
 | **Embedding clusters** | Blender orbs and shards in clusters. | They drift gently and glow when the pointer is near. | The clusters as a still. | Fewer shapes. |
 | **Trace tracks** | Blender light tracks branching through space for the Antumbra stop. | Tracks light up in turn as pulses sweep along them. | The tracks lit as a still. | Fewer tracks. |
 | **A7 Case study portal** | A Blender chrome frame. Clicking "View case study" on a project card flies the camera through the frame into that project's case-study view: a full-viewport panel with the longer write-up from `content.ts`, addressed as `#case/pr1`. | Escape, the back button or "Close" flies back out. Focus moves to the panel heading on open and back to the card on close. | No fly-through; the panel opens directly. | Shorter flight (0.6 s). | none |
@@ -382,14 +377,14 @@ Materials and lights are all set in code, so they can be tuned live and swapped 
 | Asset | Made in | Budget | Notes |
 | --- | --- | --- | --- |
 | Hero core | Blender | up to 200 KB | A faceted, bevelled octagonal ring of glass with chrome inner edges. It frames the portrait medallion from Direction A: the DOM portrait sits in its centre, aligned each resize by projecting the medallion's screen position into the scene. The network's last layer runs into it. |
-| Stack token | Blender | up to 40 KB | One bevelled chrome pill, about 0.12 units across, instanced for every tool. |
+| Stack token | Blender | up to 40 KB | Reusable fallback for tools without a dedicated model. |
 | Case study portal | Blender | none | Dropped by D24: A7 is a panel over the world. |
 | Plinths and bases | Blender | up to 300 KB per file | What each stop stands on, from committed scripts in `scripts/blender/world/`, with lighting baked to a texture atlas (D27). |
 | Input network | Blender | up to 200 KB | A1: glass nodes and glowing connections. Script: `scripts/blender/world/network.py` (D29). |
 | Embedding clusters | Blender | up to 200 KB | Orbs and shards. Script: `scripts/blender/world/clusters.py`. |
 | Trace tracks | Blender | up to 200 KB | Sweeping light tracks for the Antumbra stop. Script: `scripts/blender/world/tracks.py`. |
 | Loss terrain | Blender | up to 300 KB | A3: sculpted terrain, with `ProjectSlot_1` to `ProjectSlot_8` as named empties in the glb. Each project fills the next slot by `order`. Past 8 projects, raise the slot count in `scripts/blender/world/terrain.py` and rebuild the models. |
-| Constellation centrepiece | Blender | up to 100 KB | Built around the existing chrome token. Script: `scripts/blender/world/constellation.py`. |
+| Stack logo set | Blender | up to 100 KB | Replace the centrepiece allocation with shared materials and low-poly logo meshes. Measure compressed size before expanding the set. |
 | Data stream, plot grid | Code | none | A particle shader and a grid: visual effects only (D29). |
 
 Total for all models: up to 1.5 MB. Baked textures: up to 3 MB of KTX2, loaded after the hero (D24, raised by D29).
@@ -461,7 +456,7 @@ Only the initial chunk counts toward N4's 500 KB.
   | Chime | The A1 pulse reaches the ring: two soft sine partials | under 400 ms |
   | Ball blips | The decorative A3 ball rolls downhill: one blip per bounce, falling in pitch as it descends | under 60 ms each |
   | Trace blip | A track lights up in the trace graph; an uncovered crimson track gives a lower double blip | under 150 ms |
-  | Token ping | A chrome token is touched or dragged: a short glassy sine ping | under 200 ms |
+  | Token ping | A tool is selected: a short glassy sine ping | under 200 ms |
 
   - **Muted by default:** a visible toggle in the link bar reads "Sound off" or "Sound on" and remembers the choice in `localStorage`. The `AudioContext` is created only on the first user gesture after sound is turned on, so nothing ever plays before the visitor interacts.
   - **Levels:** the master gain is -24 dB, with every sound quiet and short.
@@ -570,7 +565,7 @@ native scroll (Lenis deferred, D24)  -->  ScrollTrigger (hold and travel zones, 
 
 Everything a person edits to change what the site says lives in `content/`:
 - `content/profile.ts`: `name`, `role`, `hook`, `about`, `links`, `openTo` and the scene captions.
-- `content/stack.ts`: the tool groups (decision D7). Adding a tool adds a chrome token.
+- `content/stack.ts` supplies all groups and tool names, including items awaiting a logo.
 - `content/projects/<slug>.mdx`: one file per project. The front matter holds `title`, `summary`, `order`, `tags`, `problem`, `approach`, `decision` and `decisionWhy`, with `result`, `github`, `scene`, `featured` and the write-up optional. A Zod schema checks each file at build time and names the file and field on any error (C2: a card without a decision fails to build).
 
 Each project file produces a card, a slot in the loss terrain and its own page at `/projects/<slug>` (`docs/PLAN.md` section 3).
@@ -693,17 +688,9 @@ Each agent is defined in `.claude/agents/`:
 
 R6 sets the order in which features merge. Since D28 the order is `docs/PLAN.md` section 7. Work can start in parallel worktrees where files don't overlap, but each feature merges only after the one before it.
 
-| Order | Branch | Covers |
-| --- | --- | --- |
-| 0, 1 | `feat/foundation`, `feat/look`, `feat/ml-data` | merged on Vite |
-| 2 | `feat/nextjs` | Port everything built to Next.js 16 with a static export, projects to MDX with Zod, README, ARCHITECTURE and the first HOW-TO guides, AI process files to `docs/archive/`. The site looks the same as before |
-| 3 | `feat/world-blockout` | Grey placeholder shapes for the six stops (replaced by Blender models in the stop branches, D29), the camera route, scroll stepping and clickable stops; Imad reviews layout and camera |
-| 4 | `feat/stop-input` | Portrait, ring, the Blender network, the data-stream particles and the baked textures |
-| 5 | `feat/stop-loss` | Blender loss terrain with 8 project slots (`ProjectSlot_1` to `ProjectSlot_8`), projects placed by `order`, and the decorative ball |
-| 6 | `feat/stop-traces` | Blender trace tracks, Antumbra's stop |
-| 7 | `feat/stop-embedding-tools` | Blender embedding clusters and tool constellation centrepiece |
-| 8 | `feat/output-sound-cursor` | Output reveal, sound (D25) and the custom cursor (A6) |
-| 9 | `feat/release` | Phone tuning, fallback stills, a speed pass, then deploy to S3 and CloudFront with the domain |
+Use the phase numbers and acceptance checks in [the roadmap](PLAN.md#7-order-of-work). D31 supersedes the earlier Stack-first schedule.
+
+**Phase 1 inspection.** Keep the introduction and cards available in reading mode. Explore temporarily clears the text and frames the network, clusters, tracks, terrain, tools or complete loop. On the first transition the camera rises to the side and holds its gaze on the layers before banking left. The phone path rises higher for extra clearance. Scroll resumes the route. Escape or Close returns to the same reading position.
 
 Each step ends with screenshots for Imad and a check that the HOW-TO guides still match the code.
 
@@ -766,6 +753,8 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D27 | 13 December 2026: the world is the inside of a model, not a factory: six stops on a data stream, shapes generated from the real ML data and Blender only for the hero pieces (both superseded by D29). Attention (A4, A11) is dropped and its data no longer ships. See 5.0 and D27 in `REQUIREMENTS.md`. Imad approved the six-stop layout and camera route the same day. |
 | D28 | 13 December 2026: Imad approved `docs/PLAN.md`: Next.js 16 static export, projects as MDX checked by Zod, the plain folder structure and code rules, HOW-TO guides, and the new order of work. See 7.1, 7.2, 7.4 and 10.2. |
 | D29 | 13 December 2026: Imad decided that every stop's subject is modelled in Blender, with baked lighting, and that no ML runs in the browser. The terrain has 8 project slots as named empties; the data-stream particles stay a code shader; baked textures may reach 3 MB. `lib/ml` and `scripts/ml` are removed. See 5.0 to 5.6 and D29 in `REQUIREMENTS.md`. |
+| D30 | 15 December 2026. Use 3D objects where their shape or position communicates information. Keep cards for summaries, comparisons and detailed reading. The Stack leads with recognisable Blender logos and labelled symbols. This replaces the repeated chrome pills and permanent side list in A5. The six stops and D29 asset budgets still apply. |
+| D31 | 15 December 2026. Build the six environments in visitor order after Phase 1 review. Stack is Phase 6. Present Blender renders before integration and review each completed milestone before advancing. |
 
 ## 12. Before launch (outside the code)
 

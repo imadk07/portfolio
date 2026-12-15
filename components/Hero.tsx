@@ -1,3 +1,4 @@
+import { StopStill } from './StopStill';
 // The Hero section: name, role and hook, over a scrim so the text stays readable on the canvas.
 import { content } from '@/content/profile';
 
@@ -11,6 +12,7 @@ export function Hero() {
       id="hero"
       className="max-md:bg-linear-to-b max-md:from-transparent max-md:from-[11rem] max-md:to-bg/70 max-md:to-[14rem] md:bg-linear-to-r md:from-bg/70 md:to-transparent"
     >
+      <StopStill anchor="hero" />
       <div className="mx-auto flex min-h-svh max-w-[76rem] flex-col justify-center px-(--gutter) py-(--section-pad) max-md:justify-start max-md:pt-60">
         <h1 className="font-serif text-hero text-text">{content.name}</h1>
         <p className="mt-6 font-sans text-lead text-text-secondary">{content.role}</p>
