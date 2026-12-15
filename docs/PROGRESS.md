@@ -1,10 +1,10 @@
 # Portfolio progress
 
-15 December 2026 · `feat/world-blockout-v2` · Phase 2 browser review
+15 December 2026 · `feat/world-blockout-v2` · Phase 3 Blender review
 
 ## Review boundary
 
-Phase 1 and Blender revision 2 approved. The network, portrait, shader activation, pointer glow and replayable pulse are integrated. Review the [browser captures](milestones/hero/) before starting About. Physical-device frame rates and sustained GPU memory remain unverified. See [performance notes](perf-log.md).
+Phase 1 and Blender revision 2 approved. The network, portrait, shader activation, pointer glow and replayable pulse are integrated. About is approved for design. Pause before site integration for review of `docs/previews/about-*.png`. Run `scripts/blender/world/clusters.py` headless and optimise `build/previews/about_clusters.glb` with `--compress meshopt --join false --flatten false` to preserve the four named targets. The trial measured 59,576 bytes and 5,452 triangles. Labels are render proxies. Bind the four objects to the four profile paragraphs in order of Origins, Experience, How I learn and Direction. Physical-device frame rates and sustained GPU memory remain unverified. See [performance notes](perf-log.md).
 
 ## Current state
 
