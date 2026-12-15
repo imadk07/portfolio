@@ -14,11 +14,11 @@ assets=folder/'stack-marks'
 def finish(name,color,metal=.83,shine=.18,emit=.17):
     return studio.principled(name,**{'Base Color':(*color,1),'Metallic':metal,'Roughness':shine,
        'Coat Weight':.55,'Coat Roughness':.065,'Emission Color':(*color,1),'Emission Strength':emit})
-silver=finish('Rhodium',(.73,.82,1),.96,.105,.065)
+silver=finish('Rhodium',(.73,.82,1),.985,.072,.085)
 wire=finish('Twilight',(.12,.16,.33),.88,.19,.35)
 ice=finish('Starlight',(.71,.86,1),.2,.22,1.4)
 hues=[(.19,.61,1),(.05,.9,.73),(1,.52,.17),(.7,.38,1),(1,.064,.14)]
-facets=[finish('Enamel',c,.73,.17,.27) for c in hues]
+facets=[finish('Enamel',c,.88,.115,.19) for c in hues]
 lights=[finish('Core',c,.14,.16,3.2) for c in hues]
 font=bpy.data.fonts.load('/System/Library/Fonts/NewYork.ttf')
 parts=[]
@@ -81,7 +81,7 @@ def mark(name,parent,mat):
     obj.location=(0,0,0)
     obj.scale=(1,1,1)
     obj.rotation_euler=(T/4,0,0)
-    d.extrude=.064
+    d.extrude=.074
     d.bevel_depth=.007 if name not in ('scikitlearn','amazonwebservices','react','express') else .002
     d.bevel_resolution=1
     bind(obj,mat,parent)
@@ -92,30 +92,38 @@ def mark(name,parent,mat):
         nt=m.node_tree
         bs=nt.nodes.get('Principled BSDF')
         color=tuple(bs.inputs['Base Color'].default_value)[:3]
-        bs.inputs['Coat Weight'].default_value=.14
+        bs.inputs['Coat Weight'].default_value=.32
         bs.inputs['Metallic'].default_value=.92
-        bs.inputs['Roughness'].default_value=.205
+        bs.inputs['Roughness'].default_value=.139
         coord=nt.nodes.new('ShaderNodeTexCoord')
         dot=nt.nodes.new('ShaderNodeVectorMath')
         dot.operation='DOT_PRODUCT'
-        dot.inputs[1].default_value=(.32,.68,0)
+        dot.inputs[1].default_value=(.22,.78,0)
         nt.links.new(coord.outputs['Generated'],dot.inputs[0])
         ramp=nt.nodes.new('ShaderNodeValToRGB')
         nt.links.new(dot.outputs['Value'],ramp.inputs[0])
         cr=ramp.color_ramp
         cr.elements.remove(cr.elements[1])
-        for j,(pos,amount) in enumerate([(0,.19),(.22,.76),(.39,.38),(.48,.042),(.53,.11),(.68,.97),(.74,.74),(1,.19)]):
+        # Alternating softbox reflections and dark flags on the polished faces.
+        for j,(pos,gain,white) in enumerate([
+            (0,.15,.05),(.13,.73,.2),(.22,.83,.74),(.255,.5,.02),
+            (.43,.1,.01),(.49,.16,.02),(.57,.82,.08),(.69,1,.3),
+            (.72,.84,.88),(.75,.77,.28),(.92,.28,.01),(1,.5,.23)]):
             el=cr.elements.new(pos) if j else cr.elements[0]
-            el.color=(*(x*amount for x in color),1)
+            el.color=(*(min(1.,c*gain+white) for c in color),1)
         nt.links.new(ramp.outputs[0],bs.inputs['Base Color'])
-        nt.links.new(ramp.outputs[0],bs.inputs['Emission Color'])
+        if name in ('jupyter','scikitlearn','githubactions','amazonwebservices'):
+            # Hold the thinnest strokes above the indigo background in every view.
+            bs.inputs['Emission Color'].default_value=(*color,1)
+        else:
+            nt.links.new(ramp.outputs[0],bs.inputs['Emission Color'])
         bs.inputs['Emission Strength'].default_value=.38
     # Thin silver shoulder behind each coloured face.
     rim=obj.copy()
     rim.data=d.copy()
     scene.collection.objects.link(rim)
-    rim.location.y=.092
-    rim.data.extrude=.052
+    rim.location.y=.11
+    rim.data.extrude=.062
     rim.data.bevel_depth*=1.85
     bind(rim,silver,parent)
     rims.append(rim)
@@ -172,9 +180,9 @@ dist.operation='DISTANCE'
 dist.inputs[1].default_value=(.5,.53,0)
 world.links.new(world.nodes.new('ShaderNodeTexCoord').outputs['Window'],dist.inputs[0])
 halo=world.nodes.new('ShaderNodeValToRGB')
-halo.color_ramp.elements[0].color=(.047,.047,.17,1)
+halo.color_ramp.elements[0].color=(.029,.039,.123,1)
 halo.color_ramp.elements[1].position=.63
-halo.color_ramp.elements[1].color=(.003,.002,.014,1)
+halo.color_ramp.elements[1].color=(.001,.001,.009,1)
 world.links.new(dist.outputs['Value'],halo.inputs[0])
 world.links.new(halo.outputs[0],mix.inputs['B'])
 tree_nodes=bpy.data.node_groups.new('Bloom','CompositorNodeTree')
@@ -183,23 +191,23 @@ tree_nodes.interface.new_socket(name='Image',in_out='OUTPUT',socket_type='NodeSo
 glow=tree_nodes.nodes.new('CompositorNodeGlare')
 glow.inputs['Type'].default_value='Fog Glow'
 glow.inputs['Threshold'].default_value=.9
-glow.inputs['Strength'].default_value=0.35
+glow.inputs['Strength'].default_value=0.6
 tree_nodes.links.new(tree_nodes.nodes.new('CompositorNodeRLayers').outputs['Image'],glow.inputs['Image'])
 tree_nodes.links.new(glow.outputs['Image'],tree_nodes.nodes.new('NodeGroupOutput').inputs['Image'])
 scene.render.engine='CYCLES'
-scene.cycles.samples=7
+scene.cycles.samples=10
 scene.cycles.max_bounces=3
 scene.cycles.use_denoising=True
 scene.render.resolution_percentage=100
 camera=studio.camera_at((0,-13,0),(0,0,0),55)
-camera.data.type='ORTHO'
-for pos,color,energy in [((-4,-5,6),(.68,.8,1),540),((4,-4,1),(1,.55,.68),290),((1,3,4),(.32,.34,1),720)]:
+camera.data.type='PERSP'
+for pos,color,energy in [((-4,-5,6),(.68,.8,1),540),((4,-4,1),(1,.55,.68),290),((1,3,4),(.32,.34,1),930),((-6,1,-3),(.32,.76,1),685),((6,2,-2),(1,.39,.62),680)]:
     light=bpy.data.lights.new('Strip','AREA')
     light.energy=energy
     light.color=color
     light.shape="RECTANGLE"
-    light.size=4
-    light.size_y=.54
+    light.size=5.2
+    light.size_y=.36
     lamp=bpy.data.objects.new('Strip',light)
     scene.collection.objects.link(lamp)
     lamp.location=pos
@@ -207,11 +215,19 @@ for pos,color,energy in [((-4,-5,6),(.68,.8,1),540),((4,-4,1),(1,.55,.68),290),(
 
 
 groups=[
- ('ML and data',(-3.08,0,2.67),['python','pandas','numpy','scikitlearn','jupyter','chroma']),
- ('Web and backend',(3.08,0,2.67),['react','javascript','typescript','nodedotjs','express','nextdotjs','fastapi']),
- ('Cloud and delivery',(-3.08,0,-2.14),['docker','amazonwebservices','githubactions','git']),
- ('AI engineering and agents',(3.08,0,-2.14),['agents','calling','evaluation','retrieval','local','opentelemetry']),
- ('Deep learning',(0,-.9,.25),['pytorch'])]
+ ('ML and data',(-3.16,.5,2.92),['python','pandas','numpy','scikitlearn','jupyter','chroma']),
+ ('Web and backend',(3.14,-.92,1.76),['react','javascript','typescript','nodedotjs','express','nextdotjs','fastapi']),
+ ('Cloud and delivery',(-3.58,-.45,-1.97),['docker','amazonwebservices','githubactions','git']),
+ ('AI engineering and agents',(1.86,.64,-3.04),['agents','calling','evaluation','retrieval','local','opentelemetry']),
+ ('Deep learning',(-.28,-1.74,.21),['pytorch'])]
+# Each satellite has its own bearing, elevation and apparent weight.
+# Coordinates are horizontal, depth, vertical and diameter.
+layout=[
+ [(-.24,-.78,.06,1.52),(-1.72,.66,.85,.84),(.88,-.55,1.31,1.04),(1.91,-.29,-.45,1.13),(.18,-.7,-1.32,.83),(-1.98,-.59,-.66,.8)],
+ [(.21,-.86,.16,1.53),(-1.54,-.51,1.13,.99),(.64,.34,1.7,.8),(1.99,-.38,.68,.95),(1.52,.62,-1.1,.86),(-.91,-.42,-1.18,.87),(-1.92,-.48,-.38,.79)],
+ [(.2,-.82,.04,1.67),(-1.53,-.41,1.06,1.14),(1.51,.35,.97,1.02),(-.88,-.26,-1.29,.97)],
+ [(-.08,-.73,.14,1.41),(-1.73,-.51,.92,.97),(.77,-.56,1.35,.89),(2.12,.4,.12,1.01),(.8,-.48,-1.27,.91),(-1.45,-.42,-.93,.95)],
+ [(0,-.18,.03,1.11)]]
 roots=[]
 links=[]
 rims=[]
@@ -219,37 +235,49 @@ for k,(title,pos,names) in enumerate(groups):
     root=empty(title,pos)
     roots.append(root)
     central=k==4
-    rx,rz=(1.04,1.02) if central else (2.1,1.51)
-    def orbit(a):return (rx*cos(a),.3+.54*sin(2*a+k),rz*sin(a))
+    rx,rz=[(2.12,1.37),(2.04,1.48),(2.03,1.26),(2.08,1.33),(.93,.76)][k]
+    tilt=[.24,-.21,-.34,.19,.46][k]
+    def orbit(a):
+        x=rx*cos(a)
+        return (x,.98+.95*sin(a+.6*k),rz*sin(a)+tilt*x)
+    # Open outer sweeps share the orbit but cross behind the hub in depth.
     for j in (0,1):
         coords=[]
-        for i in range(88):
-            x,y,z=orbit(i*T/88)
-            coords.append((x*(1+.07*j),y+.54+j*.4,z+j*.18*cos(i*T/88+k)))
-        stroke(coords,silver if j==0 else wire,root,.011 if j==0 else .007,True)
+        for i in range(65):
+            a=.91*k+(.42 if j else 0)+T*i/64*(.52 if j else .94)
+            x,y,z=orbit(a)
+            coords.append((x*(1+.12*j),y+.62*j,z-j*(tilt*x+.49*cos(a+k))))
+        stroke(coords,silver if j==0 else wire,root,.012 if j==0 else .009)
+        bead(coords[0],.044,lights[k],root)
     for i,name in enumerate(names):
-        a=T*(.25-(i-1)/max(1,len(names)-1))+.19*k
-        x,y,z=orbit(a) if i else (0,-.55,0)
-        hub=empty(name,(x,y-.22,z),root)
-        hub.rotation_euler=(.13 if i%2 else -.12,.045*cos(a),(.225+.052*cos(a))*(1 if i%2 else -1))
-        size=(1.23 if central else 1.37) if not i else (.97 if name in ['amazonwebservices','scikitlearn'] else .84)
-        hub.scale=(size,)*3
+        x,y,z,size=layout[k][i]
+        a=math.atan2(z,x)
+        hub=empty(name,(x,y,z),root)
+        hub.rotation_euler=(.19*sin(a+k)+.075,.115*sin(2*a+.4*k),(.31+.096*cos(a))*(1 if i%2 else -1))
+        if name in ('githubactions','scikitlearn','express','jupyter'):
+            hub.rotation_euler.z=.095
         mat=facets[k] if not i or i%2 else silver
-        if name in ['scikitlearn','numpy','jupyter','express','githubactions','fastapi']:mat=finish(name,(.63,.75,.97),.74,.29,.46)
+        if name in ['scikitlearn','numpy','jupyter','express','githubactions','fastapi']:mat=finish(name,(.63,.75,.97),.84,.21,.28)
         if name=='javascript':mat=facets[2]
         if name=='typescript':mat=facets[0]
+        hub.scale=(size,)*3
         if name!='react' and (assets/(name+'.svg')).exists():mark(name,hub,mat)
         else:concept(name,hub,mat)
         if i:
             stroke([(0,.4,0),(x*.58,.8,z*.58),(x,y+.2,z)],wire,root,.009)
             bead((x*.58,.8,z*.58),.037,lights[k],root)
-        for j in range(5 if i else 12):
-            b=a+.24+1.1*rng.random()
+        for j in range(7 if i else 21):
+            b=a+.21+rng.random()**2*1.42
             u,v,w=orbit(b)
-            bead((u+rng.uniform(-.19,.19),v,w+rng.uniform(-.19,.19)),rng.uniform(.009,.032),lights[k] if j%2 else silver,root)
-    label(title,(0,-1.4,-1.36 if central else -2.17),root,.305 if central else .38)
+            bead((u+rng.uniform(-.19,.19),v+rng.uniform(-.5,.5),w+rng.uniform(-.19,.19)),rng.uniform(.007,.034),lights[k] if j%2 else silver,root)
+    label(title,(0,.1,-1.17 if central else -2.12),root,.306 if central else .388)
     if not central:
-        links.append(stroke([(0,1,0),(-pos[0],1,-pos[2])],wire,root,.012))
+        dx,dy,dz=Vector(groups[4][1])-Vector(pos)
+        coords=[]
+        for step in range(21):
+            t=step/20
+            coords.append((dx*t+.42*sin(t*T/2),1+dy*t,dz*t-.48*sin(t*T/2)))
+        links.append(stroke(coords,wire,root,.012))
 bpy.context.view_layer.update()
 if sys.argv[-1]=='budget':
     # Geometry feasibility study only. Batch by cluster and omit separate chrome backs.
@@ -271,25 +299,38 @@ if sys.argv[-1]=='budget':
         o.name='Cluster '+root.name
         batches.append(o)
     print('Triangles:',sum(sum(len(f.vertices)-2 for f in o.data.polygons) for o in batches))
-    studio.BUILD=studio.BUILD/'stack'
+    studio.BUILD=studio.BUILD/'stack-v2'
     studio.export_glb('prototype',batches)
     sys.exit(0)
 def render(name,w,h,scale,x=0,z=0):
     scene.render.resolution_x=w
     scene.render.resolution_y=h
-    camera.location=(x,-15,z)
-    camera.data.ortho_scale=scale
-    scene.render.filepath=str(studio.PREVIEWS/('stack-'+name+'.png'))
+    distance=24 if name=='overview' else 42 if name=='phone' else 11
+    camera.location=(x,-distance,z)
+    camera.data.lens=camera.data.sensor_width*distance/scale
+    scene.render.filepath=str(studio.PREVIEWS/('stack-v2-'+name+'.png'))
     bpy.ops.render.render(write_still=True)
-render('overview',1440,1200,12.55)
+render('overview',1536,1280,13.62,-.19,-.17)
 for i,name in enumerate(['data','web','cloud','agents','learning']):
     for j,r in enumerate(roots):
         for o in r.children_recursive:o.hide_render=i!=j
     for o in links:o.hide_render=True
     x,y,z=roots[i].location
-    render(name,960,760,6.75 if i!=4 else 4.5,x,z-.24)
+    render(name,1060,840,7.23 if i!=4 else 4.34,x,z-.14)
+    if i==1:
+        # Off-axis view for checking the thickness of the metal and the spacing of the rings.
+        caption=next(o for o in roots[i].children if o.type=='FONT')
+        caption.hide_render=True
+        camera.location=(x+3.4,y-8.6,z+2.25)
+        camera.rotation_euler=(Vector((x,y,z+.18))-camera.location).to_track_quat('-Z','Y').to_euler()
+        camera.data.lens=51
+        scene.render.resolution_x=1280
+        scene.render.resolution_y=880
+        scene.render.filepath=str(studio.PREVIEWS/'stack-v2-angle.png')
+        bpy.ops.render.render(write_still=True)
+        camera.rotation_euler=(T/4,0,0)
 for j,r in enumerate(roots):
     for o in r.children_recursive:o.hide_render=False
-    r.location=[(0,0,8.5),(0,0,3.65),(0,0,-4.7),(0,0,-9.55),(0,0,-.55)][j]
+    r.location=[(-.14,0,8.88),(.1,0,3.76),(-.15,0,-4.8),(.08,0,-9.46),(-.05,0,-.68)][j]
 for o in links:o.hide_render=True
-render('phone',650,2400,24.5,z=-.85)
+render('phone',720,2520,25.7,z=-.66)
