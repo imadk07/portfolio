@@ -35,13 +35,17 @@ function createRig() {
 
 // Inspect the network from the reveal angle. Centre the other subjects in the reading space.
 function inspectionAt(index: number, phone: boolean) {
+  if (index === 0 && !phone) {
+    // The approved Blender three-quarter shot, in the Input stop's Y-up coordinates.
+    return { position: [5.6, 11.4, 19.6] as const, target: [0, 2.4, 9.9] as const, fov: 46 };
+  }
   if (index === 0) {
     // Copy the shared travel scratch vectors before scroll resumes.
     const reveal = cameraAt(0, 0.48, phone);
     return {
       position: [...reveal.position] as const,
       target: [...reveal.target] as const,
-      fov: reveal.fov + (phone ? 5 : 14),
+      fov: reveal.fov + 5,
     };
   }
   const stop = STOPS[index]!;

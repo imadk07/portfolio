@@ -16,6 +16,7 @@ type Content = {
   footer: { built: string; sourceLabel: string; sourceHref: string };
   ui: {
     navLabel: string;
+    pulse: string;
     inspect: string;
     close: string;
     stopsLabel: string;
@@ -74,6 +75,7 @@ export const content = {
   },
   ui: {
     navLabel: 'Site links',
+    pulse: 'Pulse the neural network',
     inspect: 'Explore',
     close: 'Close',
     stopsLabel: 'Stops',

@@ -175,3 +175,25 @@ main[data-inspect] {
     scroll-margin-bottom: 4rem;
   }
 }
+
+.pulse-network {
+  display: none;
+}
+html[data-world] .pulse-network {
+  display: block;
+  position: absolute;
+  cursor: pointer;
+  top: 16%;
+  right: 3%;
+  width: 46%;
+  height: 68%;
+  border-radius: 50%;
+}
+@media (max-width: 767px) {
+  html[data-world] .pulse-network {
+    top: 4rem;
+    right: 5%;
+    width: 90%;
+    height: calc(36svh - 4rem);
+  }
+}

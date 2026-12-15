@@ -64,7 +64,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = Ob
     bloomResolutionScale: 0,
     bloomIntensity: 0,
     grain: false,
-    maxDpr: 1.5,
+    maxDpr: 0.8,
     envFrames: 1,
   }),
 });

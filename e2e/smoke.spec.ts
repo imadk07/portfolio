@@ -110,3 +110,16 @@ test('stop navigation and changing motion preferences', async ({ page }) => {
   await expect(page.locator('.stop-still')).toHaveCount(6);
   await expect(page.locator('.stop-still img').first()).toBeVisible();
 });
+
+test('Hero keeps a readable portrait when the GPU context is lost', async ({ page }) => {
+  await page.goto('/');
+  const pulse = page.locator('.pulse-network');
+  await expect(pulse).toBeVisible({ timeout: 20000 });
+  await pulse.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('canvas').dispatchEvent('webglcontextlost');
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('#hero .stop-still img')).toBeVisible();
+  await expect(pulse).toBeHidden();
+  await expectAllText(page);
+});

@@ -15,9 +15,17 @@ export function StageGate() {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const webgl2 = hasWebGL2();
     const update = () => setMount(shouldMountStage({ webgl2, reducedMotion: prefersReducedMotion() }));
+    // Fall back to the static portrait if the browser evicts this GPU context.
+    const lost = (event: Event) => {
+      if (event.target instanceof HTMLCanvasElement && event.target.closest('[data-quality]')) setMount(false);
+    };
+    document.addEventListener('webglcontextlost', lost, true);
     update();
     motion.addEventListener('change', update);
-    return () => motion.removeEventListener('change', update);
+    return () => {
+      document.removeEventListener('webglcontextlost', lost, true);
+      motion.removeEventListener('change', update);
+    };
   }, []);
 
   if (!mount) return null;

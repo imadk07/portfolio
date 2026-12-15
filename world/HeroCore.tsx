@@ -1,12 +1,13 @@
 // The hero core model (glass over chrome), its drift animation and its transmission material.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { MeshTransmissionMaterial, useGLTF } from '@react-three/drei';
-import { Mesh, type Group } from 'three';
+import { MeshTransmissionMaterial, useGLTF, useTexture } from '@react-three/drei';
+import { SRGBColorSpace, Mesh, type Group } from 'three';
 import { createChromeMaterial, glassPreset, trackTransmission } from './materials';
 import { PHONE_WIDTH, phone } from './quality';
 import { driftOffset } from './lighting';
 import { useQualityLevel } from './useQuality';
+import { scrollState } from './camera/scrollState';
 import { GlowCard } from './GlowCard';
 import type { Vec3 } from './stations';
 
@@ -41,6 +42,8 @@ function Glass() {
   // D11: count every mounted MeshTransmissionMaterial; the dev build warns above 2.
   useEffect(() => (transmission ? trackTransmission() : undefined), [transmission]);
 
+  if (level === 'low')
+    return <meshStandardMaterial metalness={0.72} roughness={0.18} color="#bbc6ff" emissive="#333459" />;
   if (glass.kind === 'transmission') {
     return (
       <MeshTransmissionMaterial
@@ -79,6 +82,9 @@ function Glass() {
  * network request, while Draco's default decoder would come from a Google CDN.
  */
 export function HeroCore({ placement }: { placement?: { position: Vec3; scale: number } }) {
+  const portrait = useTexture('/avatar.jpg', (texture) => {
+    texture.colorSpace = SRGBColorSpace;
+  });
   const { nodes } = useGLTF(HERO_CORE_URL, false, true);
   const level = useQualityLevel();
   const group = useRef<Group>(null);
@@ -111,9 +117,11 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
     g.scale.setScalar(scale);
     // The card sits behind the ring, so offset it outwards by the parallax it would
     // otherwise show; its bright core then lines up with the ring from the camera.
-    if (placement) card.current?.position.set(0, 0, -CARD_DEPTH);
-    else card.current?.position.set((x * CARD_DEPTH) / CAMERA_Z, (y * CARD_DEPTH) / CAMERA_Z, -CARD_DEPTH);
-    r.rotation.set(driftOffset(t, 12, 0.12, Math.PI / 2), driftOffset(t, 9, 0.22), 0);
+    if (placement && card.current) {
+      card.current.position.set(0, 0.7, -5.6);
+      card.current.visible = scrollState.station === 0 && scrollState.travel < 0.58;
+    } else card.current?.position.set((x * CARD_DEPTH) / CAMERA_Z, (y * CARD_DEPTH) / CAMERA_Z, -CARD_DEPTH);
+    r.rotation.set(driftOffset(t, 12, 0.035, Math.PI / 2), driftOffset(t, 9, 0.055), 0);
   });
 
   const glass = nodes.HeroCore_Glass;
@@ -124,8 +132,12 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
 
   return (
     <group ref={group}>
-      <GlowCard ref={card} size={narrow ? 3.6 : 3.2} />
+      <GlowCard ref={card} size={placement ? 11 : narrow ? 3.6 : 3.2} />
       <group ref={ring}>
+        <mesh>
+          <circleGeometry args={[0.342, 48]} />
+          <meshBasicMaterial map={portrait} toneMapped={false} />
+        </mesh>
         {/* Meshopt quantisation stores a scale and offset on each node, so keep the node transforms. */}
         <mesh geometry={glass.geometry} position={glass.position} quaternion={glass.quaternion} scale={glass.scale}>
           <Glass />

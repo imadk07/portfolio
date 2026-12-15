@@ -35,8 +35,8 @@ export const STOPS: readonly Stop[] = [
     position: [0, 1, 14],
     hotspot: [0, 3.5, 14], // position plus 2.5 in y
     camera: {
-      desktop: { position: [0, 1.3, 19.8], target: [-1.38, 0.92, 14], fov: 35 },
-      phone: { position: [0, 1.58, 25.07], target: [0, -1.73, 14.14], fov: 41 },
+      desktop: { position: [0, 1.3, 19.8], target: [-1.26, 1.12, 14], fov: 46 },
+      phone: { position: [0, 2, 24], target: [0, -2.05, 14], fov: 72 },
     },
     textSide: 'left',
   },

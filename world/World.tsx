@@ -1,11 +1,14 @@
 'use client';
 // The 3D stage: one fixed canvas behind the page, with the studio lighting, the stops, the scroll camera and the effects.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { scrollState } from './camera/scrollState';
+import { type Group } from 'three';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { quality } from './quality';
 import { QualityBridge } from './QualityBridge';
 import { Studio } from './Studio';
 import { Effects } from './Effects';
+import { Network } from './stops/input/Network';
 import { HeroCore } from './HeroCore';
 import { Backdrop } from './Backdrop';
 import { Placeholders } from './stops/Placeholders';
@@ -23,6 +26,23 @@ const DebugView = process.env.NODE_ENV === 'production' ? null : lazy(() => impo
 const RING_METRES = 1.6;
 const RING_PLACEMENT = { position: STOPS[0]!.position, scale: RING_METRES } as const;
 
+// Keep distant stops and their DOM projections out of the opening portrait.
+function Journey({ markers, select }: { markers: boolean; select: (index: number) => void }) {
+  const group = useRef<Group>(null);
+  const [visible, setVisible] = useState(false);
+  useFrame(() => {
+    const show = scrollState.station > 0 || scrollState.travel > 0.56;
+    if (group.current) group.current.visible = show;
+    if (show !== visible) setVisible(show);
+  });
+  return (
+    <group ref={group}>
+      <Backdrop />
+      <Placeholders />
+      {visible && markers && <Hotspots select={select} />}
+    </group>
+  );
+}
 export default function World() {
   const [selected, select] = useState<number | null>(null);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -55,10 +75,9 @@ export default function World() {
           ) : (
             <StopCamera selected={selected} />
           )}
-          <Backdrop fog={!view} />
-          <Placeholders />
-          {!view && selected === null && <Hotspots select={select} />}
+          <Journey markers={!view && selected === null} select={select} />
           <Suspense fallback={null}>
+            <Network />
             <HeroCore placement={RING_PLACEMENT} />
           </Suspense>
           <Effects />

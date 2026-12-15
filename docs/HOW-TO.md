@@ -99,7 +99,7 @@ Fonts:
 Today there are two models, the hero core and a token, and no textures.
 
 1. Install Blender into `/Applications/Blender.app`. It is only needed for this guide.
-2. Run `npm run models:blender`. It runs `scripts/blender/hero_core.py` and `scripts/blender/token.py` headless, writes `build/hero_core.glb` and `build/token.glb`, and writes preview images to `docs/previews/`. Open the previews and check them. `scripts/blender/studio.py` is shared setup for the other two.
+2. Run `npm run models:blender`. It runs the ring, token and network scripts headless, writes their GLBs under `build/`, and writes preview images to `docs/previews/`. Open the previews and check them. `scripts/blender/studio.py` is shared setup for all three.
 3. Run `npm run models:optimize`. It compresses each file in `build/` with gltf-transform and writes it to `public/models/`.
 4. Run `npm run check:models`. It fails if a model is over 200 KB, the total is over 1 MB, a file is not compressed, or one carries a camera or a light.
 5. Run `npm run dev` and look at the hero.
@@ -107,9 +107,9 @@ Today there are two models, the hero core and a token, and no textures.
 
 ## 8. Rebuild one stop's Blender model
 
-Every stop's subject is modelled in Blender, with baked lighting. Today there are two scripts, one per model, and the `npm run models:*` scripts run them.
+Every stop's subject is modelled in Blender, with baked lighting. The Hero network exports as `input_network.glb`. The portrait uses `public/avatar.jpg`, and the `npm run models:*` scripts run them.
 
-1. Each model has its own script in `scripts/blender/`: `hero_core.py` and `token.py` today. As the world is built, each stop gets its own script there. `studio.py` is shared setup, not a model.
+1. Each model has its own script in `scripts/blender/`: `hero_core.py`, `token.py` and `world/network.py` today. As the world is built, each stop gets its own script there. `studio.py` is shared setup, not a model.
 2. Edit the script for the model you want to change. The numbers at the top of each script (sizes, bevels, colours) are the things to adjust.
 3. Run that one script headless, from the repository root:
 
