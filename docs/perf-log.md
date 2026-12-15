@@ -29,3 +29,7 @@ Headless Chromium with SwiftShader against the live dev server. Each sample coun
 ## Hero revision 2, 15 December 2026
 
 Chromium SwiftShader, static export, five-second requestAnimationFrame sample after a three-second warmup. Phone emulation at 360 × 780 with touch averaged 37.2 fps and ended at Medium. Desktop at 1280 × 800 averaged 25.3 fps and ended at Low. Physical GPU testing is pending. Low caps canvas DPR at 0.8 and uses an opaque ring. The network adds 39,832 bytes and four material batches. Initial JS is 178.6 KB gzip.
+
+## About revision 2
+
+Static Chromium export with SwiftShader, five seconds of animation frames after opening each of the four topics and closing the last with Escape. Touch emulation at 360 × 780 averaged 53.6 fps. Desktop at 1280 × 800 averaged 45.5 fps. The four named meshes total 76,500 bytes. Initial JS measured 179.3 KB gzip. Real-device performance remains unverified.

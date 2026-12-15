@@ -1,31 +1,27 @@
 # About
 
-I build AI systems and study what happens when people use them. I’m especially interested in the gap between the behaviour we test and the behaviour we actually get.
+I’m a self-taught engineer. I like following a problem all the way from the first experiment to the person who’ll use the result.
 
 ## Origins
 
-I’m self-taught. One question I keep coming back to is what happens after a prediction. What should someone do with it?
+I learned to build software by making small things and figuring out why they broke. With machine learning, I ran into a different puzzle. A program can run exactly as written and still give someone poor advice.
 
-Take a model that estimates whether equipment will fail. A missed failure can be expensive. So can sending someone to investigate every warning. Choosing where to trigger an alert means understanding both costs. That’s the kind of decision I like working through, because it connects a number on a screen to the person who has to act on it.
+That’s what keeps me interested. Once a model gives me a prediction, I want to know who needs it, how much time they have to act and what happens if it’s wrong.
 
 ## Experience
 
-I work on AI and automation, connecting models to the software people already use. That includes building agents that call tools, writing evaluations and working on the interfaces that carry information between systems.
+I work on automation and the connections between software systems. Sometimes that means giving an AI agent a tool it can call. Other times it means putting a predictive model behind an API so another application can use it.
 
-A tool call is a good example of where those pieces meet. An agent can give a plausible answer after a timeout, a retry or a switch to another tool. Reading the answer alone tells me very little about which route it took. I use execution traces to follow those decisions and look for gaps in the tests.
+For a maintenance project, I built a service that estimates the risk of failure. I also added a way to spot changes in the incoming data. That gives me a reason to check whether the model still fits the equipment it’s seeing.
 
 ## How I learn
 
-I like to write down what I expect to happen before I change anything. For a small agent, that meant writing the evaluation cases first. I could then run the same tasks after each change and look closely at the cases where the result moved.
+I start with a question I can test. When I built a local AI agent, I wrote down the tasks I wanted it to handle before writing the agent. Running the same tasks after each change made it easier to see where an apparent improvement came from.
 
-### A research question
-
-Are agents more likely to fail on paths that our tests never exercise? I compared the sequences of calls in real runs with those in the evaluation suite. The results were mixed. In one comparison, low coverage was a poor predictor of failure. In another, failures were concentrated on untested paths.
-
-That distinction changed how I think about coverage. A gap gives me a reason to investigate. I still need to inspect the run to understand what went wrong.
+I write up the surprises, too. In one study, I found that gaps in test coverage didn’t reliably predict failures. That result was worth keeping. It changed the question I wanted to ask next.
 
 ## Direction
 
-I want to build ML systems that people can keep evaluating after release. I’m interested in how to spot changes in incoming data, decide which failures deserve attention and tell whether a fix helped.
+I’m interested in what happens to a model after it goes live. A shift in the data could mean the world has changed, a sensor is failing or someone has changed how a value gets recorded. Each calls for a different response.
 
-One question I’d like to explore further is how to choose the next test to write. A common path can affect a lot of people, while a rare path might carry a much higher cost when it fails. I’d like to understand how to weigh those risks when there’s only time to investigate a few cases.
+One question I’d like to research is which changes deserve a person’s attention. I’d compare different ways of flagging problems and look at how quickly each one catches a real issue, alongside the time people spend chasing false alarms.

@@ -123,3 +123,16 @@ test('Hero keeps a readable portrait when the GPU context is lost', async ({ pag
   await expect(pulse).toBeHidden();
   await expectAllText(page);
 });
+
+test('About topics work without the 3D scene', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await page.goto('/#about');
+    for (const { title, paragraphs } of content.about) {
+      await page.getByText(title, { exact: true }).filter({ visible: true }).first().click();
+      await expect(page.getByText(paragraphs[0]!, { exact: true })).toBeVisible();
+    }
+  } finally {
+    await page.close();
+  }
+});

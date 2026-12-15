@@ -49,7 +49,7 @@ Short guides for the common changes. Each one lists the real files and commands.
 1. Open `content/profile.ts`. It holds all the page text that is not a project.
 2. Change a field:
    - `name`, `role` and `hook` are the hero.
-   - `about` is a list of paragraphs, one string each.
+   - `about` is four topics with a title and paragraphs. Each title matches a Blender object name. Edit the introductory paragraph in `introduction`.
    - `links` are the GitHub and email links in the link bar and the Contact section: `label` is `'GitHub'` or `'Email'`, `href` is the real link, `display` is the text people see.
    - `openTo` is the line in the Contact section.
    - `sections`, `ui` and `footer` are labels and small texts.
@@ -99,7 +99,7 @@ Fonts:
 Today there are two models, the hero core and a token, and no textures.
 
 1. Install Blender into `/Applications/Blender.app`. It is only needed for this guide.
-2. Run `npm run models:blender`. It runs the ring, token and network scripts headless, writes their GLBs under `build/`, and writes preview images to `docs/previews/`. Open the previews and check them. `scripts/blender/studio.py` is shared setup for all three.
+2. Run `npm run models:blender`. It runs the ring, token, network and cluster scripts headless, writes their GLBs under `build/`, and writes preview images to `docs/previews/`. Open the previews and check them. `scripts/blender/studio.py` is shared setup for all models.
 3. Run `npm run models:optimize`. It compresses each file in `build/` with gltf-transform and writes it to `public/models/`.
 4. Run `npm run check:models`. It fails if a model is over 200 KB, the total is over 1 MB, a file is not compressed, or one carries a camera or a light.
 5. Run `npm run dev` and look at the hero.
@@ -109,7 +109,7 @@ Today there are two models, the hero core and a token, and no textures.
 
 Every stop's subject is modelled in Blender, with baked lighting. The Hero network exports as `input_network.glb`. The portrait uses `public/avatar.jpg`, and the `npm run models:*` scripts run them.
 
-1. Each model has its own script in `scripts/blender/`: `hero_core.py`, `token.py` and `world/network.py` today. As the world is built, each stop gets its own script there. `studio.py` is shared setup, not a model.
+1. Each model has its own script in `scripts/blender/`: `hero_core.py`, `token.py` `world/network.py` and `world/clusters.py` today. As the world is built, each stop gets its own script there. `studio.py` is shared setup, not a model.
 2. Edit the script for the model you want to change. The numbers at the top of each script (sizes, bevels, colours) are the things to adjust.
 3. Run that one script headless, from the repository root:
 
