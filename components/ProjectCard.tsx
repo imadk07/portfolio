@@ -1,51 +1,26 @@
-// One project as a card: problem, approach, key decision, result, tags and the GitHub link.
-import { useId } from 'react';
 import { content } from '@/content/profile';
 import type { Project } from '@/lib/content/projects';
 
-const fields = content.ui.projectFields;
-
-export function ProjectCard({ project }: { project: Project }) {
-  const titleId = useId();
+export function ProjectCard({ project, index, count }: { project: Project; index: number; count: number }) {
   return (
-    <article aria-labelledby={titleId} className="rounded-(--radius-card) border border-line bg-surface p-6 md:p-8">
-      <header>
-        <h3 id={titleId} className="font-serif text-h3 text-text">
-          {project.title}
-        </h3>
-      </header>
-      <dl className="mt-6 space-y-5 md:grid md:grid-cols-[9rem_1fr] md:gap-x-6 md:gap-y-5 md:space-y-0">
-        <dt className="font-sans text-small text-text-secondary">{fields.problem}</dt>
-        <dd className="text-body text-text">{project.problem}</dd>
-        <dt className="font-sans text-small text-text-secondary">{fields.approach}</dt>
-        <dd className="text-body text-text">{project.approach}</dd>
-        <dt className="font-sans text-small text-text-secondary">{fields.decision}</dt>
-        <dd className="border-l-2 border-signal pl-4 text-body text-text">
-          <p>{project.decision}</p>
-          <p className="mt-2 text-text-secondary">{project.decisionWhy}</p>
-        </dd>
-        {project.result ? (
-          <>
-            <dt className="font-sans text-small text-text-secondary">{fields.result}</dt>
-            <dd className="text-body text-text">{project.result}</dd>
-          </>
-        ) : null}
-      </dl>
-      <ul className="mt-6 flex flex-wrap gap-2 font-sans text-small">
-        {project.tags.map((tag) => (
-          <li key={tag} className="rounded-full border border-line px-3 py-1 text-text-secondary">
-            {tag}
-          </li>
-        ))}
-      </ul>
-      {project.github ? (
+    <article className="project-entry" id={project.slug}>
+      <div>
+        <div className="flex items-center gap-4 font-mono text-small text-text-secondary">
+          <span className="text-link">{String(index + 1).padStart(2, '0')}</span>
+          <span className="h-px w-16 bg-line" />
+          {String(count).padStart(2, '0')}
+        </div>
+        <h3 className="mt-5 font-serif text-h2 text-text">{project.title}</h3>
+        <p className="mt-4 text-lead text-text">{project.summary}</p>
+        <p className="mt-5 text-small text-text-secondary">{project.tags.join('  /  ')}</p>
         <a
-          href={project.github}
-          className="mt-6 inline-flex min-h-11 items-center font-sans text-small text-link underline underline-offset-4 transition-colors duration-(--dur-fast) hover:text-text"
+          className="mt-5 inline-flex min-h-11 items-center text-link underline underline-offset-4"
+          href={'/projects/' + project.slug + '/'}
         >
-          {content.ui.projectGithub} <span className="sr-only">{project.title}</span>
+          {content.ui.caseStudy}
+          <span className="sr-only"> {project.title}</span>
         </a>
-      ) : null}
+      </div>
     </article>
   );
 }

@@ -12,19 +12,18 @@ type Content = {
   links: readonly Link[];
   openTo: string;
   sections: { about: string; projects: string; stack: string; contact: string };
-  stops: Record<'input' | 'embedding' | 'traces' | 'loss' | 'tools' | 'output', string>;
+  stops: Record<'input' | 'embedding' | 'loss' | 'tools' | 'output', string>;
   captions: { network: string; lossLandscape: string; stack: string };
   footer: { built: string; sourceLabel: string; sourceHref: string };
   ui: {
     navLabel: string;
-    pulse: string;
-    closeMap: string;
     inspect: string;
     close: string;
     stopsLabel: string;
     homeLabel: string;
     projectFields: { problem: string; approach: string; decision: string; result: string };
     projectGithub: string;
+    caseStudy: string;
   };
 };
 
@@ -37,7 +36,7 @@ export const content = {
   },
   name: 'Imad',
   role: 'Applied ML and AI engineer',
-  hook: 'I build prediction services and AI agents, then measure how they perform in production.',
+  hook: 'I turn data into working software, from the first experiment to the systems that run it.',
   scrollCue: 'Scroll to the work',
   introduction:
     'My background spans mathematics, data science and software engineering. I start with the decision someone needs to make and work back to the data and software it takes to support it.',
@@ -52,22 +51,22 @@ export const content = {
     {
       title: 'Experience',
       paragraphs: [
-        'My work spans data cleaning and processing, predictive modelling and the APIs that connect models to other software. When I clean a dataset, I look for information I might accidentally erase. A missing reading, for instance, could be the first sign of a sensor fault.',
-        'For a maintenance service, I weighed the cost of an unnecessary inspection against the cost of missing a fault. That trade-off shaped when the service should raise an alert.',
+        'My work spans data science, machine learning and software engineering. I clean and process data, build models and design the interfaces that let other people use them.',
+        'I look at the whole system when deciding what to improve. Sometimes a better model matters most. Other times, the biggest gain comes from collecting better data or making a result easier to interpret.',
       ],
     },
     {
       title: 'How I learn',
       paragraphs: [
-        'I start with a question I can test. When I built a local AI agent, I wrote down the tasks I wanted it to handle before writing the agent. Running the same tasks after each change made it easier to see where an apparent improvement came from.',
-        'I also write up results that challenge my assumptions. In one study, gaps in test coverage were a poor predictor of failure. In another, failures clustered in those gaps. Now I use coverage to decide where to investigate and inspect the individual runs to understand what happened.',
+        'I learn by trying to reproduce an idea. I read the paper, build the smallest version I can test and compare it with a simpler approach.',
+        'When a result surprises me, I keep a record of what changed and what stayed fixed. Revisiting those notes often gives me a better research question.',
       ],
     },
     {
       title: 'Direction',
       paragraphs: [
-        'I’m interested in what happens to a model after it goes live. A shift in the data could mean the world has changed, a sensor is failing or someone has changed how a value gets recorded. Each calls for a different response.',
-        'One question I’d like to research is which changes deserve a person’s attention. I’d compare different ways of flagging problems and look at how quickly each one catches a real issue, alongside the time people spend chasing false alarms.',
+        'I’m drawn to the boundary between research and engineering. I want to understand which results hold up when the assumptions behind an experiment change.',
+        'I’m especially interested in how people work with uncertainty. What should a system explain, and when should it leave a decision to a person?',
       ],
     },
   ],
@@ -78,24 +77,18 @@ export const content = {
   openTo:
     'I’m open to applied ML and AI engineering roles. If you’re building a system that people will rely on, I’d like to hear about the decisions it needs to support.',
   sections: { about: 'About', projects: 'Projects', stack: 'Stack', contact: 'Contact' },
-  // The six stops of the world, in camera order. Shown in the Stops list and used as hotspot names.
+  // The five stops of the world, in camera order. Shown in the Stops list and used as hotspot names.
   stops: {
     input: 'Home',
     embedding: 'About',
-    traces: 'Featured project',
-    loss: 'More projects',
+    loss: 'Projects',
     tools: 'Stack',
     output: 'Contact',
   },
-  // Out of date under D29 (no ML runs in the browser). These are not rendered anywhere today,
-  // must not be shown or shipped as they are, and will be replaced by each stop's branch with
-  // plain descriptive copy for Imad to approve.
   captions: {
-    network:
-      'A small neural network trained to tell two shapes apart. Your pointer is its input: watch each layer light up as it decides.',
-    lossLandscape:
-      'Training is walking downhill on the error. Drop a ball, then raise the learning rate to see it overshoot.',
-    stack: "Each tool links to the ones it's used with most. Drag one and let go.",
+    network: 'The layers light up in sequence as you enter the portfolio.',
+    lossLandscape: 'Scroll to follow the ball downhill. Each ring marks a project.',
+    stack: 'The tools I use across data, modelling and software engineering.',
   },
   footer: {
     built: 'Built with Next.js and Three.js.',
@@ -104,8 +97,6 @@ export const content = {
   },
   ui: {
     navLabel: 'Site links',
-    pulse: 'Explore the network',
-    closeMap: 'Close map',
     inspect: 'Explore',
     close: 'Close',
     stopsLabel: 'Stops',
@@ -117,5 +108,6 @@ export const content = {
       result: 'Result',
     },
     projectGithub: 'Project on GitHub',
+    caseStudy: 'Read case study',
   },
 } satisfies Content;

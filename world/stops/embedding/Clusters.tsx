@@ -106,17 +106,17 @@ export function Clusters() {
     const root = group.current;
     if (!root || !(camera instanceof PerspectiveCamera)) return;
     const { station, travel } = scrollState;
+    const phone = size.width < PHONE_WIDTH;
     const blend =
       station === 0
-        ? MathUtils.smoothstep(travel, 0.68, 1)
+        ? MathUtils.smoothstep(travel, phone ? 0.68 : 0.42, phone ? 1 : 0.68)
         : station === 1
-          ? 1 - MathUtils.smoothstep(travel, 0, 0.32)
+          ? 1 - MathUtils.smoothstep(travel, phone ? 0 : 0.33, phone ? 0.32 : 0.6)
           : 0;
-    const phone = size.width < PHONE_WIDTH;
     const section = document.getElementById('about')!;
     const top = blend > 0.99 ? section.getBoundingClientRect().top : Infinity;
     const inspect = !!section.closest('[data-inspect]');
-    const show = blend > 0.99 && !inspect && top >= (phone ? -24 : -size.height * 0.6) && top < 12;
+    const show = blend > 0.99 && !inspect && (!phone || (top >= -24 && top < 12));
     const height = 2 * home.distanceTo(camera.position) * Math.tan(MathUtils.degToRad(camera.fov / 2));
     const width = height * camera.aspect;
     const fit = inspect

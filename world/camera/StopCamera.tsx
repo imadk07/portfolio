@@ -1,3 +1,4 @@
+import { bend, elevation, run, descent } from '../stops/loss/path';
 // The scroll camera: holds at each stop and flies the travel paths between them, damped, with a slow hold drift
 // and, on desktop, a few degrees of pointer parallax about the target. Replaces the fixed starting camera.
 import { useMemo, useRef } from 'react';
@@ -46,7 +47,7 @@ function inspectionAt(index: number, phone: boolean) {
   const shot = phone ? stop.camera.phone : stop.camera.desktop;
   return {
     ...shot,
-    target: index === 5 ? ([0, 1, 0] as const) : stop.position,
+    target: stop.id === 'output' ? ([0, 1, 0] as const) : stop.position,
     fov: phone ? shot.fov + 10 : shot.fov * 0.86,
   };
 }
@@ -55,27 +56,49 @@ export function StopCamera({ selected }: { selected: number | null }) {
   const phone = useThree((s) => s.size.width < PHONE_WIDTH);
   const rigRef = useRef<ReturnType<typeof createRig>>(null);
 
+  const projects = useMemo(() => Array.from(document.querySelectorAll<HTMLElement>('#projects article')), []);
   const inspection = useMemo(() => (selected === null ? null : inspectionAt(selected, phone)), [selected, phone]);
   useFrame(({ camera, clock }, delta) => {
     const goal = inspection ?? cameraAt(scrollState.station, scrollState.travel, phone);
+    const { station, travel } = scrollState;
+    const weight =
+      station === 1
+        ? MathUtils.smoothstep(travel, 0.55, 1)
+        : station === 2
+          ? 1 - MathUtils.smoothstep(travel, 0, 0.55)
+          : 0;
+    descent.count = projects.length;
+    if (weight > 0 && projects.length > 1) {
+      const first = projects[0]!.getBoundingClientRect();
+      const last = projects[projects.length - 1]!.getBoundingClientRect();
+      const start = first.top + first.height / 2;
+      const end = last.top + last.height / 2;
+      const t = MathUtils.clamp((innerHeight / 2 - start) / Math.max(1, end - start), 0, 1);
+      descent.progress = MathUtils.damp(descent.progress, t, 6, delta);
+    } else descent.progress = station > 2 ? 1 : 0;
+    const x = run * (descent.progress - 0.5);
+    const follow = inspection ? 0 : weight;
+    const dx = (x + 4) * follow,
+      dy = elevation(x) * follow,
+      dz = bend(x) * follow;
     let rig = rigRef.current;
     if (!rig) {
       // Start exactly on the goal, so the first frame shows the stop rather than flying in from the origin.
       rig = rigRef.current = createRig();
-      rig.position.set(...goal.position);
-      rig.target.set(...goal.target);
+      rig.position.set(goal.position[0] + dx, goal.position[1] + dy, goal.position[2] + dz);
+      rig.target.set(goal.target[0] + dx, goal.target[1] + dy, goal.target[2] + dz);
       rig.fov = goal.fov;
     }
     const damp = (from: number, to: number): number => MathUtils.damp(from, to, LAMBDA, delta);
     rig.position.set(
-      damp(rig.position.x, goal.position[0]),
-      damp(rig.position.y, goal.position[1]),
-      damp(rig.position.z, goal.position[2]),
+      damp(rig.position.x, goal.position[0] + dx),
+      damp(rig.position.y, goal.position[1] + dy),
+      damp(rig.position.z, goal.position[2] + dz),
     );
     rig.target.set(
-      damp(rig.target.x, goal.target[0]),
-      damp(rig.target.y, goal.target[1]),
-      damp(rig.target.z, goal.target[2]),
+      damp(rig.target.x, goal.target[0] + dx),
+      damp(rig.target.y, goal.target[1] + dy),
+      damp(rig.target.z, goal.target[2] + dz),
     );
     rig.fov = damp(rig.fov, goal.fov);
 

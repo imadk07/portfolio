@@ -56,24 +56,7 @@ export function Network() {
   const age = useRef(0);
   const pulse = useRef(0);
   useEffect(() => {
-    const trigger = () => {
-      pulse.current = 0;
-    };
-    const inspectPulse = (event: MouseEvent) => {
-      if (
-        scrollState.station === 0 &&
-        document.querySelector('main[data-inspect]') &&
-        event.target instanceof Element &&
-        !event.target.closest('button,a,nav,header')
-      )
-        trigger();
-    };
-    window.addEventListener('click', inspectPulse);
-    const button = document.querySelector('.pulse-network');
-    button?.addEventListener('click', trigger);
     return () => {
-      window.removeEventListener('click', inspectPulse);
-      button?.removeEventListener('click', trigger);
       state.materials.forEach((m) => m.dispose());
     };
   }, [state]);

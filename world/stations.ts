@@ -1,6 +1,6 @@
 // The world's layout as plain numbers: stops, the data stream, camera keyframes, travel waypoints and hotspots (DESIGN 5.0).
 // Metres; x is east, z is south, y is up. Values are tuned by eye in Task 4. Checked once at module load.
-export type StopId = 'input' | 'embedding' | 'traces' | 'loss' | 'tools' | 'output';
+export type StopId = 'input' | 'embedding' | 'loss' | 'tools' | 'output';
 export type Vec3 = readonly [number, number, number];
 export interface Keyframe {
   position: Vec3;
@@ -52,24 +52,13 @@ export const STOPS: readonly Stop[] = [
     textSide: 'right',
   },
   {
-    id: 'traces',
-    anchor: 'projects',
-    position: [-10, 5, -10],
-    hotspot: [-10, 7.5, -10],
-    camera: {
-      desktop: { position: [-2.02, 9.01, 7.1], target: [-13.72, 4.99, -8.26], fov: 35 },
-      phone: { position: [0.12, 10.09, 11.71], target: [-9.56, 6.03, -10.45], fov: 41 },
-    },
-    textSide: 'left',
-  },
-  {
     id: 'loss',
-    anchor: 'loss-landscape',
+    anchor: 'projects',
     position: [4, -3, -13],
     hotspot: [4, -0.5, -13],
     camera: {
-      desktop: { position: [4, 7.33, 8.31], target: [10.48, -3.52, -13.27], fov: 40 },
-      phone: { position: [4, 12.55, 15.66], target: [4, -1.94, -14.19], fov: 46 },
+      desktop: { position: [2, 1.8, -6], target: [2, -3, -13], fov: 40 },
+      phone: { position: [0, 1, -7], target: [0, -5.5, -13], fov: 49 },
     },
     textSide: 'right',
   },
@@ -118,8 +107,7 @@ export const TRAVELS: readonly Travel[] = [
       [-10, 2, 4],
     ],
   }, // rising over the ring, banking left
-  { from: 'embedding', to: 'traces', via: [[-3.2, 7.5, 8.6]], targetVia: [[-12.69, 3.61, -4.04]] }, // a crane up, the clusters falling away
-  { from: 'traces', to: 'loss', via: [[1, 5.5, 5.5]], targetVia: [[-1.62, 0.74, -10.77]] }, // a dive along a track, east under the trace graph
+  { from: 'embedding', to: 'loss', via: [[-6, 5, 0]], targetVia: [[-7, 1, -8]] },
   { from: 'loss', to: 'tools', via: [[4.5, 8, 4]], targetVia: [[11.93, -0.19, -9.5]] }, // a rising orbit round to the constellation
   { from: 'tools', to: 'output', via: [[1.5, 15, 16]], targetVia: [[-1.02, 1.11, -1.31]] }, // a pull back and up over the whole loop
 ];
@@ -132,35 +120,25 @@ export const STREAM: readonly Vec3[] = [
   [-13, 3.5, -3],
   [-10, 5, -10],
   [-3, 2, -13],
-  [4, -2.5, -13],
+  [4, -4.8, -13],
   [11, 0, -9],
   [14, 3, -2],
   [9, 2, 8],
   [3, 1, 13],
 ];
 
-// The loss stop's grey placeholder: a fixed two-valley height function, no ML (D29). Coordinates are local to the loss stop.
-export const LOSS_PLACEHOLDER = {
-  valleys: [
-    { depth: 2.2, x: -2.5, z: 0, width: 6 }, // deep valley: depth below the plane, centre x and z, spread
-    { depth: 1.6, x: 3, z: -1, width: 4 }, // shallow valley: depth, centre x and z, spread
-  ],
-  size: [12, 8], // plane width (x) and depth (z) in metres
-  segments: [48, 32], // grid segments across x and z
-} as const;
-
 export function keyframe(stop: Stop, phone: boolean): Keyframe {
   return phone ? stop.camera.phone : stop.camera.desktop;
 }
 
-const IDS: readonly StopId[] = ['input', 'embedding', 'traces', 'loss', 'tools', 'output'];
+const IDS: readonly StopId[] = ['input', 'embedding', 'loss', 'tools', 'output'];
 
 function validate(): void {
   const fail = (what: string): never => {
     throw new Error(`stations.ts: ${what}`);
   };
-  if (STOPS.length !== 6) fail(`expected 6 stops, found ${STOPS.length}`);
-  if (TRAVELS.length !== 5) fail(`expected 5 travels, found ${TRAVELS.length}`);
+  if (STOPS.length !== IDS.length) fail(`expected 5 stops, found ${STOPS.length}`);
+  if (TRAVELS.length !== IDS.length - 1) fail(`expected 4 travels, found ${TRAVELS.length}`);
   if (STREAM.length < 4) fail(`expected at least 4 stream points, found ${STREAM.length}`);
   STOPS.forEach((stop, i) => {
     if (stop.id !== IDS[i]) fail(`stop ${i} should be "${IDS[i]}", found "${stop.id}"`);
@@ -182,8 +160,6 @@ function validate(): void {
   for (const travel of TRAVELS)
     finite(`travel ${travel.from} to ${travel.to}`, [...travel.via.flat(), ...travel.targetVia.flat()]);
   for (const point of STREAM) finite('stream', point);
-  LOSS_PLACEHOLDER.valleys.forEach((v) => finite('LOSS_PLACEHOLDER valley', [v.depth, v.x, v.z, v.width]));
-  finite('LOSS_PLACEHOLDER size and segments', [...LOSS_PLACEHOLDER.size, ...LOSS_PLACEHOLDER.segments]);
 }
 
 validate();

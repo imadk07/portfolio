@@ -10,18 +10,18 @@ That’s what keeps me interested. Once a model gives me a prediction, I want to
 
 ## Experience
 
-My work spans data cleaning and processing, predictive modelling and the APIs that connect models to other software. When I clean a dataset, I look for information I might accidentally erase. A missing reading, for instance, could be the first sign of a sensor fault.
+My work spans data science, machine learning and software engineering. I clean and process data, build models and design the interfaces that let other people use them.
 
-For a maintenance service, I weighed the cost of an unnecessary inspection against the cost of missing a fault. That trade-off shaped when the service should raise an alert.
+I look at the whole system when deciding what to improve. Sometimes a better model matters most. Other times, the biggest gain comes from collecting better data or making a result easier to interpret.
 
 ## How I learn
 
-I start with a question I can test. When I built a local AI agent, I wrote down the tasks I wanted it to handle before writing the agent. Running the same tasks after each change made it easier to see where an apparent improvement came from.
+I learn by trying to reproduce an idea. I read the paper, build the smallest version I can test and compare it with a simpler approach.
 
-I also write up results that challenge my assumptions. In one study, gaps in test coverage were a poor predictor of failure. In another, failures clustered in those gaps. Now I use coverage to decide where to investigate and inspect the individual runs to understand what happened.
+When a result surprises me, I keep a record of what changed and what stayed fixed. Revisiting those notes often gives me a better research question.
 
 ## Direction
 
-I’m interested in what happens to a model after it goes live. A shift in the data could mean the world has changed, a sensor is failing or someone has changed how a value gets recorded. Each calls for a different response.
+I’m drawn to the boundary between research and engineering. I want to understand which results hold up when the assumptions behind an experiment change.
 
-One question I’d like to research is which changes deserve a person’s attention. I’d compare different ways of flagging problems and look at how quickly each one catches a real issue, alongside the time people spend chasing false alarms.
+I’m especially interested in how people work with uncertainty. What should a system explain, and when should it leave a decision to a person?

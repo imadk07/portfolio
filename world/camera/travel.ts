@@ -131,6 +131,7 @@ export function attachWorldScroll(win: Window = window): () => void {
   win.addEventListener('keydown', onKey);
   ScrollTrigger.refresh();
   // The browser may have resolved a fragment before the spacers expanded.
+  if (location.hash === '#loss-landscape') history.replaceState(null, '', '#projects');
   const destination = STOPS.find((stop) => location.hash === '#' + stop.anchor);
   if (destination)
     win.scrollTo(0, win.document.getElementById(destination.anchor)!.getBoundingClientRect().top + win.scrollY);

@@ -9,30 +9,30 @@
     "name": "Data Science",
     "mark": "DS",
     "question": "What does a missing value mean?",
-    "detail": "Before cleaning a dataset, I want to know how it was collected. A missing measurement might mean a sensor stopped reporting. Filling that gap with an average could erase the first sign of a fault."
+    "detail": "Before cleaning data, I look at how it was collected. A gap can carry information of its own. I check for patterns in what’s missing before I decide how to handle it."
   },
   {
     "name": "Machine Learning",
     "mark": "ML",
     "question": "Where should a prediction trigger action?",
-    "detail": "In predictive maintenance, a missed fault and a false alarm carry different costs. I use that difference to choose an alert threshold and check how the decision changes under different assumptions."
+    "detail": "I compare the consequences of acting too early and acting too late. Those costs help me choose a threshold and test how sensitive it is to changing assumptions."
   },
   {
     "name": "AI Engineering",
     "mark": "AI",
     "question": "How do I know a change helped?",
-    "detail": "For a tool-using agent, I define a set of tasks before changing the model. Then I compare the actions it took on each task. A higher overall score can hide a regression in one important workflow."
+    "detail": "I define the behaviour I want to improve and choose examples that test it. Then I examine individual failures alongside the overall score."
   },
   {
     "name": "Software Engineering",
     "mark": "{}",
     "question": "What can another application rely on?",
-    "detail": "When I put a model behind an API, I think about the contract from the caller’s side. Which inputs are required? How can the caller distinguish an invalid request from a valid low-risk prediction?"
+    "detail": "I design interfaces from the caller’s perspective. I want inputs, outputs and failure modes to be clear enough that another engineer can build on them."
   },
   {
     "name": "ML Systems",
     "mark": "Δ",
     "question": "What should I investigate when the data shifts?",
-    "detail": "I compare incoming measurements with the data a model learned from. If a distribution changes, I want to separate a change in the underlying process from a change in how the data was recorded."
+    "detail": "I compare incoming data with the data used for training. When distributions shift, I check for changes in collection and processing before deciding whether to retrain."
   }
 ]

@@ -94,7 +94,7 @@ test('stop navigation and changing motion preferences', async ({ page }) => {
   await page.goto('/#contact');
   await expect(page.locator('html')).toHaveAttribute('data-world', 'on', { timeout: 20000 });
   const links = page.getByRole('navigation', { name: content.ui.stopsLabel }).getByRole('link');
-  await expect(links).toHaveCount(6);
+  await expect(links).toHaveCount(5);
   await expect(links.last()).toHaveAttribute('aria-current', 'location');
   const explore = page.locator('.inspect-stop');
   const position = await page.evaluate(() => scrollY);
@@ -107,20 +107,17 @@ test('stop navigation and changing motion preferences', async ({ page }) => {
   await expect(page.locator('#hero')).toBeInViewport();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('canvas')).toHaveCount(0);
-  await expect(page.locator('.stop-still')).toHaveCount(6);
+  await expect(page.locator('.stop-still')).toHaveCount(5);
   await expect(page.locator('.stop-still img').first()).toBeVisible();
 });
 
 test('Hero keeps a readable portrait when the GPU context is lost', async ({ page }) => {
   await page.goto('/');
-  const pulse = page.locator('.pulse-network');
-  await expect(pulse).toBeVisible({ timeout: 20000 });
-  await pulse.focus();
-  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'on', { timeout: 20000 });
   await page.locator('canvas').dispatchEvent('webglcontextlost');
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.locator('#hero .stop-still img')).toBeVisible();
-  await expect(pulse).toBeHidden();
+
   await expectAllText(page);
 });
 
@@ -137,21 +134,20 @@ test('About topics work without the 3D scene', async ({ browser }) => {
   }
 });
 
-test('the network opens a route to the six Experience disciplines', async ({ page }) => {
+test('the project landscape and About topics share a five-stop journey', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto('/');
-  const trigger = page.locator('.pulse-network');
-  await trigger.click();
-  const routes = page.locator('#network-routes a');
-  await expect(routes).toHaveCount(5);
-  await page.keyboard.press('Escape');
-  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-  await trigger.press('Enter');
-  await routes.first().click();
-  await expect(page).toHaveURL(/#about$/);
+  await page.goto('/#about');
   await page.locator('.cluster-targets button').nth(1).click();
-  const choices = page.locator('.disciplines summary');
-  await expect(choices).toHaveCount(6);
-  await choices.filter({ hasText: 'AI Engineering' }).click();
+  await expect(page.locator('.disciplines summary')).toHaveCount(6);
+  await page.locator('.disciplines summary').nth(3).click();
   await expect(page.locator('.disciplines details[open] strong')).toBeVisible();
+  await expect(page.locator('#projects article')).toHaveCount(3);
+  await expect(page.locator('#projects a')).toHaveCount(3);
+  await expect(page.locator('#loss-landscape,.network-map')).toHaveCount(0);
+});
+
+test('the former landscape link reaches the shared projects section', async ({ page }) => {
+  await page.goto('/#loss-landscape');
+  await expect(page).toHaveURL(/#projects$/, { timeout: 45000 });
+  await expect(page.locator('#projects')).toBeInViewport();
 });

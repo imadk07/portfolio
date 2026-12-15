@@ -22,9 +22,9 @@ export default function HomePage() {
         <About />
         <Travel index={1} />
         <Projects />
-        <Travel index={3} />
+        <Travel index={2} />
         <Stack />
-        <Travel index={4} />
+        <Travel index={3} />
         <Contact />
       </main>
     </>

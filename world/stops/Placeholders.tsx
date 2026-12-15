@@ -2,8 +2,8 @@
 
 import { Suspense } from 'react';
 import { Clusters } from './embedding/Clusters';
-import { TracesPlaceholder } from './traces/Placeholder';
-import { LossPlaceholder } from './loss/Placeholder';
+
+import { Landscape } from './loss/Landscape';
 import { ToolsPlaceholder } from './tools/Placeholder';
 
 export function Placeholders() {
@@ -12,8 +12,8 @@ export function Placeholders() {
       <Suspense fallback={null}>
         <Clusters />
       </Suspense>
-      <TracesPlaceholder />
-      <LossPlaceholder />
+
+      <Landscape />
       <ToolsPlaceholder />
     </>
   );

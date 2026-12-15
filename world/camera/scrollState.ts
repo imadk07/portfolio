@@ -1,13 +1,13 @@
 // Where the page is scrolled, for the camera: a plain mutable object read inside `useFrame` (DESIGN 7.3).
 // Never replaced and never React state: world/camera/travel.ts writes it through `writeScroll`.
 
-/** The last stop index (camera order, 0 to 5). */
-export const LAST_STATION = 5;
+/** The last stop index (camera order, 0 to 4). */
+export const LAST_STATION = 4;
 
 export const scrollState: { page: number; station: number; travel: number } = {
   /** 0 at the top of the page, 1 at the bottom. */
   page: 0,
-  /** Index of the last stop whose anchor has passed the viewport top, 0 to 5. */
+  /** Index of the last stop whose anchor has passed the viewport top, 0 to 4. */
   station: 0,
   /** 0 to 1 inside the travel after `station`; 0 while holding at the stop. */
   travel: 0,
