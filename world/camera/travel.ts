@@ -55,10 +55,15 @@ export function cameraAt(station: number, travel: number, phone: boolean): Keyfr
   if (travel <= 0 || !paths) return from;
   // Eased, so the camera leaves and reaches each stop gently and moves most while the empty spacer fills the screen.
   const u = MathUtils.smoothstep(travel, 0, 1);
-  paths.position.getPointAt(u, point).toArray(position);
-  // Follow the network before turning towards the distant clusters.
-  const aim = station === 0 ? u * u : u;
-  paths.target.getPointAt(aim, point).toArray(target);
+  // Pair the first flight's gaze with each waypoint so the camera clears the
+  // upper neurons before it descends. Other flights use arc-length sampling.
+  if (station === 0) {
+    paths.position.getPoint(u, point).toArray(position);
+    paths.target.getPoint(u, point).toArray(target);
+  } else {
+    paths.position.getPointAt(u, point).toArray(position);
+    paths.target.getPointAt(u, point).toArray(target);
+  }
   goal.fov = MathUtils.lerp(from.fov, keyframe(STOPS[station + 1]!, phone).fov, u);
   return goal;
 }

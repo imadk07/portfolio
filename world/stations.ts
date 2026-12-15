@@ -46,8 +46,8 @@ export const STOPS: readonly Stop[] = [
     position: [-13, 2, 4],
     hotspot: [-13, 4.5, 4],
     camera: {
-      desktop: { position: [1.02, 4.63, 9.1], target: [-11.65, 2.22, 0.18], fov: 40 },
-      phone: { position: [4.24, 5.23, 10.27], target: [-13.17, 2.96, 3.96], fov: 46 },
+      desktop: { position: [-2.2, 4.3, 8.3], target: [-11.85, 2.15, 0.86], fov: 40 },
+      phone: { position: [-2.2, 5.2, 10.8], target: [-13, -0.7, 4], fov: 55 },
     },
     textSide: 'right',
   },
@@ -104,18 +104,21 @@ export const TRAVELS: readonly Travel[] = [
     to: 'embedding',
     via: [
       [2.6, 7.8, 16],
-      [2, 7, 11],
+      [2.3, 11.4, 15],
+      [-3.6, 6.1, 9.6],
     ],
     phoneVia: [
       [2, 13, 19],
-      [2, 11, 12],
+      [1.8, 14, 17],
+      [-3.6, 7.9, 10.4],
     ],
     targetVia: [
       [0, 1, 10],
-      [-2, 1, 7],
+      [-0.35, 1.8, 9.7],
+      [-10, 2, 4],
     ],
   }, // rising over the ring, banking left
-  { from: 'embedding', to: 'traces', via: [[0.5, 7.5, 8.6]], targetVia: [[-12.69, 3.61, -4.04]] }, // a crane up, the clusters falling away
+  { from: 'embedding', to: 'traces', via: [[-3.2, 7.5, 8.6]], targetVia: [[-12.69, 3.61, -4.04]] }, // a crane up, the clusters falling away
   { from: 'traces', to: 'loss', via: [[1, 5.5, 5.5]], targetVia: [[-1.62, 0.74, -10.77]] }, // a dive along a track, east under the trace graph
   { from: 'loss', to: 'tools', via: [[4.5, 8, 4]], targetVia: [[11.93, -0.19, -9.5]] }, // a rising orbit round to the constellation
   { from: 'tools', to: 'output', via: [[1.5, 15, 16]], targetVia: [[-1.02, 1.11, -1.31]] }, // a pull back and up over the whole loop

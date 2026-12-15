@@ -40,13 +40,7 @@ function inspectionAt(index: number, phone: boolean) {
     return { position: [5.6, 11.4, 19.6] as const, target: [0, 2.4, 9.9] as const, fov: 46 };
   }
   if (index === 0) {
-    // Copy the shared travel scratch vectors before scroll resumes.
-    const reveal = cameraAt(0, 0.48, phone);
-    return {
-      position: [...reveal.position] as const,
-      target: [...reveal.target] as const,
-      fov: reveal.fov + 5,
-    };
+    return { position: [2, 13, 19] as const, target: [0, 1.9, 10] as const, fov: 65 };
   }
   const stop = STOPS[index]!;
   const shot = phone ? stop.camera.phone : stop.camera.desktop;

@@ -197,3 +197,10 @@ html[data-world] .pulse-network {
     height: calc(36svh - 4rem);
   }
 }
+
+@media (max-width: 767px) {
+  html[data-world='on'] main > section#about {
+    padding-top: 48svh;
+    background: linear-gradient(transparent 32svh, var(--scrim) 47svh);
+  }
+}
