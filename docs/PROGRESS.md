@@ -6,7 +6,7 @@
 
 Phase 1 approved. Pause at the Hero render review before changing the site. Run Blender 5.2 headless with `--factory-startup --python scripts/blender/world/network.py`. Review `docs/previews/input-*.png`. The study uses opaque polished neurons and static signal paths. The portrait is a preview proxy.
 
-The Meshopt trial measured 45,888 bytes, 8,456 triangles, four primitives and zero network textures. Keep test exports outside public. After approval, compare frame times, memory, repeated navigation and WebGL fallback against Phase 1 before enabling pulses. Check the phone text offset against the taller composition. Follow [the visitor-order roadmap](PLAN.md#7-order-of-work).
+The Meshopt trial measured 39,832 bytes, 7,086 triangles, four primitives and zero network textures. Keep test exports outside public. After approval, compare frame times, memory, repeated navigation and WebGL fallback against Phase 1 before enabling pulses. Check the phone text offset against the taller composition. Follow [the visitor-order roadmap](PLAN.md#7-order-of-work).
 
 ## Current state
 
