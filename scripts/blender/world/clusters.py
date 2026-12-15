@@ -64,8 +64,8 @@ def origins():
     bead((0,0,0),0.42,detail=3)
     orbit(1.09,0.3,-0.42)
     orbit(0.88,0.62,0.88)
-    for i in range(80):
-        z = (i+0.5)/40-1
+    for i in range(56):
+        z = (i+0.5)/28-1
         r = math.sqrt(1-z*z)
         bead(Vector((r*math.cos(i*2.4),r*math.sin(i*2.4),z))*0.64,rng.uniform(0.018,0.05))
 
@@ -80,7 +80,9 @@ def systems():
                 if (x,y,z) in [(0,0,2),(2,0,1),(2,2,0)]:
                     continue
                 verts = bmesh.ops.create_cube(mesh,size=0.34)["verts"]
-                for v in verts:
+                edges = {edge for vert in verts for edge in vert.link_edges}
+                result = bmesh.ops.bevel(mesh, geom=verts+list(edges), offset=0.026, segments=1, affect='EDGES')
+                for v in result["verts"]:
                     v.co = rotation @ (v.co+point)
                 for axis in range(3):
                     if point[axis]<0.48:
@@ -98,7 +100,7 @@ def learning():
             p = Vector((1.02*(2*t-1),0.43*math.cos(a),0.43*math.sin(a)+0.34*(2*t-1)))
             path.append(p)
             if i%3==0:
-                bead(p,0.09,detail=1)
+                bead(p,0.095,detail=2)
                 if side==0:
                     strand([p,Vector((p.x,-p.y,0.68*(2*t-1)-p.z))])
         strand(path,0.018)
@@ -123,7 +125,7 @@ objects = []
 for (name,center,color), build in zip(items,[origins,systems,learning,direction]):
     mesh = bmesh.new()
     build()
-    for i in range(64):
+    for i in range(44):
         a = rng.random()*tau
         r = rng.uniform(0.83,1.33)
         bead((r*math.cos(a),rng.uniform(-0.85,0.85),0.76*r*math.sin(a)),rng.uniform(0.009,0.035))
@@ -140,10 +142,14 @@ for (name,center,color), build in zip(items,[origins,systems,learning,direction]
         fine = face.area<0.014
         amount = 0.12+0.79*facing+0.32*edge
         if fine:
-            amount = 0.86
+            amount = 0.94
         for index in face.loop_indices:
+            # Silver chamfers catch the strip lights. Darker facets retain the cluster tint.
+            if name == "Experience" and fine:
+                colors.data[index].color = (0.76,0.81,1,1)
+                continue
             colors.data[index].color = (*[min(1,c*amount+(0 if fine else 0.39*facing**12)) for c in color],1)
-    mat = studio.principled(name, **{"Metallic":0.4,"Roughness":0.24})
+    mat = studio.principled(name, **{"Metallic":0.73,"Roughness":0.145,"Coat Weight":0.48,"Coat Roughness":0.09})
     nodes = mat.node_tree.nodes
     tint = nodes.new('ShaderNodeVertexColor')
     tint.layer_name = "Tint"
@@ -158,18 +164,36 @@ studio.export_glb('about_clusters',objects)
 
 studio.studio_world()
 scene.render.engine = 'CYCLES'
-scene.cycles.samples = 6
+scene.cycles.samples = 14
 scene.cycles.max_bounces = 2
 scene.cycles.use_denoising = True
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 camera = studio.camera_at((0,-12,0),(0,0,0),50)
-camera.data.type = 'ORTHO'
+camera.data.type = 'PERSP'
+# The indigo falloff is a preview equivalent of the Hero glow card.
+world = scene.world.node_tree
+mix = next(node for node in world.nodes if node.type == "MIX")
+distance = world.nodes.new("ShaderNodeVectorMath")
+distance.operation = "DISTANCE"
+distance.inputs[1].default_value = (0.48,0.55,0)
+world.links.new(world.nodes.new("ShaderNodeTexCoord").outputs["Window"], distance.inputs[0])
+halo = world.nodes.new("ShaderNodeValToRGB")
+ramp = halo.color_ramp
+ramp.interpolation = "EASE"
+ramp.elements[0].color = (0.044,0.047,0.17,1)
+ramp.elements[1].position = 0.64
+ramp.elements[1].color = (0.003,0.002,0.013,1)
+world.links.new(distance.outputs["Value"],halo.inputs[0])
+world.links.new(halo.outputs[0],mix.inputs["B"])
 # Studio lights approximate the site's environment for preview.
-for x,z,energy in [(-3,6,850),(4,-1,350)]:
+for x,z,energy in [(-3,6,1100),(4,-1,560),(-5,-2,440)]:
     lamp = bpy.data.lights.new("Softbox","AREA")
     lamp.energy = energy
-    lamp.size = 4
+    lamp.shape = "RECTANGLE"
+    lamp.size = 5
+    lamp.size_y = 1.2
+    lamp.color = (0.58,0.68,1) if x<0 else (1,0.55,0.68)
     obj = bpy.data.objects.new("Softbox",lamp)
     scene.collection.objects.link(obj)
     obj.location = (x,-5,z)
@@ -183,7 +207,7 @@ def label(body,x,z,size,color):
     data.size = size
     obj = bpy.data.objects.new('Caption',data)
     scene.collection.objects.link(obj)
-    obj.location = (x,-2,z)
+    obj.location = (x,0,z)
     obj.rotation_euler.x = math.pi/2
     data.materials.append(studio.principled('Type',**{"Base Color":(0,0,0,1),"Emission Color":(*color,1),"Emission Strength":1.6}))
     return obj
@@ -191,7 +215,7 @@ def label(body,x,z,size,color):
 
 def render(name,w,h,scale,x,z):
     camera.location = (x,-12,z)
-    camera.data.ortho_scale = scale
+    camera.data.lens = 12*camera.data.sensor_width/scale
     scene.render.resolution_x = w
     scene.render.resolution_y = h
     scene.render.filepath = str(studio.PREVIEWS / f"about-{name}.png")
@@ -205,7 +229,10 @@ for caption in labels:
 render("phone",540,660,8.15,0,-0.12)
 for caption in labels:
     caption.hide_render = True
-for obj in objects:
-    obj.hide_render = obj != objects[1]
-label("Experience",1.48,0.03,0.18,(1,0.73,0.8))
-render("experience",1000,760,4.15,1.48,1.26)
+for selected, (name, center, color) in enumerate(items):
+    for index, obj in enumerate(objects):
+        obj.hide_render = index != selected
+    x, y, z = center
+    caption = label(name,x,z-1.29,0.18,(0.9,0.87,1))
+    render(name.lower().replace(" ","-"),1000,760,4.22,x,z-0.1)
+    caption.hide_render = True

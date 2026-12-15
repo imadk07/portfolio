@@ -4,7 +4,7 @@
 
 ## Review boundary
 
-Phase 1 and Blender revision 2 approved. The network, portrait, shader activation, pointer glow and replayable pulse are integrated. About is approved for design. Pause before site integration for review of `docs/previews/about-*.png`. Run `scripts/blender/world/clusters.py` headless and optimise `build/previews/about_clusters.glb` with `--compress meshopt --join false --flatten false` to preserve the four named targets. The trial measured 59,576 bytes and 5,452 triangles. Labels are render proxies. Bind the four objects to the four profile paragraphs in order of Origins, Experience, How I learn and Direction. Physical-device frame rates and sustained GPU memory remain unverified. See [performance notes](perf-log.md).
+Phase 1 and Blender revision 2 approved. The network, portrait, shader activation, pointer glow and replayable pulse are integrated. About is approved for design. Pause before site integration for review of `docs/previews/about-*.png`. Run `scripts/blender/world/clusters.py` headless and optimise `build/previews/about_clusters.glb` with `--compress meshopt --join false --flatten false` to preserve the four named targets. The trial measured 76,500 bytes and 7,828 triangles. Labels are render proxies. Review the proposed privacy-conscious copy in `docs/previews/about-copy.md` before replacing the existing profile paragraphs. Check public account links separately before release.
 
 ## Current state
 
