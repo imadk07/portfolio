@@ -31,42 +31,42 @@ export const content = {
   site: {
     title: 'Imad, applied ML and AI engineer',
     description:
-      'Imad is an applied ML and AI engineer with a background in data science, mathematics and software engineering.',
+      'Imad is an applied ML and AI engineer working across data, models, LLM systems and the software that runs them.',
     titleSuffix: ' | Imad',
   },
   name: 'Imad',
   role: 'Applied ML and AI engineer',
-  hook: 'I turn data into working software, from the first experiment to the systems that run it.',
+  hook: 'I build machine learning and AI systems that hold up once people depend on them.',
   scrollCue: 'Scroll to the work',
   introduction:
-    'My background spans mathematics, data science and software engineering. I start with the decision someone needs to make and work back to the data and software it takes to support it.',
+    'I work across the whole life of an ML system: framing the problem, getting the data right, building and evaluating models, and running them as dependable software.',
   about: [
     {
       title: 'Origins',
       paragraphs: [
-        'I taught myself to program by building small tools and working out why they broke. With machine learning, I ran into a different puzzle. A program can run exactly as written and still give someone poor advice.',
-        'That’s what keeps me interested. Once a model gives me a prediction, I want to know who needs it, how much time they have to act and what happens if it’s wrong.',
+        'I came to machine learning through software. I started by building small tools and working out why they broke, and that habit still shapes how I work.',
+        'Machine learning added a harder question. Code can run exactly as written and still be wrong, so I treat every model as a claim that has to be tested.',
       ],
     },
     {
       title: 'Experience',
       paragraphs: [
-        'My work spans data science, machine learning and software engineering. I clean and process data, build models and design the interfaces that let other people use them.',
-        'I look at the whole system when deciding what to improve. Sometimes a better model matters most. Other times, the biggest gain comes from collecting better data or making a result easier to interpret.',
+        'My work covers the full lifecycle: data pipelines, classical machine learning, deep learning, and LLM systems built on retrieval, tool use and agents. I take models from a notebook to a service, a pipeline or a product, and look after them once they’re live.',
+        'I start with the problem and the cost of getting it wrong, then choose the simplest approach that will hold up. Sound data, honest evaluation and sensible monitoring usually matter more than another point of accuracy.',
       ],
     },
     {
       title: 'How I learn',
       paragraphs: [
-        'I learn by trying to reproduce an idea. I read the paper, build the smallest version I can test and compare it with a simpler approach.',
-        'When a result surprises me, I keep a record of what changed and what stayed fixed. Revisiting those notes often gives me a better research question.',
+        'I keep up with research by reproducing it. I build the smallest version of an idea, compare it with a simple baseline, and keep only what earns its place.',
+        'I learn as much from what fails. When a result surprises me, I record what changed and what stayed fixed, and that record usually points to the next question worth asking.',
       ],
     },
     {
       title: 'Direction',
       paragraphs: [
-        'I’m drawn to the boundary between research and engineering. I want to understand which results hold up when the assumptions behind an experiment change.',
-        'I’m especially interested in how people work with uncertainty. What should a system explain, and when should it leave a decision to a person?',
+        'I’m most interested in the space between research and production: which results survive real data, real users and changing conditions.',
+        'I care about AI systems people can trust. That means measuring how a model behaves, knowing what it should explain, and recognising when a decision belongs with a person.',
       ],
     },
   ],
@@ -75,7 +75,7 @@ export const content = {
     { label: 'Email', href: 'mailto:0x3mad.ai@gmail.com', display: '0x3mad.ai@gmail.com' },
   ],
   openTo:
-    'I’m open to applied ML and AI engineering roles. If you’re building a system that people will rely on, I’d like to hear about the decisions it needs to support.',
+    'I’m open to applied ML and AI engineering roles and collaborations. If you’re building something people will depend on, I’d like to hear about it.',
   sections: { about: 'About', projects: 'Projects', stack: 'Stack', contact: 'Contact' },
   // The five stops of the world, in camera order. Shown in the Stops list and used as hotspot names.
   stops: {
