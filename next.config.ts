@@ -1,4 +1,4 @@
-// Next.js settings: a static export to out/, one index.html per route so S3 and CloudFront need no rewrites.
+// Next.js settings: a static export to out/, one index.html per route, which Vercel (or any static host) serves with no rewrites.
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
