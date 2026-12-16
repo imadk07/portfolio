@@ -35,7 +35,7 @@ function glowData(size: number, edge: readonly [number, number, number]): Uint8A
       const o = (y * size + x) * 4;
       for (let c = 0; c < 3; c++) {
         const lifted = edge[c]! + (LIFT[c]! - edge[c]!) * body;
-        out[o + c] = Math.round(lifted + (PALE[c]! - lifted) * pale);
+        out[o + c] = Math.round(lifted + (PALE[c]! - lifted) * pale * 0.15);
       }
       out[o + 3] = 255;
     }

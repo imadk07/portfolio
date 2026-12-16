@@ -9,8 +9,8 @@ The site is a Next.js static export. `npm run build` renders every page once, at
 ## Text and 3D are separate
 
 - **Text sections are server components** (`components/*`, composed in `app/page.tsx`). They render to HTML at build time, so the page reads fine with JavaScript off.
-- **The 3D stage is a client component**, loaded late. `world/StageGate.tsx` renders nothing on the server and on the first client render, so hydration matches. After that it checks WebGL 2 and the reduced-motion preference (`lib/webgl.ts`) and only then loads `world/World.tsx` with `next/dynamic` (`ssr: false`). A browser without WebGL 2, or one asking for reduced motion, never downloads the 3D code and just shows the page over the plain background.
-- **What the 3D is made of.** Models built in Blender with baked lighting (`scripts/blender/*.py`, output in `public/models/`), plus a data-stream particle shader written in code. No machine learning runs in the browser (D29).
+- **The 3D stage is a client component**, loaded late. `world/StageGate.tsx` renders nothing on the server and on the first client render, so hydration matches. After that it checks WebGL 2 and the reduced-motion preference (`lib/webgl.ts`) and only then loads `world/World.tsx` with `next/dynamic` (`ssr: false`). A browser without WebGL 2, or one asking for reduced motion, never downloads the 3D code and just shows the page over the captured stop stills.
+- **What the 3D is made of.** Models built in Blender with baked lighting (`scripts/blender/*.py`, output in `public/models/`), plus a data-stream particle shader (planned, not built yet). No machine learning runs in the browser (D29).
 - `world/SceneBoundary.tsx` catches anything the 3D layer throws, so a failed model load leaves the text page intact.
 
 ## How content flows
@@ -19,6 +19,16 @@ The site is a Next.js static export. `npm run build` renders every page once, at
 2. `lib/content/projects.ts` reads every file at build time. It parses the front matter with `next-mdx-remote` and checks it against the Zod schema in `lib/content/projectSchema.ts`. It also checks that each tag is an item in `content/stack.ts` and that no two projects share an `order`. A mistake stops the build with the file name and the field.
 3. `getProjects()` returns the projects sorted by `order`. `components/Projects.tsx` turns them into cards, and `app/projects/[slug]/page.tsx` turns each one into its own page (`generateStaticParams` lists the slugs).
 4. Everything else the site says comes from `content/profile.ts` and `content/stack.ts`.
+
+## Scene inspection (Phase 1)
+
+`World` owns a nullable stop selection. The Explore button in `world/Inspection.tsx` and the projected markers in `world/Hotspots.tsx` share that selection. During inspection the reading layer is inert. The scroll camera continues tracking progress, while `StopCamera` eases to a temporary target. Closing clears selection without moving the document. Scrolling or disabling motion exits inspection.
+
+## Planned Stack inspection (Phase 6, D30)
+
+Use one grouped list from `content/stack.ts` for both the HTML and the scene. Map tool names to optional mesh names outside the copy. Derive related projects from validated MDX tags at build time. Omit empty project links.
+
+Keep the list visible until the models are ready. A list control and the scene share a single selected tool. Use the same action for activation from either view. The camera temporarily frames the selection and returns to the scroll camera on dismissal. Clear selection on stop changes, model failure or reduced motion. Restore the list on failure. Render readable labels and optional detail cards in HTML.
 
 ## How scroll and pointer reach the 3D
 

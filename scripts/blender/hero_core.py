@@ -117,4 +117,5 @@ def main() -> None:
     print("glb:", studio.export_glb("hero_core", meshes).relative_to(studio.ROOT))
 
 
-main()
+if __name__ == "__main__":
+    main()

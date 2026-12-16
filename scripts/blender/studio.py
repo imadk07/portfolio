@@ -16,6 +16,9 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 PREVIEWS = ROOT / "docs" / "previews"
+# Open fonts (SIL OFL 1.1) baked into the 3D type; licences sit beside them in scripts/blender/fonts.
+SERIF_FONT = ROOT / "scripts" / "blender" / "fonts" / "Newsreader72pt-Regular.ttf"
+MONO_FONT = ROOT / "scripts" / "blender" / "fonts" / "JetBrainsMono-Regular.ttf"
 BUILD = ROOT / "build"
 
 BG_DEEP = (0.0052, 0.0040, 0.0194)  # #100d26 in linear

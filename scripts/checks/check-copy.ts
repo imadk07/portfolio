@@ -91,12 +91,16 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
-/** Files that must stay free of em dashes: code, styles and project MDX, docs markdown and root markdown. */
+/** Files that must stay free of em dashes: code, styles, project MDX, content JSON, docs markdown and root markdown. */
 function emDashTargets(): string[] {
   const root = readdirSync('.').filter((p) => p.endsWith('.md'));
   const docs = existsSync('docs') ? [...walk('docs')].filter((p) => p.endsWith('.md')) : [];
   const code = CODE_ROOTS.filter((dir) => existsSync(dir)).flatMap((dir) => [...walk(dir)]);
-  return [...code.filter((p) => /\.(tsx?|css|mdx)$/.test(p)), ...docs, ...root];
+  return [
+    ...code.filter((p) => /\.(tsx?|css|mdx)$/.test(p) || (p.startsWith('content') && p.endsWith('.json'))),
+    ...docs,
+    ...root,
+  ];
 }
 
 if (import.meta.main) {
@@ -107,7 +111,7 @@ if (import.meta.main) {
   const files = all.map((path) => ({ path, source: readFileSync(path, 'utf8') }));
 
   for (const { path, source } of files) {
-    if (!path.startsWith('components/') || !path.endsWith('.tsx') || path.endsWith('.test.tsx')) continue;
+    if (!/^(components|app)\//.test(path) || !path.endsWith('.tsx') || path.endsWith('.test.tsx')) continue;
     for (const text of findHardcodedCopy(source)) problems.push(`hardcoded copy in ${path}: "${text}"`);
   }
   for (const path of findScenesOutside(files)) problems.push(`scene code outside world/: ${path}`);

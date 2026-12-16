@@ -1,24 +1,112 @@
-// The Stack section: tools in groups.
+'use client';
+// The Stack section: the tools as plain text, plus the controls (group pager, tool buttons, and the hidden logo
+// buttons and orbit captions the 3D constellation places over itself) that select a group or a tool.
+import { useState } from 'react';
 import { content } from '@/content/profile';
-import { stack } from '@/content/stack';
-import { SectionShell } from './SectionShell';
+import { stack, tools, stackLabels, type StackItem } from '@/content/stack';
+import { SectionShell, textSideOf } from './SectionShell';
 
 export function Stack() {
+  const [group, setGroup] = useState(0);
+  const [selected, setSelected] = useState<StackItem | null>(null);
+  const [hover, setHover] = useState<StackItem | null>(null);
+  const active = hover ?? selected;
+  function switchGroup(i: number) {
+    setGroup((i + stack.length) % stack.length);
+    setHover(null);
+    setSelected(null);
+  }
+  function choose(item: StackItem, i: number) {
+    setGroup(i);
+    setHover(null);
+    setSelected(item);
+  }
+  const preview = (name: StackItem) => ({
+    onMouseEnter: () => setHover(name),
+    onMouseLeave: () => setHover(null),
+    onFocus: () => setHover(name),
+    onBlur: () => setHover(null),
+  });
   return (
-    <SectionShell id="stack" tone="deep" heading={content.sections.stack}>
-      <div className="mt-8 max-w-[60ch] space-y-8">
-        {stack.map((group) => (
-          <div key={group.group}>
-            <h3 className="font-sans text-small text-text-secondary">{group.group}</h3>
-            <ul className="mt-3 flex flex-wrap gap-2 font-sans text-small">
-              {group.items.map((item) => (
-                <li key={item} className="rounded-full border border-line px-3 py-1 text-text">
-                  {item}
-                </li>
-              ))}
-            </ul>
+    <SectionShell
+      id="stack"
+      side={textSideOf('stack')}
+      tone="deep"
+      heading={content.sections.stack}
+      caption={content.captions.stack}
+    >
+      <div className="stack-static mt-8 space-y-6">
+        {stack.map((g) => (
+          <div key={g.group}>
+            <h3 className="text-text-secondary">{g.group}</h3>
+            <p className="text-body">{g.items.join(' · ')}</p>
           </div>
         ))}
+      </div>
+      <div
+        className="stack-controls"
+        data-group={group}
+        data-tool={active ? tools[active] : ''}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            setSelected(null);
+            setHover(null);
+          }
+        }}
+      >
+        <div className="stack-pager">
+          <button type="button" aria-label={stackLabels.previous} onClick={() => switchGroup(group - 1)}>
+            ←
+          </button>
+          <span>{stack[group]!.group}</span>
+          <button type="button" aria-label={stackLabels.next} onClick={() => switchGroup(group + 1)}>
+            →
+          </button>
+        </div>
+        {stack.map((g, i) => (
+          <div key={g.group} className="stack-row" data-current={group === i}>
+            <button type="button" className="stack-heading" aria-expanded={i === group} onClick={() => switchGroup(i)}>
+              <span>{g.group}</span>
+              <span aria-hidden="true">{group === i ? '−' : '+'}</span>
+            </button>
+            {i === group && (
+              <div className="stack-items">
+                {g.items.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    {...preview(item)}
+                    aria-pressed={selected === item}
+                    onClick={() => choose(item, i)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        <div className="stack-targets" aria-hidden="true">
+          {stack.map((g, i) => (
+            <span className="orbit-label" key={g.group} data-label={i}>
+              {g.group}
+            </span>
+          ))}
+          {stack.flatMap((g, i) =>
+            g.items.map((item) => (
+              <button
+                key={item}
+                type="button"
+                tabIndex={-1}
+                data-mark={tools[item]}
+                {...preview(item)}
+                onClick={() => choose(item, i)}
+              >
+                {active === item && <span>{item}</span>}
+              </button>
+            )),
+          )}
+        </div>
       </div>
     </SectionShell>
   );

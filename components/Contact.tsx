@@ -1,11 +1,12 @@
 // The Contact section: the open-to line and the contact links from content/profile.ts.
 import { content } from '@/content/profile';
-import { SectionShell } from './SectionShell';
+import { SectionShell, textSideOf } from './SectionShell';
 
 export function Contact() {
   return (
     <SectionShell
       id="contact"
+      side={textSideOf('contact')}
       tone="deep"
       heading={content.sections.contact}
       footer={
@@ -25,6 +26,7 @@ export function Contact() {
         {content.links.map((link) => (
           <li key={link.label}>
             <a
+              data-channel={link.label}
               href={link.href}
               className="group inline-flex min-h-11 flex-col py-1 text-link transition-colors duration-(--dur-fast) hover:text-text"
             >

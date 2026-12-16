@@ -49,20 +49,20 @@ Short guides for the common changes. Each one lists the real files and commands.
 1. Open `content/profile.ts`. It holds all the page text that is not a project.
 2. Change a field:
    - `name`, `role` and `hook` are the hero.
-   - `about` is a list of paragraphs, one string each.
+   - `about` is four topics with a title and paragraphs. Each title matches a Blender object name. Edit the introductory paragraph in `introduction`.
    - `links` are the GitHub and email links in the link bar and the Contact section: `label` is `'GitHub'` or `'Email'`, `href` is the real link, `display` is the text people see.
    - `openTo` is the line in the Contact section.
    - `sections`, `ui` and `footer` are labels and small texts.
    - `captions` are the explainer lines for the 3D stops; nothing shows them yet.
-3. Keep your first name only, and no phone number or other email: `npm run check:privacy` and `npm run check:copy` fail if they find one.
+3. Keep your first name only, and no phone number or other email: `npm run check:privacy` fails if they find one.
 4. Check it in `npm run dev`, then `npm run check:all`.
 
 ## 4. Add or remove a tool in the stack
 
 1. Open `content/stack.ts`. It is a list of groups, each with a `group` name and a list of `items`.
-2. To add a tool, add its name to a group's `items`. To add a group, copy one of the objects. The Stack section lists every item. A 3D token for each tool arrives with the constellation branch.
-3. To remove a tool, delete its line. If a project still uses it in `tags`, the build stops and names that file and tag; remove the tag from the project first.
-4. A project can only tag tools that are in this list, so add a new tool here before using it in a project.
+2. Add the name to the group's `items` and add a `tools` entry with the Blender pivot name. Keep project tags in sync when removing an item.
+3. Update the matching group and layout coordinates in `scripts/blender/world/stack.py`. Supply a vector outline under `stack-marks` or build a symbol in `concept`. If adding another orbit, extend the paths and particle allocation in `world/stops/tools/Constellation.tsx` too.
+4. Run the Stack export and compression commands in [the Stack notes](previews/stack.md). Verify the model budget with `npm run check:models`. Check keyboard selection, phone tap targets, the reduced-motion list and the desktop view.
 
 ## 5. Change colours or fonts
 
@@ -87,20 +87,17 @@ Fonts:
 
 ## 6. Move a stop or adjust a camera move
 
-1. Today there are no stops to move. The 3D is one scene: the hero core behind the text. What you can adjust now:
-   - lighting, drift and renderer numbers: `world/lighting.ts`;
-   - the three quality levels (low, medium, high): `world/quality.ts`;
-   - bloom and grain: `world/post.ts`;
-   - the colour the canvas shows behind everything: `world/background.ts`.
-2. The six stops, the camera route and the scroll stepping arrive in `feat/world-blockout`. That branch adds `world/stations.ts` (positions and camera moves, numbers only) and one folder per stop under `world/stops/`. This guide will then say: edit the numbers for that stop in `stations.ts`, and look at the result in `npm run dev`.
-3. The scroll position the camera will follow is already available: `scrollState` in `world/camera/scrollState.ts`, read inside `useFrame`.
+1. In `world/stations.ts`, change the stop position and hotspot together. Adjust the desktop and phone camera positions, targets and fields of view separately.
+2. In `TRAVELS`, edit `via` for the route and `targetVia` for where the camera looks. Use `phoneVia` for extra clearance on narrow screens.
+3. Check both directions in `npm run dev` at 1280 and 360 pixels wide. Check the Input network halfway to About. At each stop, select Explore, check the subject framing, then press Escape or Close and verify the same text returns. The inspection framing lives in `world/camera/StopCamera.tsx`.
+4. Run `npm run build`, serve with `node scripts/serve.ts out 4174`, then run `node scripts/capture-stills.ts` in another terminal. Inspect the images under `public/stills` and rebuild.
 
 ## 7. Rebuild the 3D models and textures
 
 Today there are two models, the hero core and a token, and no textures.
 
 1. Install Blender into `/Applications/Blender.app`. It is only needed for this guide.
-2. Run `npm run models:blender`. It runs `scripts/blender/hero_core.py` and `scripts/blender/token.py` headless, writes `build/hero_core.glb` and `build/token.glb`, and writes preview images to `docs/previews/`. Open the previews and check them. `scripts/blender/studio.py` is shared setup for the other two.
+2. Run `npm run models:blender`. It runs the ring, token, network and cluster scripts headless, writes their GLBs under `build/`, and writes preview images to `docs/previews/`. Open the previews and check them. `scripts/blender/studio.py` is shared setup for all models.
 3. Run `npm run models:optimize`. It compresses each file in `build/` with gltf-transform and writes it to `public/models/`.
 4. Run `npm run check:models`. It fails if a model is over 200 KB, the total is over 1 MB, a file is not compressed, or one carries a camera or a light.
 5. Run `npm run dev` and look at the hero.
@@ -108,9 +105,9 @@ Today there are two models, the hero core and a token, and no textures.
 
 ## 8. Rebuild one stop's Blender model
 
-Every stop's subject is modelled in Blender, with baked lighting. Today there are two scripts, one per model, and the `npm run models:*` scripts run them.
+Every stop's subject is modelled in Blender, with baked lighting. The Hero network exports as `input_network.glb`. The portrait uses `public/avatar.jpg`, and the `npm run models:*` scripts run them.
 
-1. Each model has its own script in `scripts/blender/`: `hero_core.py` and `token.py` today. As the world is built, each stop gets its own script there. `studio.py` is shared setup, not a model.
+1. Each model has its own script in `scripts/blender/`: `hero_core.py`, `token.py` `world/network.py` and `world/clusters.py` today. As the world is built, each stop gets its own script there. `studio.py` is shared setup, not a model.
 2. Edit the script for the model you want to change. The numbers at the top of each script (sizes, bevels, colours) are the things to adjust.
 3. Run that one script headless, from the repository root:
 

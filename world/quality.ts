@@ -16,7 +16,7 @@ export interface QualityPreset {
   glassResolution: number;
   /** Transmission objects allowed on screen at once (D11 caps this at 2). */
   maxGlass: number;
-  /** Post-processing on at all. Off means the renderer applies AgX itself. */
+  /** The effect chain (bloom, grain, AgX) runs. High only; elsewhere the renderer applies AgX itself, so AgX never toggles. */
   post: boolean;
   bloomResolutionScale: number;
   bloomIntensity: number;
@@ -47,9 +47,9 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = Ob
     glassSamples: 4,
     glassResolution: 256,
     maxGlass: 1,
-    post: true,
-    bloomResolutionScale: 0.5,
-    bloomIntensity: 0.5,
+    post: false,
+    bloomResolutionScale: 0,
+    bloomIntensity: 0,
     grain: false,
     maxDpr: 1.5,
     envFrames: 1,
@@ -64,15 +64,27 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = Ob
     bloomResolutionScale: 0,
     bloomIntensity: 0,
     grain: false,
-    maxDpr: 1.5,
+    maxDpr: 0.8,
     envFrames: 1,
   }),
 });
 
+/** Pixel-ratio cap on the phone layout, whatever the level; the Low level uses the same figure. */
+export const PHONE_MAX_DPR = 0.8;
+
+/** The pixel-ratio cap for a level: the 0.8 cap applies on the phone layout and on Low only. */
+export function maxDprFor(level: QualityLevel, phoneLayout: boolean): number {
+  const max = QUALITY_PRESETS[level].maxDpr;
+  return phoneLayout ? Math.min(max, PHONE_MAX_DPR) : max;
+}
+
 const ORDER: readonly QualityLevel[] = ['low', 'medium', 'high'];
 
+/** Below this viewport width (CSS px) the phone layout and camera keyframes apply; matches the md breakpoint in styles/theme.css. */
+export const PHONE_WIDTH = 768;
+
 export function isPhone(env: { coarsePointer: boolean; viewportWidth: number }): boolean {
-  return env.coarsePointer && env.viewportWidth < 768;
+  return env.coarsePointer && env.viewportWidth < PHONE_WIDTH;
 }
 
 export function initialLevel(env: { phone: boolean }): QualityLevel {

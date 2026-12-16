@@ -20,10 +20,14 @@ async function load(): Promise<Loaded[]> {
   const loaded = await Promise.all(
     files.map(async (file) => {
       const source = await readFile(path.join(dir, file), 'utf8');
-      const { frontmatter, content } = await compileMDX<Record<string, unknown>>({
-        source,
-        options: { parseFrontmatter: true },
-      });
+      let compiled;
+      try {
+        compiled = await compileMDX<Record<string, unknown>>({ source, options: { parseFrontmatter: true } });
+      } catch (err) {
+        // A YAML or MDX syntax error would not otherwise say which file it came from.
+        throw new Error(`${file}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
+      }
+      const { frontmatter, content } = compiled;
       const meta = parseProjectMeta(file, frontmatter);
       checkTags(file, meta.tags);
       // \r?\n so a file saved with Windows line endings still has its front matter stripped.

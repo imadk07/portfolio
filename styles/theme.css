@@ -71,3 +71,380 @@
     }
   }
 }
+
+/* Section scrim. Phones: a flat bg/70 behind full-width text. From md up (768px) the text is a column
+   of at most 34rem on the stop's side. The scrim holds bg/70 to the column's far edge (same strength as
+   before, so contrast is unchanged), then fades to clear over 14rem so the canvas shows on the other side. */
+.scrim {
+  --scrim: rgb(23 21 45 / 0.7); /* bg #17152d at 70% */
+}
+.scrim-deep {
+  --scrim: rgb(16 13 38 / 0.7); /* bg-deep #100d26 at 70% */
+}
+.scrim {
+  background: var(--scrim);
+}
+@media (min-width: 768px) {
+  .scrim {
+    /* distance from the text-side viewport edge to the column's far edge: centring margin + gutter + 34rem */
+    --scrim-hold: calc(max(0px, (100% - 76rem) / 2) + var(--gutter) + 34rem);
+  }
+  .scrim-left {
+    background: linear-gradient(to right, var(--scrim) var(--scrim-hold), transparent calc(var(--scrim-hold) + 14rem));
+  }
+  .scrim-right {
+    background: linear-gradient(to left, var(--scrim) var(--scrim-hold), transparent calc(var(--scrim-hold) + 14rem));
+  }
+}
+
+/* Travel spacers carry the camera moves. They take no space unless the 3D world is mounted (Task 4 sets
+   data-world="on"), so with JavaScript off, reduced motion or no WebGL the page has no gaps. */
+[data-travel] {
+  height: 0;
+}
+html[data-world='on'] [data-travel] {
+  height: 50svh; /* phones */
+}
+@media (min-width: 768px) {
+  html[data-world='on'] [data-travel] {
+    height: 80svh;
+  }
+}
+
+/* While the world is on, each stop's section is at least one full screen tall, so the travels either side of a
+   short section (About, Contact) never overlap and the last travel can finish at the bottom of the page. lvh is
+   the largest viewport height, never below the height ScrollTrigger measures. */
+html[data-world='on'] main > section {
+  min-height: 100lvh;
+  /* A fragment lands exactly on the stop, not 5rem inside the travel before it; the padding below clears the bar. */
+  scroll-margin-top: 0;
+}
+/* A snap leaves a section's top at the viewport top, under the fixed link bar, so keep its first line clear of the
+   bar (the same 5rem as the anchors' scroll margin). The hero places its own text. */
+html[data-world='on'] main > section:not(#hero) {
+  padding-top: max(var(--section-pad), 5rem);
+}
+
+[data-quality] {
+  transition: opacity 200ms;
+}
+html[data-cut] [data-quality],
+html[data-cut] .world-marker {
+  opacity: 0;
+}
+
+@media (max-width: 767px) {
+  #contact {
+    padding-bottom: 5rem;
+  }
+}
+
+main > section {
+  position: relative;
+}
+.stop-still {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-world] .stop-still {
+  display: none;
+}
+
+html[data-world] main {
+  transition: opacity 200ms;
+}
+main[data-inspect] {
+  opacity: 0;
+}
+
+@media (max-width: 767px) {
+  /* The header control provides the same inspection without a marker over the reading column. */
+  #markers {
+    display: none;
+  }
+  main {
+    scroll-padding-bottom: 4rem;
+  }
+  main a {
+    scroll-margin-bottom: 4rem;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-world='on'] main > section#about {
+    padding-top: 48svh;
+    background: linear-gradient(transparent 32svh, var(--scrim) 47svh);
+  }
+}
+
+.about-topics details {
+  border-top: 1px solid var(--color-line);
+}
+.about-topics summary {
+  cursor: pointer;
+  padding: 0.65rem 0;
+  min-height: 44px;
+}
+.about-topics summary::marker {
+  color: var(--color-link);
+}
+.about-topics p {
+  margin-bottom: 1rem;
+}
+.cluster-targets button {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: none;
+  align-items: end;
+  justify-items: center;
+  cursor: pointer;
+  z-index: 10;
+}
+.cluster-targets span {
+  white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transform: translateY(70%);
+  background: linear-gradient(180deg, #222745e6, #090b1ae6);
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  text-shadow: 0 0 9px #92aaff;
+  box-shadow: 0 0 10px #7788ff33;
+}
+.cluster-targets button:hover span {
+  color: var(--color-link);
+}
+@media (min-width: 768px) {
+  #about > div > div {
+    max-width: min(42vw, 34rem);
+  }
+}
+
+.about-topics details[open] summary,
+.cluster-targets button[aria-pressed='true'] span {
+  color: var(--color-link);
+}
+@media (max-width: 767px) {
+  html[data-world='on'] #about:has(details[open]) .about-intro {
+    display: none;
+  }
+  html[data-world='on'] #about:has(details[open]) .about-topics {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0;
+  }
+  html[data-world='on'] #about details[open] {
+    order: -1;
+  }
+  html[data-world='on'] main > section#about {
+    padding-top: 44svh;
+  }
+}
+
+.disciplines {
+  padding-left: 1rem;
+}
+.project-entry {
+  padding: 3rem 0;
+}
+html[data-world] #projects {
+  padding-bottom: 0;
+}
+html[data-world] .project-entry {
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 5rem 0;
+}
+@media (min-width: 768px) {
+  #projects > div > div {
+    max-width: min(43vw, 34rem);
+  }
+  html[data-world] main > section#projects {
+    padding-top: 0;
+  }
+  html[data-world] #projects h2 {
+    position: absolute;
+    top: 5rem;
+    font-size: 2rem;
+  }
+}
+@media (max-width: 767px) {
+  html[data-world] main > section#projects {
+    padding-top: 0;
+    background: linear-gradient(transparent 23svh, #100f2399 42svh, #100f23cc 66svh, #100f23b8);
+    background-attachment: fixed;
+  }
+  html[data-world] #projects h2 {
+    position: absolute;
+    top: 39svh;
+    font-size: 1.8rem;
+  }
+  html[data-world] .project-entry {
+    padding: 45svh 0 5rem;
+    align-items: center;
+  }
+  html[data-world] .project-entry h3 {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+}
+
+.stack-controls,
+.stack-pager,
+.stack-targets button {
+  display: none;
+}
+html[data-world] .stack-static {
+  display: none;
+}
+html[data-world] .stack-controls {
+  display: block;
+  margin-top: 1.5rem;
+}
+.stack-controls button {
+  cursor: pointer;
+  min-height: 44px;
+}
+.stack-row {
+  border-top: 1px solid var(--color-line);
+}
+.stack-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 1.125rem;
+}
+.stack-heading[aria-expanded='true'],
+.stack-controls button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  color: var(--color-link);
+}
+.stack-items {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.1rem;
+  color: var(--color-text-secondary);
+}
+.stack-items button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.stack-targets button {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 14;
+  min-width: 44px;
+  transform: translate(-50%, -50%);
+  place-items: center;
+}
+.stack-targets button span {
+  position: absolute;
+  top: 100%;
+  background: var(--color-bg-deep);
+  color: var(--color-text);
+  white-space: nowrap;
+  padding: 0.15rem 0.5rem;
+  pointer-events: none;
+  font-size: 0.9rem;
+}
+@media (min-width: 768px) {
+  html[data-world] #stack {
+    background: linear-gradient(90deg, #100d26ed 24%, transparent 51%);
+    padding-block: clamp(5rem, 11vh, 9rem) 4rem;
+  }
+  html[data-world] #stack > div > div {
+    max-width: min(32vw, 27rem);
+  }
+}
+@media (max-width: 767px) {
+  html[data-world] main > section#stack {
+    padding-top: max(43svh, 18rem);
+    padding-bottom: 5rem;
+    background: linear-gradient(transparent 30svh, #100d26eb 46svh);
+  }
+  html[data-world] #stack h2 {
+    font-size: 2.5rem;
+  }
+  html[data-world] .stack-controls {
+    margin-top: 0.35rem;
+  }
+  .stack-row[data-current='false'],
+  .stack-heading {
+    display: none;
+  }
+  .stack-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--color-link);
+    font-size: 1.05rem;
+  }
+  .stack-pager button {
+    width: 44px;
+    font-size: 1.5rem;
+  }
+  .stack-items {
+    column-gap: 0.85rem;
+  }
+}
+.world-marker[data-stop='tools'] {
+  display: none;
+}
+.orbit-label {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(0.9rem, 1.23vw, 1.25rem);
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 1px 5px #000;
+  color: var(--color-text);
+}
+.stack-targets:has(button span) .orbit-label {
+  opacity: 0.35;
+}
+.stack-targets button:has(span) {
+  z-index: 15;
+}
+.stack-targets button span {
+  border-bottom: 1px solid var(--color-link);
+  transform: translateX(var(--shift, 0px));
+}
+
+/* A projected second hit area on each native Contact link. */
+html[data-output] #markers {
+  visibility: hidden;
+}
+html[data-output] main:not([data-inspect]) [data-channel]::after {
+  content: '';
+  position: fixed;
+  left: var(--cx);
+  top: var(--cy);
+  width: var(--hit);
+  height: var(--hit);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+[data-channel]:is(:focus-visible, :hover) {
+  color: var(--color-text);
+}
+@media (min-width: 768px) {
+  html[data-world] #contact {
+    background: linear-gradient(90deg, #100d26fa 0%, #100d26d9 30%, transparent 47%);
+  }
+  html[data-world] #contact > div > div {
+    max-width: min(32vw, 34rem);
+  }
+}
+@media (max-width: 767px) {
+  html[data-world='on'] main > section#contact {
+    padding-top: 54svh;
+    background: linear-gradient(transparent 49svh, #100d26ed 56svh);
+  }
+}

@@ -8,8 +8,8 @@ export interface EffectSettings {
 }
 
 /**
- * The post chain per level (DESIGN 5.5): bloom only above luminance 1, so only
- * HDR colours such as the signals glow; film grain at 0.04; AgX last. Low has none.
+ * The post chain per level (DESIGN 5.5, decision H): bloom only above luminance 1, so only
+ * HDR colours such as the signals glow; film grain at 0.04; AgX last. Only High runs it; Medium and Low get AgX from the renderer.
  */
 export function effectSettings(level: QualityLevel): EffectSettings | null {
   const p = QUALITY_PRESETS[level];

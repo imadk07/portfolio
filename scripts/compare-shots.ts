@@ -1,6 +1,6 @@
 // Visual parity check: captures each home section from two sites, writes side-by-side PNGs, prints the DOM-only pixel diff.
 // Usage: node scripts/compare-shots.ts <mainUrl> <nextUrl> [outDir]   (outDir defaults to docs/milestones/nextjs)
-import { chromium, type Page } from 'playwright';
+import { chromium, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const [mainUrl, nextUrl, outDir = 'docs/milestones/nextjs'] = process.argv.slice(2);
