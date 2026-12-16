@@ -24,7 +24,7 @@ export function Inspection({ selected, select }: Props) {
     main.dataset.inspect = 'true';
     button.current?.focus({ preventScroll: true });
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') select(null);
+      if (event.key === 'Escape' && !event.defaultPrevented) select(null);
     };
     window.addEventListener('keydown', escape);
     return () => {
