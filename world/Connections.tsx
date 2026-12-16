@@ -13,7 +13,7 @@ import {
 import { scrollState } from './camera/scrollState';
 import { isPhoneLayout } from './layout';
 import { STOPS } from './stations';
-import { descent } from './stops/loss/path';
+import { descent } from './stops/loss/descent';
 import { routes, signalAt } from './signal';
 
 // Two static batches. Each vertex carries its distance along the journey.

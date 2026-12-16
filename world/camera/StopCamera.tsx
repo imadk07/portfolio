@@ -1,4 +1,3 @@
-import { bend, elevation, run, descent } from '../stops/loss/path';
 // The scroll camera: holds at each stop and flies the travel paths between them, damped, with a slow hold drift
 // and, on desktop, a few degrees of pointer parallax about the target. Replaces the fixed starting camera.
 import { useMemo, useRef } from 'react';
@@ -10,6 +9,8 @@ import { usePhoneLayout } from '../layout';
 import { STOPS } from '../stations';
 import { cameraAt } from './travel';
 import { scrollState } from './scrollState';
+import { bend, elevation, run } from '../stops/loss/path';
+import { descent, descentWeight } from '../stops/loss/descent';
 
 /** Damping rate for position, target, field of view and parallax (higher settles faster). */
 const LAMBDA = 4;
@@ -58,28 +59,13 @@ export function StopCamera({ selected }: { selected: number | null }) {
   const rigRef = useRef<ReturnType<typeof createRig>>(null);
 
   const contact = useMemo(() => document.getElementById('contact'), []);
-  const projects = useMemo(() => Array.from(document.querySelectorAll<HTMLElement>('#projects article')), []);
   const inspection = useMemo(() => (selected === null ? null : inspectionAt(selected, phone)), [selected, phone]);
   useFrame(({ camera, clock, size }, delta) => {
     const goal = inspection ?? cameraAt(scrollState.station, scrollState.travel, phone);
     const { station, travel } = scrollState;
-    const weight =
-      station === 1
-        ? MathUtils.smoothstep(travel, 0.55, 1)
-        : station === 2
-          ? 1 - MathUtils.smoothstep(travel, 0, 0.55)
-          : 0;
-    descent.count = projects.length;
-    if (weight > 0 && projects.length > 1) {
-      const first = projects[0]!.getBoundingClientRect();
-      const last = projects[projects.length - 1]!.getBoundingClientRect();
-      const start = first.top + first.height / 2;
-      const end = last.top + last.height / 2;
-      const t = MathUtils.clamp((innerHeight / 2 - start) / Math.max(1, end - start), 0, 1);
-      descent.progress = MathUtils.damp(descent.progress, t, 6, delta);
-    } else descent.progress = station > 2 ? 1 : 0;
+    // At Projects the camera follows the ball down the loss landscape (world/stops/loss/descent.ts).
     const x = run * (descent.progress - 0.5);
-    const follow = inspection ? 0 : weight;
+    const follow = inspection ? 0 : descentWeight(station, travel);
     const dx = (x + 4) * follow,
       dy = elevation(x) * follow,
       dz = bend(x) * follow;

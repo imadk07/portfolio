@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import { Sprite, MathUtils, CanvasTexture, Group, PlaneGeometry, Quaternion, Vector3 } from 'three';
 import { scrollState } from '../../camera/scrollState';
 import { stopPosition } from '../stop';
-import { bend, elevation, surface, radius, run, descent } from './path';
+import { bend, elevation, surface, radius, run } from './path';
+import { descent } from './descent';
 
 // Geass emblem by Koveras. See /credits.txt for source and CC BY-SA 3.0 license.
 function makeEmblem() {

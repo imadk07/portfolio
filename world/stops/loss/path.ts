@@ -16,4 +16,3 @@ export function surface(x: number, z: number) {
       (1.42 + 0.62 * Math.cos(x * 1.35 + z * 0.55) + 0.45 * Math.sin(z * 1.8))
   );
 }
-export const descent = { progress: 0, count: 1 };

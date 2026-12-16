@@ -14,6 +14,7 @@ import { Backdrop } from './Backdrop';
 import { Placeholders } from './stops/Placeholders';
 import { Hotspots } from './Hotspots';
 import { StopCamera } from './camera/StopCamera';
+import { DescentTracker } from './stops/loss/descent';
 import { attachWorldScroll } from './camera/travel';
 import { attachPointer } from './pointerState';
 import { debugMode } from './debugMode';
@@ -68,6 +69,8 @@ export default function World() {
         >
           <QualityBridge wrapper={wrapper} />
           <Studio />
+          {/* Before the camera, so the camera and the loss stop read this frame's descent. */}
+          <DescentTracker />
           {view && DebugView ? (
             <Suspense fallback={null}>
               <DebugView mode={view} />
