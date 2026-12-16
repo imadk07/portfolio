@@ -26,7 +26,13 @@ export function Stack() {
     onBlur: () => setHover(null),
   });
   return (
-    <SectionShell id="stack" side={textSideOf('stack')} tone="deep" heading={content.sections.stack}>
+    <SectionShell
+      id="stack"
+      side={textSideOf('stack')}
+      tone="deep"
+      heading={content.sections.stack}
+      caption={content.captions.stack}
+    >
       <div className="stack-static mt-8 space-y-6">
         {stack.map((g) => (
           <div key={g.group}>

@@ -7,7 +7,8 @@ type Content = {
   role: string;
   hook: string;
   scrollCue: string;
-  about: readonly { title: string; paragraphs: readonly string[] }[];
+  /** `disciplines` marks the topic that carries the six discipline entries from content/disciplines.json. */
+  about: readonly { title: string; paragraphs: readonly string[]; disciplines?: true }[];
   introduction: string;
   links: readonly Link[];
   openTo: string;
@@ -50,6 +51,7 @@ export const content = {
     },
     {
       title: 'Experience',
+      disciplines: true,
       paragraphs: [
         'My work covers the full lifecycle: data pipelines, classical machine learning, deep learning, and LLM systems built on retrieval, tool use and agents. I take models from a notebook to a service, a pipeline or a product, and look after them once they’re live.',
         'I start with the problem and the cost of getting it wrong, then choose the simplest approach that will hold up. Sound data, honest evaluation and sensible monitoring usually matter more than another point of accuracy.',
@@ -85,6 +87,7 @@ export const content = {
     tools: 'Stack',
     output: 'Contact',
   },
+  // Text alternatives for the 3D, rendered visually hidden inside the matching section.
   captions: {
     network: 'The layers light up in sequence as you enter the portfolio.',
     lossLandscape: 'Scroll to follow the ball downhill. Each ring marks a project.',

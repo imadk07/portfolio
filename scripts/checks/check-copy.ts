@@ -91,12 +91,16 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
-/** Files that must stay free of em dashes: code, styles and project MDX, docs markdown and root markdown. */
+/** Files that must stay free of em dashes: code, styles, project MDX, content JSON, docs markdown and root markdown. */
 function emDashTargets(): string[] {
   const root = readdirSync('.').filter((p) => p.endsWith('.md'));
   const docs = existsSync('docs') ? [...walk('docs')].filter((p) => p.endsWith('.md')) : [];
   const code = CODE_ROOTS.filter((dir) => existsSync(dir)).flatMap((dir) => [...walk(dir)]);
-  return [...code.filter((p) => /\.(tsx?|css|mdx)$/.test(p)), ...docs, ...root];
+  return [
+    ...code.filter((p) => /\.(tsx?|css|mdx)$/.test(p) || (p.startsWith('content') && p.endsWith('.json'))),
+    ...docs,
+    ...root,
+  ];
 }
 
 if (import.meta.main) {

@@ -15,7 +15,7 @@ studio.clear_scene()
 scene = bpy.context.scene
 T = math.tau
 rng = random.Random(51)
-skills = json.loads((folder/'skills.json').read_text())
+skills = json.loads((studio.ROOT/'content'/'disciplines.json').read_text())
 motion = '--' in sys.argv and sys.argv[-1]=='motion'
 single = '--' in sys.argv and sys.argv[-1]=='origins'
 exporting = sys.argv[-1]=="export"
