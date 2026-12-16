@@ -58,8 +58,8 @@ for surface in (steel,pearl,gold,ruby):
     shader.inputs["Coat Weight"].default_value=.62
     shader.inputs["Coat Roughness"].default_value=.055
 
-serif = bpy.data.fonts.load('/System/Library/Fonts/NewYork.ttf')
-mono = bpy.data.fonts.load('/System/Library/Fonts/SFNSMono.ttf')
+serif = bpy.data.fonts.load(str(studio.SERIF_FONT))
+mono = bpy.data.fonts.load(str(studio.MONO_FONT))
 cursors, pixels, nodes, needles, graph, rings = [], [], [], [], [], []
 def attach(obj,mat):
     obj.parent = root

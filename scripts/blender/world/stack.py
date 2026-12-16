@@ -20,7 +20,7 @@ ice=finish('Starlight',(.71,.86,1),.2,.22,1.4)
 hues=[(.19,.61,1),(.05,.9,.73),(1,.52,.17),(.7,.38,1),(1,.064,.14)]
 facets=[finish('Enamel',c,.88,.115,.19) for c in hues]
 lights=[finish('Core',c,.14,.16,3.2) for c in hues]
-font=bpy.data.fonts.load('/System/Library/Fonts/NewYork.ttf')
+font=bpy.data.fonts.load(str(studio.SERIF_FONT))
 parts=[]
 def bind(o,m,parent):
     o.parent=parent
