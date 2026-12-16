@@ -125,12 +125,6 @@ html[data-world='on'] main > section:not(#hero) {
   padding-top: max(var(--section-pad), 5rem);
 }
 
-/* A section whose content carries on after a travel spacer (Projects, whose later cards sit at the loss stop).
-   With no spacer the two halves close up to the cards' usual 2rem gap. */
-html:not([data-world='on']) .split-below {
-  padding-bottom: 0;
-}
-
 [data-quality] {
   transition: opacity 200ms;
 }
@@ -196,9 +190,6 @@ main[data-inspect] {
 .about-topics summary::marker {
   color: var(--color-link);
 }
-.about-topics details[open] summary {
-  color: var(--color-link);
-}
 .about-topics p {
   margin-bottom: 1rem;
 }
@@ -213,12 +204,15 @@ main[data-inspect] {
   z-index: 10;
 }
 .cluster-targets span {
-  font-size: 0.9rem;
   white-space: nowrap;
-  background: var(--color-bg);
   padding: 2px 6px;
   border-radius: 6px;
   transform: translateY(70%);
+  background: linear-gradient(180deg, #222745e6, #090b1ae6);
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  text-shadow: 0 0 9px #92aaff;
+  box-shadow: 0 0 10px #7788ff33;
 }
 .cluster-targets button:hover span {
   color: var(--color-link);
@@ -250,13 +244,6 @@ main[data-inspect] {
   }
 }
 
-.cluster-targets span {
-  background: linear-gradient(180deg, #222745e6, #090b1ae6);
-  font-family: var(--font-serif);
-  font-size: 1.1rem;
-  text-shadow: 0 0 9px #92aaff;
-  box-shadow: 0 0 10px #7788ff33;
-}
 .disciplines {
   padding-left: 1rem;
 }

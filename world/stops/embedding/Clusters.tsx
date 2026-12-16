@@ -149,7 +149,6 @@ export function Clusters() {
   });
   return (
     <>
-      {' '}
       <group ref={group}>
         {entries.map(({ mesh, model }) => (
           <group key={mesh.name} position={mesh.position}>

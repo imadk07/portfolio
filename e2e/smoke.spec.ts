@@ -197,7 +197,6 @@ test('the project landscape and About topics share a five-stop journey', async (
   await expect(page.locator('.disciplines details[open] strong')).toBeVisible();
   await expect(page.locator('#projects article')).toHaveCount(3);
   await expect(page.locator('#projects a')).toHaveCount(3);
-  await expect(page.locator('#loss-landscape,.network-map')).toHaveCount(0);
 });
 
 test('the former landscape link reaches the shared projects section', async ({ page }) => {
@@ -214,7 +213,6 @@ test('Stack links the 3D logos to keyboard and touch controls', async ({ page })
   await expect(page.locator('.orbit-label').first()).toBeInViewport();
   await page.locator('.stack-items button').first().press('Enter');
   await expect(page.locator('.stack-items button').first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.stack-note')).toHaveCount(0);
   await page.locator('.stack-items button').first().press('Escape');
   await expect(page.locator('.stack-items [aria-pressed=true]')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });

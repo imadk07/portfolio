@@ -239,7 +239,6 @@ function Model() {
   });
   return (
     <>
-      {' '}
       <group ref={ref}>
         <primitive object={state.scene} dispose={null} />
         <points geometry={state.geometry} frustumCulled={false}>
