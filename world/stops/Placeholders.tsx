@@ -3,6 +3,7 @@
 import { Output } from './Output';
 import { Suspense } from 'react';
 import { Clusters } from './embedding/Clusters';
+import { SceneBoundary } from '../SceneBoundary';
 
 import { Landscape } from './loss/Landscape';
 import { Constellation } from './tools/Constellation';
@@ -10,9 +11,12 @@ import { Constellation } from './tools/Constellation';
 export function Placeholders() {
   return (
     <>
-      <Suspense fallback={null}>
-        <Clusters />
-      </Suspense>
+      {/* A failed model loses only this stop's 3D, not the whole world. */}
+      <SceneBoundary>
+        <Suspense fallback={null}>
+          <Clusters />
+        </Suspense>
+      </SceneBoundary>
 
       <Landscape />
       <Constellation />

@@ -2,13 +2,29 @@
 import { STOPS } from '../stations';
 import { scrollState } from './scrollState';
 let pending: number | undefined;
-export function jumpTo(index: number) {
+
+/** Stops a long jump in progress: no delayed scroll, and the canvas shows again. */
+export function cancelJump(): void {
+  clearTimeout(pending);
+  pending = undefined;
+  delete document.documentElement.dataset.cut;
+}
+
+/** The stop a URL hash names (an empty hash is the top of the page), or -1. */
+export function stopForHash(hash: string): number {
+  if (hash === '' || hash === '#') return 0;
+  // The loss landscape stop was folded into Projects; its old links still arrive.
+  const anchor = hash === '#loss-landscape' ? 'projects' : hash.slice(1);
+  return STOPS.findIndex((stop) => stop.anchor === anchor);
+}
+
+/** Scrolls to stop `index`. `record` adds a history entry; Back and Forward pass false, as the entry exists. */
+export function jumpTo(index: number, record = true) {
   const { anchor } = STOPS[index]!;
   const section = document.getElementById(anchor)!;
   const root = document.documentElement;
-  clearTimeout(pending);
-  delete root.dataset.cut;
-  if (location.hash !== '#' + anchor) history.pushState(null, '', '#' + anchor);
+  cancelJump();
+  if (record && location.hash !== '#' + anchor) history.pushState(null, '', '#' + anchor);
   const move = (behavior: ScrollBehavior) => {
     window.scrollTo({ top: section.getBoundingClientRect().top + scrollY, behavior });
     section.tabIndex = -1;

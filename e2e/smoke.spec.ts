@@ -12,6 +12,15 @@ async function expectAllText(page: Page): Promise<void> {
   }
 }
 
+/** Waits until the section `id` sits at the viewport top, where a stop link or a kept place leaves it. */
+async function expectAtTop(page: Page, id: string): Promise<void> {
+  await expect
+    .poll(() => page.locator('#' + id).evaluate((section) => Math.abs(section.getBoundingClientRect().top)), {
+      timeout: 20_000,
+    })
+    .toBeLessThan(2);
+}
+
 test('loads with no console errors or page errors', async ({ page }) => {
   const problems: string[] = [];
   page.on('console', (m) => {
@@ -34,6 +43,15 @@ test('if the 3D model fails to load, every section still shows', async ({ page }
   await expectAllText(page);
   // The only page error allowed is the blocked model fetch itself.
   expect(problems.filter((m) => !m.includes('.glb'))).toEqual([]);
+});
+
+test("a failed stop model loses only that stop's 3D", async ({ page }) => {
+  await page.route('**/models/tools.glb', (route) => route.abort());
+  await page.goto('/#stack');
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'on', { timeout: 30000 });
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'on');
 });
 
 test.describe('without JavaScript', () => {
@@ -90,7 +108,7 @@ test('a project page loads with its heading and a working link back to the home 
   await expect(page.getByRole('heading', { level: 1, name: content.name })).toBeVisible();
 });
 
-test('stop navigation and changing motion preferences', async ({ page }) => {
+test('stop navigation and changing motion preferences keep the visitor at the stop', async ({ page }) => {
   await page.goto('/#contact');
   await expect(page.locator('html')).toHaveAttribute('data-world', 'on', { timeout: 20000 });
   const links = page.getByRole('navigation', { name: content.ui.stopsLabel }).getByRole('link');
@@ -105,10 +123,46 @@ test('stop navigation and changing motion preferences', async ({ page }) => {
   expect(await page.evaluate(() => scrollY)).toBe(position);
   await links.first().click();
   await expect(page.locator('#hero')).toBeInViewport();
+  await links.nth(3).click();
+  await expectAtTop(page, 'stack');
+  // Turning on reduced motion mid-page collapses the travel spacers; the visitor stays at the stop they were at.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveAttribute('data-world');
   await expect(page.locator('.stop-still')).toHaveCount(5);
-  await expect(page.locator('.stop-still img').first()).toBeVisible();
+  await expect(page.locator('#stack .stop-still img')).toBeVisible();
+  await expectAtTop(page, 'stack');
+  // And turning motion back on brings the world back at the same stop.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'on', { timeout: 20000 });
+  await expectAtTop(page, 'stack');
+});
+
+test('crossing the phone breakpoint keeps the visitor at the stop', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/#projects');
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'on', { timeout: 30000 });
+  await expectAtTop(page, 'projects');
+  // A tablet turning across 768 px: the spacers and section paddings change height, scrollY alone would not.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectAtTop(page, 'projects');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expectAtTop(page, 'projects');
+});
+
+test('the hero cue lands on About with the travel settled, and Back returns to the Hero', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'on', { timeout: 30000 });
+  await page.getByRole('link', { name: content.scrollCue }).click();
+  await expect(page).toHaveURL(/#about$/);
+  await expectAtTop(page, 'about');
+  // The cluster tap targets only show once the camera has fully arrived at the About stop.
+  await expect(page.locator('.cluster-targets button').first()).toBeVisible({ timeout: 30000 });
+  await page.goBack();
+  await expectAtTop(page, 'hero');
 });
 
 test('Hero keeps a readable portrait when the GPU context is lost', async ({ page }) => {

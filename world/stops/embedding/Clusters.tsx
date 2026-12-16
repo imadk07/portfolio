@@ -8,7 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { content } from '@/content/profile';
 import { STOPS } from '../../stations';
 import { scrollState } from '../../camera/scrollState';
-import { PHONE_WIDTH } from '../../quality';
+import { isPhoneLayout } from '../../layout';
 
 function setup(scene: Group) {
   const buttons = document.querySelectorAll<HTMLButtonElement>('.cluster-targets button');
@@ -109,7 +109,7 @@ export function Clusters() {
     const { station, travel } = scrollState;
     root.visible = station < 3;
     if (!root.visible) return;
-    const phone = size.width < PHONE_WIDTH;
+    const phone = isPhoneLayout();
     const blend =
       station === 0
         ? MathUtils.smoothstep(travel, phone ? 0.68 : 0.42, phone ? 1 : 0.68)

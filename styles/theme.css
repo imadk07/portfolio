@@ -116,6 +116,8 @@ html[data-world='on'] [data-travel] {
    the largest viewport height, never below the height ScrollTrigger measures. */
 html[data-world='on'] main > section {
   min-height: 100lvh;
+  /* A fragment lands exactly on the stop, not 5rem inside the travel before it; the padding below clears the bar. */
+  scroll-margin-top: 0;
 }
 /* A snap leaves a section's top at the viewport top, under the fixed link bar, so keep its first line clear of the
    bar (the same 5rem as the anchors' scroll margin). The hero places its own text. */

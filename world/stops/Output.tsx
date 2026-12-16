@@ -14,7 +14,7 @@ import {
   Vector3,
 } from 'three';
 import { scrollState } from '../camera/scrollState';
-import { PHONE_WIDTH } from '../quality';
+import { usePhoneLayout } from '../layout';
 import { SceneBoundary } from '../SceneBoundary';
 import { STOPS } from '../stations';
 
@@ -51,7 +51,8 @@ function setup(source: Group, phone: boolean) {
     const icon = scene.getObjectByName(name)!;
     if (phone) icon.position.set(sign * 1.21, -2.37, 0.15);
     else if (name === 'GitHub') icon.position.y = -1;
-    const anchor = document.querySelector<HTMLAnchorElement>('[data-channel="' + name + '"]')!;
+    // Looked up once here, never in the frame loop: a renamed Contact link leaves its branch without a DOM anchor.
+    const anchor = document.querySelector<HTMLAnchorElement>('[data-channel="' + name + '"]');
     const vertices: Vector3[] = [];
     const curves = [-1, 0, 1].map((j) => {
       const start = phone
@@ -127,11 +128,11 @@ function animate(
   if (crest) crest.emissiveIntensity = blend * (1.4 + 0.6 * Math.sin(t * 1.6));
   for (let i = 0; i < branches.length; i++) {
     const b = branches[i]!;
-    const hot = b.anchor.matches(':hover,:focus-visible,:active');
+    const hot = b.anchor?.matches(':hover,:focus-visible,:active') ?? false;
     b.heat = MathUtils.damp(b.heat, hot ? 1 : 0, 10, dt);
     b.icon.scale.setScalar(1 + b.heat * 0.15);
     b.material.opacity = 0.44 + 0.55 * b.heat;
-    if (active) {
+    if (active && b.anchor) {
       point.copy(b.icon.position).applyMatrix4(root.matrixWorld).project(camera);
       const x = Math.round((1 + point.x) * size.width * 0.5);
       const y = Math.round((1 - point.y) * size.height * 0.5);
@@ -163,7 +164,7 @@ function Model({ phone }: { phone: boolean }) {
       for (const b of state.branches) {
         b.wire.dispose();
         b.material.dispose();
-        for (const prop of ['--cx', '--cy', '--hit']) b.anchor.style.removeProperty(prop);
+        for (const prop of ['--cx', '--cy', '--hit']) b.anchor?.style.removeProperty(prop);
       }
       state.materials.forEach((m) => m.dispose());
       state.dots.dispose();
@@ -205,11 +206,9 @@ function Model({ phone }: { phone: boolean }) {
 }
 export function Output() {
   const [ready, setReady] = useState(false);
-  const [phone, setPhone] = useState(false);
-  useFrame(({ size }) => {
+  const phone = usePhoneLayout();
+  useFrame(() => {
     if (!ready && scrollState.station >= 3) setReady(true);
-    const narrow = size.width < PHONE_WIDTH;
-    if (phone !== narrow) setPhone(narrow);
   });
   return ready ? (
     <SceneBoundary>

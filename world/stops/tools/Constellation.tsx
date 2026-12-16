@@ -14,9 +14,11 @@ import {
   DynamicDrawUsage,
 } from 'three';
 import { stack, tools } from '@/content/stack';
-import { PHONE_WIDTH, quality } from '../../quality';
+import { quality } from '../../quality';
+import { isPhoneLayout } from '../../layout';
 import { scrollState } from '../../camera/scrollState';
 import { stopPosition } from '../stop';
+import { SceneBoundary } from '../../SceneBoundary';
 
 // Blender axes become X, Z, -Y. These are the outer orbits in stack.py.
 const paths = [
@@ -33,7 +35,9 @@ const pigments = [0x77bdff, 0x6cffe4, 0xffc47a, 0xcf8aff, 0xff4979];
 
 function setup(source: Group) {
   const scene = source.clone();
-  const panel = document.querySelector<HTMLElement>('.stack-controls')!;
+  // Missing DOM is found here, during render, where the error boundary catches it, never inside the frame loop.
+  const panel = document.querySelector<HTMLElement>('.stack-controls');
+  if (!panel) throw new Error('Missing .stack-controls');
   const groups = paths.map((path, i) => {
     const orbit = scene.getObjectByName('Orbit_' + i)!;
     const desktop = orbit.position.clone();
@@ -41,10 +45,11 @@ function setup(source: Group) {
     const logos = stack[group]!.items.map((item) => {
       const id = tools[item];
       const logo = orbit.getObjectByName(id)!;
-      const button = panel.querySelector<HTMLButtonElement>('[data-mark="' + id + '"]')!;
+      // A logo without a button (a renamed tool) still turns; it just has no tap target.
+      const button = panel.querySelector<HTMLButtonElement>('[data-mark="' + id + '"]');
       return { logo, button, id, start: logo.position.clone(), base: logo.scale.x, turn: logo.rotation.y };
     });
-    const caption = panel.querySelector<HTMLElement>('[data-label="' + group + '"]')!;
+    const caption = panel.querySelector<HTMLElement>('[data-label="' + group + '"]');
     return { orbit, desktop, logos, group, path, caption };
   });
   // The compressed extrusions share palette textures. Simulate the Blender
@@ -109,7 +114,7 @@ function animate(
         ? 1 - MathUtils.smoothstep(travel, 0.06, 0.5)
         : 0;
   const { point, panel, groups, positions, colors, geometry } = state;
-  const phone = size.width < PHONE_WIDTH;
+  const phone = isPhoneLayout();
   const inspect = !!panel.closest('[data-inspect]');
   const section = panel.closest('section')!;
   const top = phone && blend > 0.97 ? section.getBoundingClientRect().top : Infinity;
@@ -138,10 +143,10 @@ function animate(
   for (let i = 0; i < groups.length; i++) {
     const { orbit, desktop, logos, group, path, caption } = groups[i]!;
     const captionVisible = show && !phone && size.width >= 980;
-    if (!captionVisible && caption.style.display !== 'none') caption.style.display = 'none';
+    if (caption && !captionVisible && caption.style.display !== 'none') caption.style.display = 'none';
     orbit.visible = !single || selected === group;
     if (!orbit.visible) {
-      for (const { button } of logos) if (button.style.display !== 'none') button.style.display = 'none';
+      for (const { button } of logos) if (button && button.style.display !== 'none') button.style.display = 'none';
       continue;
     }
     orbit.position.copy(single ? origin : desktop);
@@ -150,7 +155,7 @@ function animate(
     orbit.rotation.y = 0.085 * Math.sin(0.31 * time + 2 * i);
     orbit.updateMatrix();
     orbit.updateWorldMatrix(false, false);
-    if (captionVisible) {
+    if (caption && captionVisible) {
       point
         .set(0, i === 4 ? -1.2 : -2.14, 0)
         .applyMatrix4(orbit.matrixWorld)
@@ -172,6 +177,7 @@ function animate(
       logo.position.y += 0.063 * Math.sin(theta);
       logo.rotation.y = turn + 0.125 * Math.sin(theta * 0.7);
       logo.scale.setScalar(MathUtils.damp(logo.scale.x, base * (focus ? 1.19 : 1), 9, delta));
+      if (!button) continue;
       if (!show) {
         if (showing.current && button.style.display !== 'none') button.style.display = 'none';
         continue;
@@ -219,8 +225,8 @@ function Model() {
   const showing = useRef(false);
   useEffect(
     () => () => {
-      for (const g of state.groups) for (const l of g.logos) l.button.style.display = '';
-      for (const g of state.groups) g.caption.style.display = '';
+      for (const g of state.groups) for (const l of g.logos) if (l.button) l.button.style.display = '';
+      for (const g of state.groups) if (g.caption) g.caption.style.display = '';
       for (const m of state.materials.values()) m.dispose();
       state.geometry.dispose();
     },
@@ -251,9 +257,12 @@ export function Constellation() {
   useFrame(() => {
     if (!ready && scrollState.station >= 2) setReady(true);
   });
+  // A failed model loses only this stop's 3D, not the whole world.
   return ready ? (
-    <Suspense fallback={null}>
-      <Model />
-    </Suspense>
+    <SceneBoundary>
+      <Suspense fallback={null}>
+        <Model />
+      </Suspense>
+    </SceneBoundary>
   ) : null;
 }

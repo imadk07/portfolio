@@ -2,11 +2,11 @@ import { bend, elevation, run, descent } from '../stops/loss/path';
 // The scroll camera: holds at each stop and flies the travel paths between them, damped, with a slow hold drift
 // and, on desktop, a few degrees of pointer parallax about the target. Replaces the fixed starting camera.
 import { useMemo, useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three';
 import { driftOffset } from '../lighting';
 import { pointerState } from '../pointerState';
-import { PHONE_WIDTH } from '../quality';
+import { usePhoneLayout } from '../layout';
 import { STOPS } from '../stations';
 import { cameraAt } from './travel';
 import { scrollState } from './scrollState';
@@ -54,7 +54,7 @@ function inspectionAt(index: number, phone: boolean) {
 }
 
 export function StopCamera({ selected }: { selected: number | null }) {
-  const phone = useThree((s) => s.size.width < PHONE_WIDTH);
+  const phone = usePhoneLayout();
   const rigRef = useRef<ReturnType<typeof createRig>>(null);
 
   const contact = useMemo(() => document.getElementById('contact'), []);

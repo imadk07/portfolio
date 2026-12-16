@@ -4,7 +4,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { MeshTransmissionMaterial, useGLTF, useTexture } from '@react-three/drei';
 import { SRGBColorSpace, Mesh, Frustum, Matrix4, Material, type Group } from 'three';
 import { createChromeMaterial, glassPreset, trackTransmission } from './materials';
-import { PHONE_WIDTH, phone } from './quality';
+import { phone } from './quality';
+import { usePhoneLayout } from './layout';
 import { driftOffset } from './lighting';
 import { useQualityLevel } from './useQuality';
 import { scrollState, pastHero } from './camera/scrollState';
@@ -23,8 +24,7 @@ const CAMERA_Z = 4;
  * Where the ring sits until the portrait projection lands (feat/particles-hero):
  * right of the hero text on wide screens, above it on narrow ones.
  */
-function layout(viewport: { width: number; height: number }, size: { width: number; height: number }) {
-  const narrow = size.width < PHONE_WIDTH;
+function layout(viewport: { width: number; height: number }, size: { width: number; height: number }, narrow: boolean) {
   const unitsPerPx = viewport.height / size.height;
   const scale = (narrow ? RING_PX.phone : RING_PX.desktop) * unitsPerPx;
   if (narrow) {
@@ -94,7 +94,7 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
   const clip = useMemo(() => new Matrix4(), []);
   const card = useRef<Mesh>(null);
   // The phone ring is small, so give its glow a little more reach around it.
-  const narrow = useThree((s) => s.size.width < PHONE_WIDTH);
+  const narrow = usePhoneLayout();
   // R3F replaces `size` and `viewport` on resize, so this runs then and not every frame.
   const size = useThree((s) => s.size);
   const viewport = useThree((s) => s.viewport);
@@ -103,8 +103,8 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
     () =>
       placement
         ? { x: placement.position[0], y: placement.position[1], z: placement.position[2], scale: placement.scale }
-        : { ...layout(viewport, size), z: 0 },
-    [placement, viewport, size],
+        : { ...layout(viewport, size, narrow), z: 0 },
+    [placement, viewport, size, narrow],
   );
 
   const chrome = useMemo(() => createChromeMaterial(level), [level]);

@@ -11,7 +11,7 @@ import {
   type LineSegments,
 } from 'three';
 import { scrollState } from './camera/scrollState';
-import { PHONE_WIDTH } from './quality';
+import { isPhoneLayout } from './layout';
 import { STOPS } from './stations';
 import { descent } from './stops/loss/path';
 import { routes, signalAt } from './signal';
@@ -147,7 +147,7 @@ export function Connections() {
   const network = useRef<Group>(null);
   const edges = useRef<ShaderMaterial>(null);
   const dots = useRef<ShaderMaterial>(null);
-  useFrame(({ clock, gl, size }, dt) => {
+  useFrame(({ clock, gl }, dt) => {
     if (network.current) {
       network.current.visible = scrollState.station > 0 || scrollState.travel > 0;
       if (!network.current.visible) return;
@@ -158,7 +158,7 @@ export function Connections() {
         edges.current.uniforms as typeof state.uniforms,
         clock.elapsedTime,
         gl.getPixelRatio(),
-        size.width < PHONE_WIDTH,
+        isPhoneLayout(),
         dt,
       );
     if (dots.current)
@@ -166,7 +166,7 @@ export function Connections() {
         dots.current.uniforms as typeof state.uniforms,
         clock.elapsedTime,
         gl.getPixelRatio(),
-        size.width < PHONE_WIDTH,
+        isPhoneLayout(),
         dt,
       );
   });
