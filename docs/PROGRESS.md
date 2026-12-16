@@ -4,13 +4,13 @@
 
 ## Review boundary
 
-The Hero keeps the animated network and portrait. Its map overlay is retired. Desktop labels follow About through arrival and departure. About now uses a computer, XP tree, notebook and compass in one 172,608-byte model. Rebuild with `npm run models:blender` and `npm run models:optimize`. Run `scripts/blender/world/artefacts.py` for stills or append `-- motion` for the 48-frame preview. Edit the six disciplines in `scripts/blender/world/skills.json`. Keep instancing off for this export so each moving part retains its name and pivot. Never ship the preview frames as a site animation.
+The Hero keeps the animated network and portrait. Its map overlay is retired. Desktop labels follow About through arrival and departure. About now uses a computer, XP tree, notebook and compass in one 172,608-byte model. Rebuild with `npm run models:blender` and `npm run models:optimize`. Run `scripts/blender/world/artefacts.py` for stills or append `-- motion` for the 48-frame preview. Edit the six disciplines in `content/disciplines.json`. Keep instancing off for this export so each moving part retains its name and pivot. Never ship the preview frames as a site animation.
 
 Use Applied ML and AI Engineer as the role. Show multidisciplinary experience through specific decisions, trade-offs and measured outcomes. Avoid ranks, proficiency scores, years, employers, locations and client details. Public links still make identification possible. Keep project examples and results in Projects. About should explain transferable skills and research interests.
 
 ## Current state
 
-- [Contact](previews/contact.md) closes the journey with a black chrome king, three pointed facets, illuminated crest and linked Email and GitHub symbols. [Motion preview](previews/contact-live-motion.webp).
+- [Contact](previews/contact.md) closes the journey with a black chrome king, three pointed facets, illuminated crest and linked Email and GitHub symbols. Motion preview.
 
 - Static Next.js pages and MDX are in place. Home, About, Projects, Stack and Contact share one scroll camera with separate phone framing.
 - Explore temporarily clears the reading layer. Close, Escape or scrolling returns to the journey. Desktop markers and the Stops list provide direct navigation. Phone users have the header control and bottom navigation.

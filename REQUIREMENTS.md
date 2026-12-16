@@ -43,8 +43,8 @@ The site is a single scrolling page with 5 sections and no backend. Anything bey
 | --- | --- | --- |
 | P1 Name | First name only: Imad | Surname |
 | P2 Age | 19 | Date of birth |
-| P3 Work | What he does: builds AI and automation solutions on enterprise systems as an apprentice engineer | Employer or client names |
-| P4 Location | UK | Town, address |
+| P3 Work | What he does: builds AI and automation solutions on enterprise systems. About states no age, apprenticeship or self-taught claim (D33) | Employer or client names |
+| P4 Location | Not shown in About since D33; the site states no location. Never a town or address | Town, address |
 | P5 Contact | Links to GitHub and email | Phone number |
 | P6 Projects | Generic descriptions of work projects | Internal data, screenshots or company systems |
 
@@ -55,8 +55,8 @@ The page has 5 sections in this order: Hero, About, Projects, Stack, Contact. Pr
 | ID | Section | Must contain | Priority |
 | --- | --- | --- | --- |
 | S1 | Hero | "Imad", the line "Applied ML and AI engineer", one sentence hook, a scroll cue, the main 3D scene | Must |
-| S2 | About | 3 to 4 sentences: 19, self-taught, apprentice engineer building AI and automation on enterprise systems, aiming at applied ML in production | Must |
-| S3 | Projects | 2 to 4 project cards. Each card: problem, approach, key decision and why, result or metric, stack tags, GitHub link | Must |
+| S2 | About | a short timeless introduction plus four topics (Origins, Experience, How I learn, Direction), with no age, self-taught, apprenticeship or UK claim (D33) | Must |
+| S3 | Projects | 2 to 4 project cards. Each card: title, summary, stack tags and a "Read case study" link; problem, approach, key decision and why, result and the GitHub link stay on each project's own page (D33) | Must |
 | S4 | Stack | Tools grouped into ML and data, deep learning, AI engineering and agents, web and backend, cloud. Learning items labelled as such | Must |
 | S5 | Contact | GitHub and email; one line on what he is open to | Must |
 | S6 | Now learning | A short live list (for example PyTorch MLP, then CNN) | Could |
@@ -73,7 +73,7 @@ The page has 5 sections in this order: Hero, About, Projects, Stack, Contact. Pr
 **Content rules**
 
 - C1: Every stack item must have been used in at least one listed project or labelled "learning".
-- C2: Each project card states one decision and the reason for it, in one or two sentences.
+- C2: Each project's page states one decision and the reason for it, in one or two sentences. The card itself shows only the title, summary, tags and the link to the page (D33).
 - C3: All copy lives in plain content files, so it can be edited without touching components (changed by D28: `content/profile.ts`, `content/stack.ts` and one MDX file per project in `content/projects/`).
 
 ## 3D and animation
@@ -83,8 +83,8 @@ Every 3D visual is themed on an ML idea Imad understands, not generic "AI" decor
 | ID | Where | Requirement | Concept shown | Priority |
 | --- | --- | --- | --- | --- |
 | A1 | Hero | A network modelled in Blender: glass nodes and glowing connections. It reacts to the pointer with a hover glow, sends animated pulses into the ring, and boots up node by node on first load. It is decoration, not a real model (changed by D29) | Network pulses | Must |
-| A2 | Whole page | One scroll-driven 3D world, the inside of a model: a data stream runs from input to output past six stops, one per section, and scroll moves the camera along it from stop to stop, snapping between them. Every stop's subject is modelled in Blender (changed by D24, D27 and D29) | Forward pass | Must |
-| A3 | Projects | An art-directed terrain modelled in Blender. Each project sits in a valley at a marker slot; a ball rolls down as decoration. There is no slider (changed by D29) | Terrain and valleys | Must |
+| A2 | Whole page | One scroll-driven 3D world, the inside of a model: a data stream runs from input to output past five stops (Input, Embedding, Loss, Tools, Output), one per section, and scroll moves the camera along it from stop to stop, snapping between them. Most stop subjects are modelled in Blender; some are built in code where that looks better (changed by D24, D27, D29 and D33) | Forward pass | Must |
+| A3 | Projects | An art-directed terrain, built in code. Each project sits in a valley along the route; a ball rolls down as decoration. There is no slider (changed by D29 and D33) | Terrain and valleys | Must |
 | A4 | (dropped) | Attention weights from a small open model. Dropped by D27 | none | Out of scope |
 | A5 | Stack | Explore five groups of Blender logos and labelled symbols. Select a tool by keyboard, pointer or touch to see its name and any projects tagged with it. Provide a complete list view (D30). | Tool identities and project links | Should |
 | A6 | Whole page | Custom cursor: a dot in a ring with magnetic, "drag" and "view" states; desktop pointers only; off for touch and reduced motion | UI feedback | Must |
@@ -98,9 +98,9 @@ Every 3D visual is themed on an ML idea Imad understands, not generic "AI" decor
 
 - R1: Text must stay readable over any 3D scene (contrast checked).
 - R2: No animation blocks reading. Content appears within 1 second of a section entering view.
-- R3: The scenes are Blender models with baked lighting, built from committed headless Blender scripts under R5. Code is used only for the data-stream particles and the UI (changed by D13, D24, D27 and D29).
+- R3: Most scenes are Blender models with baked lighting, built from committed headless Blender scripts under R5. Code builds the data-stream particles, the UI and the few subjects that look better in code: the loss terrain, the network strands and the Contact membrane (changed by D13, D24, D27, D29 and D33).
 - R4: Each 3D concept gets one plain-language caption, so non-ML visitors still understand it.
-- R5: Blender assets come only from committed Python scripts run headless; each model file is at most 300 KB and all models together at most 1.5 MB; baked textures total at most 3 MB and load after the hero; no models, textures, HDRIs or add-ons are downloaded (changed by D24 and D29).
+- R5: Blender assets come only from committed Python scripts run headless; each model file is at most 200 KB and all models together at most 1 MB, as `scripts/checks/check-models.ts` enforces; baked textures total at most 3 MB and load after the hero; no models, textures, HDRIs or add-ons are downloaded (changed by D24 and D29).
 - R6: Follow D31 and `docs/PLAN.md` section 7. Review Phase 1 before Hero, then build About, Antumbra, Projects, Stack and Contact in visitor order.
 - R7: Dropped by D29. Nothing in the browser runs real ML or computes real data; every stop is art-directed in Blender.
 
@@ -119,7 +119,7 @@ Performance comes first: a slow 3D site loses visitors faster than a plain one. 
 | N7 | Accessibility | Keyboard navigable, visible focus, text contrast at WCAG AA, images and canvas have text alternatives | Lighthouse accessibility score of 90 or more |
 | N8 | Responsive | Works from 360 px wide phones to 2560 px wide screens | Dev tools device modes |
 | N9 | SEO and sharing | Page title, description and a share image for link previews | Link preview check |
-| N10 | Hosting | Static hosting with HTTPS on Vercel or on S3 with CloudFront (chosen in design); custom domain optional | Live URL |
+| N10 | Hosting | Vercel, with HTTPS and a preview URL for every pull request (D32); custom domain optional | Live URL |
 | N11 | Maintainability | Content in one data file; each 3D scene in its own component | Code review |
 
 ## Acceptance criteria
@@ -142,13 +142,13 @@ Version 1 is done when every Must requirement passes its check and these hold:
 | --- | --- |
 | D1 | Primary audience: ML and AI engineering hiring managers. Recruiters are not a target |
 | D2 | Projects: PR1 predictive maintenance in production and PR2 eval-driven local agent harness; placeholder cards in v1 |
-| D3 | Location shown as "UK" |
+| D3 | Location shown as "UK" (dropped from the site by D33) |
 | D4 | v1 deadline: live at a public URL by 31 January 2027 |
-| D5 | Hosting: Vercel or S3 with CloudFront, chosen in design; no domain name yet |
+| D5 | Hosting: Vercel or S3 with CloudFront, chosen in design; no domain name yet (settled by D9, then replaced by D32) |
 | D6 | Visual direction A, Portrait: palette from Imad's GitHub avatar, serif name, avatar in a crimson ring linking to GitHub |
 | D7 | Overrides C1 and the learning labels in S4: every Stack tool is listed as one Imad uses; S6 is dropped from v1 |
 | D8 | P1 covers the site and the repo; the contact email is the surname-free 0x3mad.ai@gmail.com (contact links changed by D17) |
-| D9 | Hosting: S3 plus CloudFront with Terraform on Imad's AWS account (settles D5) |
+| D9 | Hosting: S3 plus CloudFront with Terraform on Imad's AWS account (settles D5; replaced by D32) |
 | D10 | Stack shown as 3D tool tokens with co-usage lines (now A5) |
 | D11 | Look: dark studio, glass and chrome, Lightformer lighting, at most 2 transmission objects, AgX tone mapping, materials set in code |
 | D12 | One GPGPU particle system for the whole page: 65,536 particles on desktop, 16,384 on phones; WebGL2 for v1 |
@@ -170,4 +170,6 @@ Version 1 is done when every Must requirement passes its check and these hold:
 | D28 | 13 December 2026: Imad approved `docs/PLAN.md`, which is now the source of truth for the stack, folder structure, code rules and order of work, alongside `docs/DESIGN.md`. The site moves to Next.js 16 (App Router) with a static export, replacing Vite and the custom prerender script. Each project is one MDX file in `content/projects/`, checked by Zod, and generates a card, a valley in the loss landscape (A3) and its own page. Plain folders (`app/`, `components/`, `world/`, `content/`, `lib/`), code rules for a codebase a person can change without AI, `docs/HOW-TO.md` guides and `docs/ARCHITECTURE.md`. D19 gains one test area: the project file checks. AI process files move to `docs/archive/`. Packages keep the 7-day rule |
 | D29 | 13 December 2026: Imad decided that everything generated from code is modelled in Blender instead: "I don't need it to be exact... I'd rather it be more visually pleasing, because this is a portfolio website." (1) Every stop's subject is art-directed in Blender, headless, from committed Python scripts, with baked lighting and KTX2: the network (glass nodes, glowing connections), the embedding clusters (orbs and shards), the Antumbra trace tracks (sweeping light tracks), the loss landscape (sculpted terrain), the constellation centrepiece around the existing chrome token, and the plinths and bases. Scripts may start from the real loss surface or the layer sizes, but accuracy is not required. (2) No ML runs in the browser. R7, the A1 forward pass, the A3 descent and learning-rate slider and the real data in A5 are dropped; the interactions are purely visual (hover glows, animated pulses through the network, the ball rolling down the terrain as decoration, tracks lighting up). `lib/ml`, `scripts/ml` and `public/data/mlp-weights.json` are removed. (3) Projects stay one file each: the terrain has 8 project marker slots in its valleys, exported as named empties `ProjectSlot_1` to `ProjectSlot_8`, and each project fills the next slot by `order`, so a new project needs no Blender rerun. Past 8 projects, raise the slot count in the terrain script and rebuild the models. (4) The data-stream particles stay a code shader, as a visual effect. (5) Baked textures may grow to 3 MB of KTX2, loaded after the hero. Everything else is unchanged. D14 is superseded, R7 is dropped and D19 loses the ML golden tests |
 | D30 | 15 December 2026. Use 3D objects where their shape or position communicates information. Keep cards for summaries, comparisons and detailed reading. The Stack leads with recognisable Blender logos and labelled symbols. This replaces the repeated chrome pills and permanent side list in A5. The six stops and D29 asset budgets still apply. |
-| D31 | 15 December 2026. Build the six environments in visitor order after Phase 1 review. Stack is Phase 6. Present Blender renders before integration and review each completed milestone before advancing. |
+| D31 | 15 December 2026. Build the environments in visitor order after Phase 1 review. Stack is Phase 6. Present Blender renders before integration and review each completed milestone before advancing. |
+| D32 | 16 December 2026: Imad chose Vercel as the host ("Vercel"), replacing S3, CloudFront, Terraform and the AWS OIDC deploy (D9). Deployment is still the final step, at launch. He signs in to Vercel with GitHub and imports `imadk07/portfolio` with the Next.js preset and the default build; `main` deploys to production and every pull request gets a preview URL. The custom domain is added in Vercel once he buys one. `output: 'export'` stays for now: it deploys to Vercel as it is, and it only needs dropping if a server feature is added later. The security headers requirement stays and is documented as a `vercel.json` headers block (or `next.config` headers), ready for launch and not built yet. Vercel is not a required check |
+| D33 | 16 December 2026: decisions from the review of PR #14. (A) The loss terrain, the network strands and the Contact membrane stay built in code, so some subjects are not Blender models; the terrain has no `ProjectSlot` empties and projects sit along its route. (B) Five stops, not six: the Antumbra trace-graph stop is gone and Antumbra is one of the Projects cards. (C) Project cards stay slim (title, summary, tags, "Read case study"); the detail lives on each project page. (D) About stays timeless, with no age, self-taught, apprenticeship or UK. (E) The Geass emblem stays, credited on a `/credits` page linked from the footer (CC BY-SA 3.0, from `public/credits.txt`). (J) Model limits are 200 KB per file and 1 MB in total, as `check-models.ts` enforces. Review images are no longer committed, and tests that only checked static config or maths were dropped. Where these differ from earlier wording, D33 wins |
