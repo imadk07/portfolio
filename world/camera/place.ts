@@ -1,5 +1,6 @@
 // The visitor's place on the page in layout-free terms (which stop or travel is at the viewport top, and how far
 // through it), so a layout change (the world turning on or off, the phone breakpoint) can put them back there.
+// Also finishes the reduced-motion layout transitions, so a changed layout can be measured straight away.
 import { STOPS } from '../stations';
 
 /** A box in page coordinates (CSS px from the top of the document). */
@@ -91,4 +92,17 @@ export function takePlace(y: number, marks: Marks): Place | null {
   kept = null;
   if (!last) return null;
   return Math.abs(last.y - y) <= EDGE_PX ? last.place : placeAt(y, marks);
+}
+
+/**
+ * Under reduced motion styles/theme.css gives every element a 0.01 ms transition of every property, so the spacers
+ * and sections reach their new heights a frame late. Finishing those transitions lets the new layout be measured now.
+ */
+export function finishLayoutTransitions(doc: Document): void {
+  const main = doc.querySelector('main');
+  if (!main || typeof CSSTransition === 'undefined') return;
+  for (const animation of doc.getAnimations()) {
+    const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+    if (animation instanceof CSSTransition && target && main.contains(target)) animation.finish();
+  }
 }

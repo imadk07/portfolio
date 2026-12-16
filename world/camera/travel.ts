@@ -1,13 +1,20 @@
-// The camera's travel between stops: a curved path per travel, the camera goal for a scroll position, and the
-// ScrollTrigger setup that maps the travel spacers to `scrollState` and snaps only inside them (DESIGN 6). It also
-// keeps the visitor's place when the layout changes and routes in-page stop links and Back/Forward through `jumpTo`.
+// The ScrollTrigger setup that maps the travel spacers to `scrollState` and snaps only inside them (DESIGN 6). It
+// also keeps the visitor's place when the layout changes (place.ts) and turns on stop link routing (links.ts).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CatmullRomCurve3, MathUtils, Vector3 } from 'three';
-import { STOPS, TRAVELS, keyframe, type Keyframe, type Travel, type Vec3 } from '../stations';
 import { subscribePhoneLayout } from '../layout';
-import { cancelJump, jumpTo, stopForHash } from './jump';
-import { keepPlace, placeAt, readMarks, scrollFor, takePlace, type Marks, type Place } from './place';
+import { stopForHash } from './jump';
+import { attachStopLinks } from './links';
+import {
+  finishLayoutTransitions,
+  keepPlace,
+  placeAt,
+  readMarks,
+  scrollFor,
+  takePlace,
+  type Marks,
+  type Place,
+} from './place';
 import { writeScroll } from './scrollState';
 
 /** Snapping, as DESIGN 6 sets it: a short eased glide, starting 0.15 s after scrolling stops. */
@@ -16,73 +23,6 @@ const SNAP = { duration: { min: 0.5, max: 0.9 }, delay: 0.15, ease: 'power2.inOu
 const EDGE_PX = 1;
 /** Keys that scroll the page: after one of these, a stop inside a travel may snap again. */
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
-
-type Paths = { position: CatmullRomCurve3; target: CatmullRomCurve3 };
-
-const curve = (points: readonly Vec3[]): CatmullRomCurve3 =>
-  new CatmullRomCurve3(
-    points.map((p) => new Vector3(...p)),
-    false,
-    'centripetal',
-  );
-
-export function travelPath(t: Travel, from: Keyframe, to: Keyframe): Paths {
-  return {
-    position: curve([from.position, ...t.via, to.position]),
-    target: curve([from.target, ...t.targetVia, to.target]),
-  };
-}
-
-/** Paths per breakpoint, built the first time that breakpoint is used. */
-const cache: { desktop?: Paths[]; phone?: Paths[] } = {};
-function pathsFor(phone: boolean): Paths[] {
-  const kind = phone ? 'phone' : 'desktop';
-  return (cache[kind] ??= TRAVELS.map((t, i) =>
-    travelPath(
-      phone && t.phoneVia ? { ...t, via: t.phoneVia } : t,
-      keyframe(STOPS[i]!, phone),
-      keyframe(STOPS[i + 1]!, phone),
-    ),
-  ));
-}
-
-const point = new Vector3();
-const position: [number, number, number] = [0, 0, 0];
-const target: [number, number, number] = [0, 0, 0];
-const goal = { position, target, fov: 0 };
-
-/** The camera goal at a scroll position. The returned object is reused on every call, so copy what you keep. */
-export function cameraAt(station: number, travel: number, phone: boolean): Keyframe {
-  const from = keyframe(STOPS[station]!, phone);
-  const paths = pathsFor(phone)[station];
-  if (travel <= 0 || !paths) return from;
-  // Eased, so the camera leaves and reaches each stop gently and moves most while the empty spacer fills the screen.
-  const u = MathUtils.smoothstep(travel, 0, 1);
-  // Pair the first flight's gaze with each waypoint so the camera clears the
-  // upper neurons before it descends. Other flights use arc-length sampling.
-  if (station === 0) {
-    paths.position.getPoint(u, point).toArray(position);
-    paths.target.getPoint(u, point).toArray(target);
-  } else {
-    paths.position.getPointAt(u, point).toArray(position);
-    paths.target.getPointAt(u, point).toArray(target);
-  }
-  goal.fov = MathUtils.lerp(from.fov, keyframe(STOPS[station + 1]!, phone).fov, u);
-  return goal;
-}
-
-/**
- * Under reduced motion styles/theme.css gives every element a 0.01 ms transition of every property, so the spacers
- * and sections reach their new heights a frame late. Finishing those transitions lets the new layout be measured now.
- */
-function finishLayoutTransitions(doc: Document): void {
-  const main = doc.querySelector('main');
-  if (!main || typeof CSSTransition === 'undefined') return;
-  for (const animation of doc.getAnimations()) {
-    const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
-    if (animation instanceof CSSTransition && target && main.contains(target)) animation.finish();
-  }
-}
 
 /** Turns on the travel spacers and starts writing `scrollState`; the returned function undoes all of it. */
 export function attachWorldScroll(win: Window = window): () => void {
@@ -172,23 +112,6 @@ export function attachWorldScroll(win: Window = window): () => void {
   const observer = new ResizeObserver(refresh);
   if (stack) observer.observe(stack);
 
-  // In-page links to a stop (the hero cue, the home link) go through `jumpTo`, so long jumps fade and cut and the
-  // link lands exactly on the stop. On the window, so React handlers that already took the click (StopsNav) run first.
-  const onClick = (event: MouseEvent): void => {
-    if (event.defaultPrevented || event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
-    const index = link ? stopForHash(link.getAttribute('href') ?? '') : -1;
-    if (index < 0) return;
-    event.preventDefault();
-    jumpTo(index);
-  };
-  // Back, Forward and a typed fragment: the history entry already exists, so only move.
-  const onHash = (): void => {
-    const index = stopForHash(win.location.hash);
-    if (index >= 0) jumpTo(index, false);
-  };
-
   // Crossing the breakpoint changes the spacer heights and section paddings (styles/theme.css): measure straight
   // away, and `onRefresh` keeps the visitor's place.
   const unsubscribeBreakpoint = subscribePhoneLayout(refresh);
@@ -198,8 +121,7 @@ export function attachWorldScroll(win: Window = window): () => void {
   win.addEventListener('touchstart', onScrollInput, { passive: true });
   win.addEventListener('pointerdown', onScrollInput, { passive: true });
   win.addEventListener('keydown', onKey);
-  win.addEventListener('click', onClick);
-  win.addEventListener('hashchange', onHash);
+  const detachLinks = attachStopLinks(win);
   ScrollTrigger.refresh();
   // The browser may have resolved a fragment before the spacers expanded.
   if (win.location.hash === '#loss-landscape') win.history.replaceState(null, '', '#projects');
@@ -211,7 +133,7 @@ export function attachWorldScroll(win: Window = window): () => void {
   measure();
 
   return () => {
-    cancelJump();
+    detachLinks();
     observer.disconnect();
     unsubscribeBreakpoint();
     ScrollTrigger.removeEventListener('refresh', onRefresh);
@@ -220,8 +142,6 @@ export function attachWorldScroll(win: Window = window): () => void {
     win.removeEventListener('touchstart', onScrollInput);
     win.removeEventListener('pointerdown', onScrollInput);
     win.removeEventListener('keydown', onKey);
-    win.removeEventListener('click', onClick);
-    win.removeEventListener('hashchange', onHash);
     page.kill();
     travels.forEach((t) => t.kill());
     ScrollTrigger.clearScrollMemory(restoration);

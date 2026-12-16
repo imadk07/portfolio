@@ -7,7 +7,7 @@ import { driftOffset } from '../lighting';
 import { pointerState } from '../pointerState';
 import { usePhoneLayout } from '../layout';
 import { STOPS } from '../stations';
-import { cameraAt } from './travel';
+import { cameraAt } from './flight';
 import { scrollState } from './scrollState';
 import { bend, elevation, run } from '../stops/loss/path';
 import { descent, descentWeight } from '../stops/loss/descent';

@@ -4,7 +4,7 @@ import { keepPlace, placeAt, scrollFor, takePlace, type Marks } from './place';
 
 const VIEWPORT = 800;
 
-/** Five stacked sections with a spacer of `travel` px after each of the first four, and 80 px scroll margins. */
+/** Five stacked sections with a spacer of `travel` px after each of the first four, each with a `margin` px scroll margin. */
 function layout(heights: number[], travel: number, margin = 0): Marks {
   const sections: Marks['sections'] = [];
   const travels: Marks['travels'] = [];
