@@ -14,7 +14,7 @@ type Content = {
   openTo: string;
   sections: { about: string; projects: string; stack: string; contact: string };
   stops: Record<'input' | 'embedding' | 'loss' | 'tools' | 'output', string>;
-  captions: { network: string; lossLandscape: string; stack: string };
+  captions: { network: string; about: string; lossLandscape: string; stack: string; contact: string };
   footer: { built: string; sourceLabel: string; sourceHref: string };
   ui: {
     navLabel: string;
@@ -90,8 +90,10 @@ export const content = {
   // Text alternatives for the 3D, rendered visually hidden inside the matching section.
   captions: {
     network: 'The layers light up in sequence as you enter the portfolio.',
+    about: 'Four sculptures, one for each part of my background. Choosing one opens that section.',
     lossLandscape: 'Scroll to follow the ball downhill. Each ring marks a project.',
     stack: 'The tools I use across data, modelling and software engineering.',
+    contact: 'A chess king stands at the end of the signal, with a line reaching out to each way to get in touch.',
   },
   footer: {
     built: 'Built with Next.js and Three.js.',
