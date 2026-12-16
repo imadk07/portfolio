@@ -19,6 +19,8 @@ import { attachWorldScroll } from './camera/travel';
 import { attachPointer } from './pointerState';
 import { debugMode } from './debugMode';
 import { Inspection } from './Inspection';
+import { ProjectPanel } from './ProjectPanel';
+import { PanelPause } from './PanelPause';
 import { STOPS } from './stations';
 import { THRESHOLDS } from './thresholds';
 
@@ -85,9 +87,11 @@ export default function World() {
             <HeroCore placement={RING_PLACEMENT} />
           </Suspense>
           <Effects />
+          <PanelPause />
         </Canvas>
       </div>
       {!view && <Inspection selected={selected} select={select} />}
+      {!view && <ProjectPanel />}
     </>
   );
 }

@@ -1,4 +1,5 @@
-// The home page: the text sections, rendered to HTML at build time, with the 3D stage mounted behind them.
+// The home page: the text sections, rendered to HTML at build time, with the 3D stage mounted behind them and the
+// project panels the world opens over it.
 import { StageGate } from '@/world/StageGate';
 import { StopsNav } from '@/components/StopsNav';
 import { LinkBar } from '@/components/LinkBar';
@@ -8,6 +9,7 @@ import { Projects } from '@/components/Projects';
 import { Stack } from '@/components/Stack';
 import { Contact } from '@/components/Contact';
 import { Travel } from '@/components/Travel';
+import { ProjectPanels } from '@/components/ProjectPanels';
 
 export default function HomePage() {
   return (
@@ -27,6 +29,7 @@ export default function HomePage() {
         <Travel index={3} />
         <Contact />
       </main>
+      <ProjectPanels />
     </>
   );
 }

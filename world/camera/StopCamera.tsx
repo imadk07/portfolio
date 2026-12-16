@@ -9,6 +9,7 @@ import { usePhoneLayout } from '../layout';
 import { STOPS } from '../stations';
 import { cameraAt } from './flight';
 import { scrollState } from './scrollState';
+import { focus, takeCut } from './focus';
 import { bend, elevation, run } from '../stops/loss/path';
 import { descent, descentWeight } from '../stops/loss/descent';
 import { BRANCH_FIT } from '../stops/output/branches';
@@ -60,22 +61,28 @@ export function StopCamera({ selected }: { selected: number | null }) {
     return phone ? inspect.phone : inspect.desktop;
   }, [selected, phone]);
   useFrame(({ camera, clock, size }, delta) => {
-    const goal = inspection ?? cameraAt(scrollState.station, scrollState.travel, phone);
+    // A held close-up (world/camera/focus.ts) takes over from the scroll; an inspection takes over from both.
+    const held = inspection ?? focus.shot;
+    const goal = held ?? cameraAt(scrollState.station, scrollState.travel, phone);
     const { station, travel } = scrollState;
     // At Projects the camera follows the ball down the loss landscape (world/stops/loss/descent.ts).
     const x = run * (descent.progress - 0.5);
-    const follow = inspection ? 0 : descentWeight(station, travel);
+    const follow = held ? 0 : descentWeight(station, travel);
     const dx = (x - PATH_START) * follow,
       dy = elevation(x) * follow,
       dz = bend(x) * follow;
     let rig = rigRef.current;
-    if (!rig) {
-      // Start exactly on the goal, so the first frame shows the stop rather than flying in from the origin.
-      rig = rigRef.current = createRig();
+    const cut = takeCut();
+    if (!rig || cut) {
+      // Start exactly on the goal, so the first frame shows the stop rather than flying in from the origin. A cut
+      // (keyboard or reduced motion) snaps the same way.
+      if (!rig) {
+        rig = rigRef.current = createRig();
+        rig.framing = station === 4 ? 1 : 0;
+      }
       rig.position.set(goal.position[0] + dx, goal.position[1] + dy, goal.position[2] + dz);
       rig.target.set(goal.target[0] + dx, goal.target[1] + dy, goal.target[2] + dz);
       rig.fov = goal.fov;
-      rig.framing = station === 4 ? 1 : 0;
     }
     const damp = (from: number, to: number): number => MathUtils.damp(from, to, LAMBDA, delta);
     rig.position.set(

@@ -8,6 +8,7 @@ import { scrollState } from '../../camera/scrollState';
 import { SceneBoundary } from '../../SceneBoundary';
 import { animate } from './animate';
 import { setup } from './setup';
+import { dropZoom } from './zoom';
 
 function Model() {
   const { scene } = useGLTF('/models/tools.glb', false, true);
@@ -16,6 +17,8 @@ function Model() {
   const showing = useRef(false);
   useEffect(
     () => () => {
+      // Hand the camera back if the constellation goes (a failure, or the world turning off) while zoomed.
+      dropZoom(state);
       for (const g of state.groups) for (const l of g.logos) if (l.button) l.button.style.display = '';
       for (const g of state.groups) if (g.caption) g.caption.style.display = '';
       for (const m of state.materials.values()) m.dispose();

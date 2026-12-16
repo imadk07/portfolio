@@ -26,8 +26,11 @@ export function Clusters() {
       for (const { topic, button } of entries) button.setAttribute('aria-pressed', String(topic.open));
       ScrollTrigger.refresh();
     };
+    // Escape closes the topics only from inside About, and only when nothing else (a panel, a zoom) took it.
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') for (const { topic } of entries) topic.open = false;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (!document.activeElement?.closest('#about')) return;
+      for (const { topic } of entries) topic.open = false;
     };
     window.addEventListener('keydown', escape);
     for (const { button, topic, activate } of entries) {

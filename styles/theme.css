@@ -292,6 +292,49 @@ html[data-world] .project-entry {
   }
 }
 
+/* The hit areas the loss landscape places over each project's ring (world/stops/loss/RingTargets.tsx). */
+.ring-targets button {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 14;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* A project's case study, slid in over the world from the Projects text side (world/ProjectPanel.tsx). While one is
+   open the page does not scroll; the gutter keeps the layout from shifting as the scrollbar goes. */
+html[data-panel] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.project-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(44rem, 100%);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-bg-deep);
+  color: var(--color-text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transition: translate var(--dur-reveal) var(--ease-out);
+}
+@starting-style {
+  .project-panel[open] {
+    translate: 100% 0;
+  }
+}
+.project-panel::backdrop {
+  background: rgb(16 13 38 / 0.3); /* bg-deep #100d26 at 30%: the scene stays readable beside the panel */
+}
+
 .stack-controls,
 .stack-pager,
 .stack-targets button {
@@ -319,7 +362,7 @@ html[data-world] .stack-controls {
   font-size: 1.125rem;
 }
 .stack-heading[aria-expanded='true'],
-.stack-controls button:is(:hover, :focus-visible, [aria-pressed='true']) {
+.stack-controls button:is(:hover, :focus-visible, [aria-pressed='true'], [data-hot]) {
   color: var(--color-link);
 }
 .stack-items {
