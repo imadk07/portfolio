@@ -7,7 +7,7 @@ import { canvasBackground } from './background';
 import { STREAM_COLOUR } from './palette';
 import { QUALITY_PRESETS } from './quality';
 
-import { useJourneyLighting, useQualityLevel } from './useQuality';
+import { useQualityLevel } from './useQuality';
 
 /** Plot grid: side length and height in metres, the minor cell, the major cell, and their opacities. */
 const GRID = { size: 48, y: -5, minor: 1, major: 4, minorOpacity: 0.024, majorOpacity: 0.055 } as const;
@@ -39,8 +39,7 @@ export function Backdrop({ fog = true }: { fog?: boolean }) {
       }
     }
   });
-  const journey = useJourneyLighting();
-  const post = QUALITY_PRESETS[useQualityLevel()].post && !journey;
+  const post = QUALITY_PRESETS[useQualityLevel()].post;
   const minor = useMemo(() => gridGeometry(GRID.minor, GRID.major), []);
   const major = useMemo(() => gridGeometry(GRID.major), []);
   return (

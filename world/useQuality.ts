@@ -16,8 +16,8 @@ export function useQualityLevel(): QualityLevel {
   return useSyncExternalStore(subscribe, read, read);
 }
 
-// Use native MSAA and AgX after leaving the Hero. Resolution is still
-// chosen independently by the adaptive quality monitor.
+// True after leaving the Hero: the studio lighting stops drifting and bakes once.
+// Tone mapping does not follow this; it is fixed by the quality level.
 export function useJourneyLighting() {
   const [active, setActive] = useState(pastHero);
   useFrame(() => {

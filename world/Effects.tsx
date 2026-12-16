@@ -2,19 +2,19 @@
 import { Bloom, EffectComposer, Noise, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { effectSettings } from './post';
-import { useJourneyLighting, useQualityLevel } from './useQuality';
+import { useQualityLevel } from './useQuality';
 
 /**
- * Bloom, grain and AgX tone mapping (D15). While this is mounted the composer
- * sets the renderer to NoToneMapping, so AgX runs once, here, last.
+ * Bloom, grain and AgX tone mapping (D15), on the High level only. While this is
+ * mounted the composer sets the renderer to NoToneMapping, so AgX runs once, here,
+ * last. It does not depend on scroll, so tone mapping never changes mid-journey.
  */
 export function Effects() {
   const level = useQualityLevel();
-  const journey = useJourneyLighting();
   const settings = effectSettings(level);
-  if (journey || !settings) return null;
+  if (!settings) return null;
   return (
-    <EffectComposer multisampling={level === 'high' ? 4 : 0}>
+    <EffectComposer multisampling={4}>
       <Bloom {...settings.bloom} />
       {settings.noise ? <Noise opacity={settings.noise.opacity} /> : null}
       <ToneMapping mode={ToneMappingMode.AGX} />

@@ -1,6 +1,6 @@
 // Tests for the adaptive quality store.
 import { describe, expect, it, vi } from 'vitest';
-import { QUALITY_PRESETS, createQualityStore } from './quality';
+import { QUALITY_PRESETS, createQualityStore, maxDprFor } from './quality';
 
 describe('createQualityStore (N2)', () => {
   it('steps High to Medium to Low on simulated low averages, and stops at Low', () => {
@@ -86,5 +86,25 @@ describe('createQualityStore (N2)', () => {
     q.incline();
     expect(q.locked).toBe(true);
     expect(q.level).toBe('low');
+  });
+});
+
+describe('look tiers (decision H)', () => {
+  it('runs the effect chain, bloom and grain on High only', () => {
+    expect(QUALITY_PRESETS.high.post).toBe(true);
+    expect(QUALITY_PRESETS.high.grain).toBe(true);
+    for (const level of ['medium', 'low'] as const) {
+      expect(QUALITY_PRESETS[level].post).toBe(false);
+      expect(QUALITY_PRESETS[level].grain).toBe(false);
+      expect(QUALITY_PRESETS[level].bloomIntensity).toBe(0);
+    }
+  });
+
+  it('caps the pixel ratio at 0.8 on the phone layout and on Low only', () => {
+    expect(maxDprFor('high', false)).toBe(2);
+    expect(maxDprFor('medium', false)).toBe(1.5);
+    expect(maxDprFor('low', false)).toBe(0.8);
+    expect(maxDprFor('high', true)).toBe(0.8);
+    expect(maxDprFor('medium', true)).toBe(0.8);
   });
 });
