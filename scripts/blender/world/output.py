@@ -1,4 +1,4 @@
-"""Black King output neuron. Offline studies only. Pass -- budget for a mesh estimate."""
+"""Black King output neuron. Pass -- export for the web model or -- budget for a geometry study."""
 import math,random,re,sys
 from pathlib import Path
 import bpy
@@ -11,7 +11,8 @@ scene=bpy.context.scene
 T=math.tau
 sin,cos=math.sin,math.cos
 rng=random.Random(812)
-budget=sys.argv[-1]=='budget'
+web=sys.argv[-1]=='export'
+budget=web or sys.argv[-1]=='budget'
 out=studio.BUILD/'output-preview'
 out.mkdir(parents=True,exist_ok=True)
 def metal(name,c,m=.93,r=.12,e=.04):
@@ -84,20 +85,20 @@ def block(parent,pos,dims,mat,bevel):
     mod.width=bevel
     mod.segments=2 if budget else 5
     return o
-# Classical turned profile with a central stem and flared crown.
-lathe([(.001,-1.205),(.46,-1.205),(.529,-1.19),(.57,-1.165),(.578,-1.12),(.57,-1.07),(.536,-1.043),(.5,-1.038),(.502,-1.005),(.535,-.973),(.53,-.925),(.5,-.874),(.44,-.83),(.383,-.79),(.362,-.741),(.37,-.706),(.34,-.68),(.298,-.65),(.254,-.55),(.215,-.4),(.186,-.21),(.179,-.04),(.19,.127),(.22,.245),(.26,.29),(.36,.316),(.389,.35),(.385,.383),(.34,.42),(.28,.43),(.26,.456),(.29,.5),(.325,.522),(.353,.6),(.404,.735),(.424,.795),(.422,.828),(.394,.863),(.303,.877),(.228,.887),(.17,.928),(.141,.973),(.09,1.0),(.001,1.0)])
-for r,z,w,m in [(.568,-1.16,.018,silver),(.56,-1.06,.009,signal),(.5,-1.018,.012,red),(.36,-.727,.016,silver),(.343,-.687,.008,smoke),(.388,.368,.013,silver),(.273,.457,.009,signal),(.424,.8,.015,silver),(.384,.864,.008,smoke)]:
+# Slim stem, tapered mantle and faceted three-point crown.
+lathe([(.001,-1.23),(.41,-1.23),(.43,-1.21),(.43,-1.17),(.39,-1.14),(.33,-.9),(.304,-.87),(.25,-.85),(.23,-.81),(.21,-.795),(.172,-.73),(.143,-.59),(.133,-.35),(.137,-.13),(.155,.09),(.18,.165),(.265,.18),(.286,.2),(.222,.64),(.194,.675),(.001,.68)])
+for r,z,w,m in [(.425,-1.186,.009,silver),(.393,-1.14,.006,signal),(.24,-.845,.009,smoke),(.28,.203,.008,smoke),(.22,.633,.007,smoke)]:
     arc(king,r,(T/4,0,0),m,w,centre=(0,0,z))
-# One chamfered, solid cross, with a polished front edge.
-def cross():
-    path=[(-.057,.968),(.057,.968),(.057,1.113),(.177,1.113),(.177,1.218),(.057,1.218),(.057,1.345),(-.057,1.345),(-.057,1.218),(-.177,1.218),(-.177,1.113),(-.057,1.113)]
-    vs=[(x,y,z) for y in (-.061,.061) for x,z in path]
-    faces=[tuple(range(12)),tuple(reversed(range(12,24)))]+[(i,i+12,(i+1)%12+12,(i+1)%12) for i in range(12)]
-    o=mesh('Finial',king,metal('Finial silver',(.45,.56,.84),.92,.135,.38),vs,faces)
-    mod=o.modifiers.new('Edge','BEVEL')
-    mod.width=.016
-    mod.segments=2 if budget else 4
-cross()
+def peak(x,y,z,r,tip):
+    base=[(x+r*cos(i*T/4),y+r*sin(i*T/4),z) for i in range(4)]
+    o=mesh('Facet',king,black,base+[tip],[(i,(i+1)%4,4) for i in range(4)]+[(3,2,1,0)])
+    bevel=o.modifiers.new('Glints','BEVEL')
+    bevel.width=.007
+    bevel.segments=2
+peak(0,0,.606,.252,(0,.015,1.264))
+for side in (-1,1):
+    peak(side*.11,-.064,.597,.131,(side*.407,-.09,.968))
+sphere(king,(0,-.223,.66),.032,silver)
 def symbol(path,parent,mat,size,depth):
     before=set(bpy.data.objects)
     bpy.ops.import_curve.svg(filepath=str(path))
@@ -120,9 +121,9 @@ def symbol(path,parent,mat,size,depth):
 path=re.search(r"'(M 111,147[^']+)'",(studio.ROOT/'world/stops/loss/Landscape.tsx').read_text())[1]
 seal=out/'seal.svg'
 seal.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="222" height="150"><path d="{path}"/></svg>')
-crest=symbol(seal,king,signal,.208,.003)
-crest.location=(0,-.39,.674)
-crest.rotation_euler.x=T/4+.34
+crest=symbol(seal,king,metal("Crest",(.83,.007,.04),.46,.16,.83),.208,.003)
+crest.location=(0,-.266,.4)
+crest.rotation_euler.x=T/4-.14
 king.rotation_euler.z=.12
 satin=metal("Satin platinum",(.35,.47,.75),.91,.249,.23)
 block(mail,(0,0,0),(1.16,.156,.789),satin,.061)
@@ -193,7 +194,9 @@ for i in range(5):
     for pt in points[3::5]:sphere(dust,pt,.034,smoke)
 if budget:
     meshes=[]
-    for parent in [king,globe,mail,git,circuit]:
+    # Branches and shell are responsive geometry in the web renderer.
+    if web:bpy.data.objects.remove(shell,do_unlink=True)
+    for parent in ([king,globe,mail,git] if web else [king,globe,mail,git,circuit]):
         bpy.ops.object.select_all(action='DESELECT')
         members=list(parent.children)
         for o in members:o.select_set(True)

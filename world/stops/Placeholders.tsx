@@ -1,5 +1,6 @@
-// The three intermediate scenes share the journey camera.
+// The journey scenes share the journey camera.
 
+import { Output } from './Output';
 import { Suspense } from 'react';
 import { Clusters } from './embedding/Clusters';
 
@@ -15,6 +16,7 @@ export function Placeholders() {
 
       <Landscape />
       <Constellation />
+      <Output />
     </>
   );
 }

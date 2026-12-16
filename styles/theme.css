@@ -427,3 +427,35 @@ html[data-world] .stack-controls {
   border-bottom: 1px solid var(--color-link);
   transform: translateX(var(--shift, 0px));
 }
+
+/* A projected second hit area on each native Contact link. */
+html[data-output] #markers {
+  visibility: hidden;
+}
+html[data-output] main:not([data-inspect]) [data-channel]::after {
+  content: '';
+  position: fixed;
+  left: var(--cx);
+  top: var(--cy);
+  width: var(--hit);
+  height: var(--hit);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+[data-channel]:is(:focus-visible, :hover) {
+  color: var(--color-text);
+}
+@media (min-width: 768px) {
+  html[data-world] #contact {
+    background: linear-gradient(90deg, #100d26fa 0%, #100d26d9 30%, transparent 47%);
+  }
+  html[data-world] #contact > div > div {
+    max-width: min(32vw, 34rem);
+  }
+}
+@media (max-width: 767px) {
+  html[data-world='on'] main > section#contact {
+    padding-top: 54svh;
+    background: linear-gradient(transparent 49svh, #100d26ed 56svh);
+  }
+}
