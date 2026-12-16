@@ -24,3 +24,17 @@ tfplan
 .DS_Store
 /AGENTS.md
 next-env.d.ts
+
+# Review images stay on the machine that made them (two kept by an earlier decision)
+docs/previews/*.png
+docs/previews/*.jpg
+docs/previews/*.jpeg
+docs/previews/*.webp
+docs/previews/*.gif
+docs/milestones/**/*.png
+docs/milestones/**/*.jpg
+docs/milestones/**/*.jpeg
+docs/milestones/**/*.webp
+docs/milestones/**/*.gif
+!docs/previews/network-desktop.webp
+!docs/previews/network-phone.webp

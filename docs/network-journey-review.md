@@ -29,7 +29,7 @@ Same browser and machine as the baseline. Three 30-second samples per layout, st
 
 The adaptive renderer selected Low on both approaches. In an earlier full-width desktop trial with post-processing enabled, the same new camera and culling averaged 41 calls and 44–47 FPS. Performance varies with quality and device. The earlier baseline measured shorter runs. A physical phone check is still outstanding.
 
-[Desktop motion](previews/contact-live-motion.webp) · [Phone motion](previews/contact-phone-motion.webp) · [Desktop still](previews/contact-live-1280.jpg) · [Phone still](previews/contact-live-390.jpg)
+Desktop motion · Phone motion · Desktop still · Phone still
 
 A separate 30-second direct entry at each viewport also measured 60 FPS, 18 ms at the 95th percentile and 24 calls at the same reduced canvas widths. No full-resolution claim is made for the final version.
 
