@@ -1,13 +1,15 @@
-// The Stack stop's frame update: the constellation flies into the reading space, its orbits and logos drift, and the
-// Stack controls' logo buttons and orbit captions are placed over their 3D marks.
+// The Stack stop's frame update: the constellation flies into the reading space, its orbits and logos drift (and zoom,
+// world/stops/tools/zoom.ts), and the Stack controls' logo buttons and orbit captions are placed over their 3D marks.
 import { MathUtils, Vector3, type Group, type PerspectiveCamera } from 'three';
 import { quality } from '../../quality';
 import { isPhoneLayout } from '../../layout';
 import { scrollState } from '../../camera/scrollState';
 import { stopPosition } from '../stop';
 import { THRESHOLDS } from '../../thresholds';
+import { STACK_ZOOM } from '../../stackZoom';
 import { perOrbit, type ToolsState } from './setup';
 import { writeTrails } from './trails';
+import { dropZoom, zoomRoot } from './zoom';
 
 const home = new Vector3(...stopPosition('tools'));
 const origin = new Vector3();
@@ -36,7 +38,7 @@ export function animate(
   const top = phone && blend > T.controlsShowAbove ? section.getBoundingClientRect().top : Infinity;
   const show = blend > T.controlsShowAbove && !inspect && (!phone || Math.abs(top) < T.phoneControlsTopPx);
   root.visible = (station === 3 && travel < T.hidesAfter) || (station === 2 && travel > T.showsAfter);
-  if (!root.visible && !showing.current) return;
+  if (!root.visible && !showing.current) return dropZoom(state);
   const distance = home.distanceTo(camera.position);
   const h = 2 * distance * Math.tan(MathUtils.degToRad(camera.fov / 2));
   const w = h * camera.aspect;
@@ -51,14 +53,19 @@ export function animate(
   root.quaternion.identity().slerp(camera.quaternion, blend);
   root.scale.setScalar(MathUtils.lerp(0.42, fit, blend));
   root.updateWorldMatrix(true, false);
+  zoomRoot(state, root, camera, blend > T.zoomHoldsAbove && !inspect && !phone, delta);
+  const { zoom } = state;
+  const tan = Math.tan(MathUtils.degToRad(camera.fov / 2));
 
   const selected = Number(panel.dataset.group);
   const active = panel.dataset.tool;
   const count = quality.level === 'low' ? 9 : perOrbit;
   let cursor = 0;
   for (let i = 0; i < groups.length; i++) {
-    const { orbit, desktop, logos, group, path, caption } = groups[i]!;
-    const captionVisible = show && !phone && size.width >= 980;
+    const { orbit, desktop, logos, group, path, caption, focus: lift } = groups[i]!;
+    // While one orbit is zoomed the others are dimmed backdrop: no captions or tap targets.
+    const muted = zoom.orbit >= 0 && i !== zoom.orbit;
+    const captionVisible = show && !muted && !phone && size.width >= 980;
     if (caption && !captionVisible && caption.style.display !== 'none') caption.style.display = 'none';
     orbit.visible = !single || selected === group;
     if (!orbit.visible) {
@@ -84,25 +91,33 @@ export function animate(
         Math.round(((1 - point.y) * size.height) / 2) +
         'px,0) translate(-50%,-50%)';
     }
+    // Pixels per orbit unit: from the constellation's distance, or from this orbit's own while the camera is close.
+    const unit =
+      zoom.hold > 0
+        ? (root.scale.x * size.height) /
+          (2 * tan * point.setFromMatrixPosition(orbit.matrixWorld).distanceTo(camera.position))
+        : (fit * size.height) / h;
     for (let j = 0; j < logos.length; j++) {
-      const { logo, start, base, turn, button, id } = logos[j]!;
+      const { logo, start, base, turn, button, id, glow } = logos[j]!;
       const focus = active === id;
       const theta = time * 0.55 + i + j;
       logo.position.copy(start);
       logo.position.x += 0.043 * Math.cos(theta);
-      logo.position.y += 0.063 * Math.sin(theta);
+      logo.position.y += 0.063 * Math.sin(theta) + STACK_ZOOM.lift.up * lift;
+      logo.position.z += STACK_ZOOM.lift.out * lift;
       logo.rotation.y = turn + 0.125 * Math.sin(theta * 0.7);
-      logo.scale.setScalar(MathUtils.damp(logo.scale.x, base * (focus ? 1.19 : 1), 9, delta));
+      logo.scale.setScalar(MathUtils.damp(logo.scale.x, base * (focus ? STACK_ZOOM.grow : 1), 9, delta));
+      glow.value = MathUtils.damp(glow.value, focus ? 1 : 0, STACK_ZOOM.ease, delta);
       if (!button) continue;
-      if (!show) {
-        if (showing.current && button.style.display !== 'none') button.style.display = 'none';
+      if (!show || muted) {
+        if ((showing.current || muted) && button.style.display !== 'none') button.style.display = 'none';
         continue;
       }
       point.copy(logo.position).applyMatrix4(orbit.matrixWorld).project(camera);
       const x = Math.round(((1 + point.x) * size.width) / 2);
       const y = Math.round(((1 - point.y) * size.height) / 2);
       if (focus) button.style.setProperty('--shift', MathUtils.clamp(x, 96, size.width - 96) - x + 'px');
-      const edge = Math.round(Math.max(44, ((base * fit * size.height) / h) * 0.87));
+      const edge = Math.round(Math.max(44, base * unit * 0.87));
       if (button.style.display !== 'grid') button.style.display = 'grid';
       const transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%)';
       if (button.style.transform !== transform) button.style.transform = transform;

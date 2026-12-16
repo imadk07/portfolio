@@ -14,6 +14,8 @@ export const CONTACT_WIRE = 0xa4caff;
 export const CONTACT_DOTS = '#d7eaff';
 /** The Stack stop's particle trails, one colour per orbit in orbit order (numbers, split into RGB per frame). */
 export const TOOL_TRAILS: readonly number[] = [0x77bdff, 0x6cffe4, 0xffc47a, 0xcf8aff, 0xff4979];
+/** `--color-link`, the glow on a Stack logo whose tool name is hovered or focused (as the name turns this colour). */
+export const TOOL_HIGHLIGHT = '#f95988';
 
 /** The emblem over the rolling ball at each project checkpoint. */
 export const LOSS_EMBLEM = '#ff466f';

@@ -319,7 +319,7 @@ html[data-world] .stack-controls {
   font-size: 1.125rem;
 }
 .stack-heading[aria-expanded='true'],
-.stack-controls button:is(:hover, :focus-visible, [aria-pressed='true']) {
+.stack-controls button:is(:hover, :focus-visible, [aria-pressed='true'], [data-hot]) {
   color: var(--color-link);
 }
 .stack-items {

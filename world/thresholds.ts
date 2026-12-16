@@ -54,6 +54,8 @@ export const THRESHOLDS = {
     phoneControlsTopPx: 80,
     /** Phones show one orbit at a time once the fly-in is more complete than this. */
     singleOrbitAbove: 0.5,
+    /** A Stack zoom holds while the fly-in is more complete than this; scrolling further away pulls back. */
+    zoomHoldsAbove: 0.97,
   },
   output: {
     /** Travel 3: the camera widens to fit the link branches and frames the piece off-axis over this window. */
