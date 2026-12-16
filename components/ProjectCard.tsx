@@ -1,3 +1,4 @@
+// One project card; with the world on, its case study link opens the panel instead (world/ProjectPanel.tsx).
 import { content } from '@/content/profile';
 import type { Project } from '@/lib/content/projects';
 
@@ -16,6 +17,7 @@ export function ProjectCard({ project, index, count }: { project: Project; index
         <a
           className="mt-5 inline-flex min-h-11 items-center text-link underline underline-offset-4"
           href={'/projects/' + project.slug + '/'}
+          data-project={project.slug}
         >
           {content.ui.caseStudy}
           <span className="sr-only"> {project.title}</span>
