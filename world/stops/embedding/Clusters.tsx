@@ -9,8 +9,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { STOPS } from '../../stations';
 import { scrollState } from '../../camera/scrollState';
 import { isPhoneLayout } from '../../layout';
+import { THRESHOLDS } from '../../thresholds';
 import { setup } from './setup';
 import { project } from './targets';
+
+const { arrive, leave, targetsShowAbove, phoneTargetsTopPx } = THRESHOLDS.embedding;
 
 export function Clusters() {
   const { scene } = useGLTF('/models/about_clusters.glb', false, true);
@@ -47,16 +50,19 @@ export function Clusters() {
     root.visible = station < 3;
     if (!root.visible) return;
     const phone = isPhoneLayout();
+    const [arriveFrom, arriveTo] = phone ? arrive.phone : arrive.desktop;
+    const [leaveFrom, leaveTo] = phone ? leave.phone : leave.desktop;
     const blend =
       station === 0
-        ? MathUtils.smoothstep(travel, phone ? 0.68 : 0.42, phone ? 1 : 0.68)
+        ? MathUtils.smoothstep(travel, arriveFrom, arriveTo)
         : station === 1
-          ? 1 - MathUtils.smoothstep(travel, phone ? 0 : 0.33, phone ? 0.32 : 0.6)
+          ? 1 - MathUtils.smoothstep(travel, leaveFrom, leaveTo)
           : 0;
     const section = document.getElementById('about')!;
-    const top = blend > 0.99 ? section.getBoundingClientRect().top : Infinity;
+    const top = blend > targetsShowAbove ? section.getBoundingClientRect().top : Infinity;
     const inspect = !!section.closest('[data-inspect]');
-    const show = blend > 0.99 && !inspect && (!phone || (top >= -24 && top < 12));
+    const show =
+      blend > targetsShowAbove && !inspect && (!phone || (top >= phoneTargetsTopPx.min && top < phoneTargetsTopPx.max));
     const height = 2 * home.distanceTo(camera.position) * Math.tan(MathUtils.degToRad(camera.fov / 2));
     const width = height * camera.aspect;
     const fit = inspect

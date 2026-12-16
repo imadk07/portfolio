@@ -5,6 +5,7 @@ import { MeshTransmissionMaterial } from '@react-three/drei';
 import { glassPreset, trackTransmission } from './materials';
 import { phone } from './quality';
 import { useQualityLevel } from './useQuality';
+import { HERO_GLASS, HERO_SHELL_LOW } from './palette';
 
 export function Glass() {
   const level = useQualityLevel();
@@ -14,7 +15,14 @@ export function Glass() {
   useEffect(() => (transmission ? trackTransmission() : undefined), [transmission]);
 
   if (level === 'low')
-    return <meshStandardMaterial metalness={0.72} roughness={0.18} color="#bbc6ff" emissive="#333459" />;
+    return (
+      <meshStandardMaterial
+        metalness={0.72}
+        roughness={0.18}
+        color={HERO_SHELL_LOW.color}
+        emissive={HERO_SHELL_LOW.emissive}
+      />
+    );
   if (glass.kind === 'transmission') {
     return (
       <MeshTransmissionMaterial
@@ -28,7 +36,7 @@ export function Glass() {
         envMapIntensity={glass.envMapIntensity}
         anisotropicBlur={0.1}
         distortion={0}
-        color="#f4f1ff"
+        color={HERO_GLASS}
       />
     );
   }
@@ -42,7 +50,7 @@ export function Glass() {
       clearcoat={glass.clearcoat}
       clearcoatRoughness={glass.clearcoatRoughness}
       specularIntensity={glass.specularIntensity}
-      color="#f4f1ff"
+      color={HERO_GLASS}
     />
   );
 }

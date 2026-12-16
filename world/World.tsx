@@ -20,6 +20,7 @@ import { attachPointer } from './pointerState';
 import { debugMode } from './debugMode';
 import { Inspection } from './Inspection';
 import { STOPS } from './stations';
+import { THRESHOLDS } from './thresholds';
 
 /** The debug view is dev-only: in a production build this is null and its chunk is not emitted. */
 const DebugView = process.env.NODE_ENV === 'production' ? null : lazy(() => import('./DebugView'));
@@ -32,7 +33,7 @@ function Journey({ markers, select }: { markers: boolean; select: (index: number
   const group = useRef<Group>(null);
   const [visible, setVisible] = useState(false);
   useFrame(() => {
-    const show = scrollState.station > 0 || scrollState.travel > 0.51;
+    const show = scrollState.station > 0 || scrollState.travel > THRESHOLDS.input.journeyShowsAfter;
     if (group.current) group.current.visible = show;
     if (show !== visible) setVisible(show);
   });

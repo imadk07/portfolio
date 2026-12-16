@@ -1,9 +1,7 @@
 // The Stack stop's particle trails: short coloured streaks that run around each orbit while the constellation is near.
 import type { Matrix4 } from 'three';
+import { TOOL_TRAILS } from '../../palette';
 import type { ToolsState } from './setup';
-
-/** One colour per orbit, in orbit order. */
-const pigments = [0x77bdff, 0x6cffe4, 0xffc47a, 0xcf8aff, 0xff4979];
 
 /** Writes `count` trail points for orbit `i` from `cursor` on, and returns the next free cursor. */
 export function writeTrails(
@@ -17,7 +15,7 @@ export function writeTrails(
 ): number {
   const { point, positions, colors } = state;
   const [rx, rz, tilt] = path;
-  const tint = pigments[i]!;
+  const tint = TOOL_TRAILS[i]!;
   for (let j = 0; j < count; j++) {
     const f = (time * (0.056 + i * 0.004) + Math.floor(j / 4) * 0.167 + (j % 4) * 0.008) % 1;
     const a = 0.91 * i + f * 2 * Math.PI * 0.94;

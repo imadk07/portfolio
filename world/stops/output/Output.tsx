@@ -8,6 +8,8 @@ import { usePhoneLayout } from '../../layout';
 import { SceneBoundary } from '../../SceneBoundary';
 import { STOPS } from '../../stations';
 import { animate } from './animate';
+import { CONTACT_DOTS } from '../../palette';
+import { MODEL_SCALE } from './branches';
 import { setup } from './setup';
 
 const output = STOPS.find((stop) => stop.id === 'output')!;
@@ -37,7 +39,7 @@ function Model({ phone }: { phone: boolean }) {
     animate(state, root, camera, size, clock.elapsedTime, dt);
   });
   return (
-    <group ref={ref} position={home} scale={0.5} onUpdate={(group) => group.lookAt(shot)}>
+    <group ref={ref} position={home} scale={MODEL_SCALE} onUpdate={(group) => group.lookAt(shot)}>
       <primitive object={state.scene} dispose={null} />
       {state.branches.map((b) => (
         <lineSegments renderOrder={2} key={b.icon.name} geometry={b.wire} material={b.material} />
@@ -46,7 +48,7 @@ function Model({ phone }: { phone: boolean }) {
         <pointsMaterial
           transparent
           opacity={0.82}
-          color="#d7eaff"
+          color={CONTACT_DOTS}
           size={2.3}
           sizeAttenuation={false}
           depthWrite={false}

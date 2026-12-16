@@ -11,6 +11,8 @@ import { cameraAt } from './flight';
 import { scrollState } from './scrollState';
 import { bend, elevation, run } from '../stops/loss/path';
 import { descent, descentWeight } from '../stops/loss/descent';
+import { BRANCH_FIT } from '../stops/output/branches';
+import { THRESHOLDS } from '../thresholds';
 
 /** Damping rate for position, target, field of view and parallax (higher settles faster). */
 const LAMBDA = 4;
@@ -20,7 +22,17 @@ const DRIFT = { metres: 0.15, seconds: 12 } as const;
 const PARALLAX = MathUtils.degToRad(4);
 /** Smallest field of view change (degrees) worth a new projection matrix. */
 const FOV_STEP = 1e-3;
+const { cameraArrives } = THRESHOLDS.output;
 const UP = new Vector3(0, 1, 0);
+/** Where the ball's path starts in the loss stop's coordinates: the camera keyframe frames the ball there. */
+const PATH_START = -run / 2;
+/**
+ * Off-axis framing at the Output stop, as a share of the viewport: on desktop the shot moves left so the piece clears
+ * the text column; on phones it moves down below the reading column, less while inspecting.
+ */
+const OUTPUT_VIEW_OFFSET = { desktopX: -0.18, phoneY: 0.245, phoneInspectY: 0.07 } as const;
+/** Smallest framing (0 to 1) still worth an off-axis view; below it the view offset is cleared. */
+const FRAMING_EPSILON = 0.0001;
 
 /** The damped camera state kept between frames, plus scratch vectors. */
 function createRig() {
@@ -36,37 +48,24 @@ function createRig() {
   };
 }
 
-// Inspect the network from the reveal angle. Centre the other subjects in the reading space.
-function inspectionAt(index: number, phone: boolean) {
-  if (index === 0 && !phone) {
-    // The approved Blender three-quarter shot, in the Input stop's Y-up coordinates.
-    return { position: [5.6, 11.4, 19.6] as const, target: [0, 2.4, 9.9] as const, fov: 46 };
-  }
-  if (index === 0) {
-    return { position: [2, 13, 19] as const, target: [0, 1.9, 10] as const, fov: 65 };
-  }
-  const stop = STOPS[index]!;
-  const shot = phone ? stop.camera.phone : stop.camera.desktop;
-  return {
-    ...shot,
-    target: stop.position,
-    fov: phone ? shot.fov + 10 : shot.fov * 0.86,
-  };
-}
-
 export function StopCamera({ selected }: { selected: number | null }) {
   const phone = usePhoneLayout();
   const rigRef = useRef<ReturnType<typeof createRig>>(null);
 
   const contact = useMemo(() => document.getElementById('contact'), []);
-  const inspection = useMemo(() => (selected === null ? null : inspectionAt(selected, phone)), [selected, phone]);
+  // While inspecting a stop the camera holds that stop's inspection shot (world/stations.ts).
+  const inspection = useMemo(() => {
+    if (selected === null) return null;
+    const { inspect } = STOPS[selected]!;
+    return phone ? inspect.phone : inspect.desktop;
+  }, [selected, phone]);
   useFrame(({ camera, clock, size }, delta) => {
     const goal = inspection ?? cameraAt(scrollState.station, scrollState.travel, phone);
     const { station, travel } = scrollState;
     // At Projects the camera follows the ball down the loss landscape (world/stops/loss/descent.ts).
     const x = run * (descent.progress - 0.5);
     const follow = inspection ? 0 : descentWeight(station, travel);
-    const dx = (x + 4) * follow,
+    const dx = (x - PATH_START) * follow,
       dy = elevation(x) * follow,
       dz = bend(x) * follow;
     let rig = rigRef.current;
@@ -89,9 +88,11 @@ export function StopCamera({ selected }: { selected: number | null }) {
       damp(rig.target.y, goal.target[1] + dy),
       damp(rig.target.z, goal.target[2] + dz),
     );
-    const arrival = station === 4 ? 1 : station === 3 ? MathUtils.smoothstep(travel, 0.56, 1) : 0;
-    // Fit the fixed-width branches even on narrow tablets.
-    const fit = (2 * Math.atan((phone ? 1.03 : 3.32) / ((6.12 * size.width) / size.height)) * 180) / Math.PI;
+    const arrival =
+      station === 4 ? 1 : station === 3 ? MathUtils.smoothstep(travel, cameraArrives[0], cameraArrives[1]) : 0;
+    // Fit the fixed-width branches even on narrow tablets: the vertical field of view that shows their full width.
+    const halfWidth = phone ? BRANCH_FIT.halfWidth.phone : BRANCH_FIT.halfWidth.desktop;
+    const fit = (2 * Math.atan(halfWidth / ((BRANCH_FIT.distance * size.width) / size.height)) * 180) / Math.PI;
     rig.fov = damp(rig.fov, MathUtils.lerp(goal.fov, Math.max(goal.fov, fit), arrival));
 
     // Parallax: a mouse inside the window on a wide screen turns the camera a little about its target.
@@ -123,10 +124,11 @@ export function StopCamera({ selected }: { selected: number | null }) {
     // Off-axis framing leaves the camera looking down the last connection.
     // On portrait screens scroll the shot away with the reading column.
     rig.framing = damp(rig.framing, arrival);
-    if (rig.framing > 0.0001) {
+    if (rig.framing > FRAMING_EPSILON) {
       const top = phone && !inspection ? Math.min(0, contact?.getBoundingClientRect().top ?? 0) : 0;
-      const x = phone || inspection ? 0 : -0.18 * size.width;
-      const y = phone ? (inspection ? 0.07 : 0.245) * size.height - top : 0;
+      const x = phone || inspection ? 0 : OUTPUT_VIEW_OFFSET.desktopX * size.width;
+      const shift = inspection ? OUTPUT_VIEW_OFFSET.phoneInspectY : OUTPUT_VIEW_OFFSET.phoneY;
+      const y = phone ? shift * size.height - top : 0;
       cam.setViewOffset(size.width, size.height, x * rig.framing, y * rig.framing, size.width, size.height);
     } else if (cam.view?.enabled) cam.clearViewOffset();
   });

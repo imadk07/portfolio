@@ -1,5 +1,6 @@
 // Where the page is scrolled, for the camera: a plain mutable object read inside `useFrame` (DESIGN 7.3).
 // Never replaced and never React state: world/camera/travel.ts writes it through `writeScroll`.
+import { THRESHOLDS } from '../thresholds';
 
 /** The last stop index (camera order, 0 to 4). */
 export const LAST_STATION = 4;
@@ -30,5 +31,5 @@ export function writeScroll(next: { page?: number; station?: number; travel?: nu
 
 // The portrait is behind the camera after the first bank.
 export function pastHero() {
-  return scrollState.station > 0 || scrollState.travel > 0.63;
+  return scrollState.station > 0 || scrollState.travel > THRESHOLDS.input.ringHidesAfter;
 }

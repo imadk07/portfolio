@@ -1,8 +1,21 @@
 // The Contact piece's two link branches (Email, GitHub): where each icon sits, and the three wire curves to it.
 import { BufferGeometry, LineBasicMaterial, QuadraticBezierCurve3, Vector3, type Group } from 'three';
+import { CONTACT_WIRE } from '../../palette';
 
 /** The links that have a branch, by their mesh name in contact.glb and their `data-channel` in the Contact section. */
 export const BRANCH_NAMES = ['Email', 'GitHub'] as const;
+
+/** The Contact piece's scale at the Output stop (model units to metres). */
+export const MODEL_SCALE = 0.5;
+
+/**
+ * What the camera keeps in view at the Output stop so the branches always fit, even on narrow tablets
+ * (world/camera/StopCamera.tsx): half the branches' width across, in metres, and the shot's distance from the stop
+ * (the output camera position to the stop's position in stations.ts, 6.12 m). The widths were fitted by eye to the
+ * icon placement below (phones: x = +-1.21; desktop: contact.glb's x = about +-3.4) times MODEL_SCALE, the desktop one
+ * with room for the off-axis framing. Re-fit them when the icons, MODEL_SCALE or the output shot move.
+ */
+export const BRANCH_FIT = { halfWidth: { desktop: 3.32, phone: 1.03 }, distance: 6.12 } as const;
 
 /** Places branch `i`'s icon for the layout and builds its wires. Called once per model, never in the frame loop. */
 export function createBranch(scene: Group, name: string, i: number, phone: boolean) {
@@ -28,7 +41,7 @@ export function createBranch(scene: Group, name: string, i: number, phone: boole
     return curve;
   });
   return {
-    material: new LineBasicMaterial({ color: 0xa4caff, transparent: true, depthWrite: false }),
+    material: new LineBasicMaterial({ color: CONTACT_WIRE, transparent: true, depthWrite: false }),
     icon,
     anchor,
     curves,

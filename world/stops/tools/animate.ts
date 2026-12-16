@@ -5,11 +5,13 @@ import { quality } from '../../quality';
 import { isPhoneLayout } from '../../layout';
 import { scrollState } from '../../camera/scrollState';
 import { stopPosition } from '../stop';
+import { THRESHOLDS } from '../../thresholds';
 import { perOrbit, type ToolsState } from './setup';
 import { writeTrails } from './trails';
 
 const home = new Vector3(...stopPosition('tools'));
 const origin = new Vector3();
+const T = THRESHOLDS.tools;
 
 export function animate(
   state: ToolsState,
@@ -23,22 +25,22 @@ export function animate(
   const { station, travel } = scrollState;
   const blend =
     station === 2
-      ? MathUtils.smoothstep(travel, 0.46, 0.95)
+      ? MathUtils.smoothstep(travel, T.arrive[0], T.arrive[1])
       : station === 3
-        ? 1 - MathUtils.smoothstep(travel, 0.06, 0.5)
+        ? 1 - MathUtils.smoothstep(travel, T.leave[0], T.leave[1])
         : 0;
   const { point, panel, groups, positions, colors, geometry } = state;
   const phone = isPhoneLayout();
   const inspect = !!panel.closest('[data-inspect]');
   const section = panel.closest('section')!;
-  const top = phone && blend > 0.97 ? section.getBoundingClientRect().top : Infinity;
-  const show = blend > 0.97 && !inspect && (!phone || Math.abs(top) < 80);
-  root.visible = (station === 3 && travel < 0.78) || (station === 2 && travel > 0.12);
+  const top = phone && blend > T.controlsShowAbove ? section.getBoundingClientRect().top : Infinity;
+  const show = blend > T.controlsShowAbove && !inspect && (!phone || Math.abs(top) < T.phoneControlsTopPx);
+  root.visible = (station === 3 && travel < T.hidesAfter) || (station === 2 && travel > T.showsAfter);
   if (!root.visible && !showing.current) return;
   const distance = home.distanceTo(camera.position);
   const h = 2 * distance * Math.tan(MathUtils.degToRad(camera.fov / 2));
   const w = h * camera.aspect;
-  const single = phone && !inspect && blend > 0.5;
+  const single = phone && !inspect && blend > T.singleOrbitAbove;
   const phoneCenter = (64 + Math.max(size.height * 0.43, 288)) / 2;
   const fit = single ? Math.min(w * 0.153, h * 0.079) : Math.min(w * (inspect ? 0.073 : 0.044), h * 0.074);
   point

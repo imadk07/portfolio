@@ -12,6 +12,10 @@ import {
 } from 'three';
 import { scrollState } from '../camera/scrollState';
 import { STOPS } from '../stations';
+import { THRESHOLDS } from '../thresholds';
+import { BRANCH_LINE } from '../palette';
+
+const { fade } = THRESHOLDS.branches;
 
 // The objects move to suit each viewport. Track their real centres with a
 // single dynamic line buffer so changing aspect ratio never detaches a strand.
@@ -38,7 +42,7 @@ export function Branches({
       line = ref.current;
     if (!line || !group) return;
     const distance = Math.abs(scrollState.station + scrollState.travel - stop);
-    line.visible = group.visible && distance < 0.68;
+    line.visible = group.visible && distance < fade[1];
     if (!line.visible) return;
     const { target, home } = state;
     const attr = line.geometry.getAttribute('position');
@@ -53,11 +57,12 @@ export function Branches({
     }
     attr.needsUpdate = true;
     line.geometry.setDrawRange(0, n);
-    if (!Array.isArray(line.material)) line.material.opacity = 0.36 * (1 - MathUtils.smoothstep(distance, 0.18, 0.68));
+    if (!Array.isArray(line.material))
+      line.material.opacity = 0.36 * (1 - MathUtils.smoothstep(distance, fade[0], fade[1]));
   });
   return (
     <lineSegments ref={ref} geometry={state.geometry} frustumCulled={false}>
-      <lineBasicMaterial color="#94baff" transparent depthWrite={false} />
+      <lineBasicMaterial color={BRANCH_LINE} transparent depthWrite={false} />
     </lineSegments>
   );
 }

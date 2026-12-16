@@ -16,6 +16,10 @@ import {
 import { STOPS } from '../../stations';
 import { pointerState } from '../../pointerState';
 import { scrollState } from '../../camera/scrollState';
+import { THRESHOLDS } from '../../thresholds';
+import { OUTPUT_FAN } from '../../palette';
+
+const { fanFadesIn, networkDims, waveReplays } = THRESHOLDS.input;
 
 const origin = STOPS[0]!.position;
 const duration = 1.65;
@@ -90,7 +94,7 @@ export function Network() {
     if (fan.current) {
       const { station, travel } = scrollState;
       fan.current.visible = station >= 3;
-      fan.current.opacity = 0.52 * (station === 4 ? 1 : MathUtils.smoothstep(travel, 0.28, 0.76));
+      fan.current.opacity = 0.52 * (station === 4 ? 1 : MathUtils.smoothstep(travel, fanFadesIn[0], fanFadesIn[1]));
     }
     age.current += delta;
     pulse.current = (pulse.current + delta) % 6;
@@ -101,7 +105,7 @@ export function Network() {
       <Connections />
       <primitive object={state.model} position={origin} dispose={null} />
       <lineSegments geometry={wires}>
-        <lineBasicMaterial ref={fan} transparent color="#96baff" depthWrite={false} />
+        <lineBasicMaterial ref={fan} transparent color={OUTPUT_FAN} depthWrite={false} />
       </lineSegments>
     </>
   );
@@ -112,7 +116,7 @@ function updateLighting(state: ReturnType<typeof prepare>, age: number, pulse: n
     scrollState.station === 4
       ? 1
       : scrollState.station === 3
-        ? MathUtils.smoothstep(scrollState.travel, 0.45, 0.86)
+        ? MathUtils.smoothstep(scrollState.travel, networkDims[0], networkDims[1])
         : 0;
   if (scrollState.station !== 0) {
     state.cursor.value.set(-2, -2);
@@ -120,7 +124,11 @@ function updateLighting(state: ReturnType<typeof prepare>, age: number, pulse: n
     const { station, travel } = scrollState;
     // Replay the input wave as the camera follows it back to the output.
     state.front.value =
-      station === 3 ? 9 - 11 * MathUtils.smoothstep(travel, 0.36, 0.96) : station === 4 ? 9 - (11 * pulse) / 3 : -2;
+      station === 3
+        ? 9 - 11 * MathUtils.smoothstep(travel, waveReplays[0], waveReplays[1])
+        : station === 4
+          ? 9 - (11 * pulse) / 3
+          : -2;
     return;
   }
 

@@ -4,19 +4,18 @@ import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
 import { scrollState } from '../../camera/scrollState';
+import { THRESHOLDS } from '../../thresholds';
 
 /** Where the ball is: `progress` 0 at the first project card to 1 at the last, over `count` cards. */
 export const descent = { progress: 0, count: 1 };
 
 /** Damping rate for the ball following the reading position (higher settles faster). */
 const FOLLOW_LAMBDA = 6;
-/** The camera starts following the descent this far into the travel to Projects, and stops this far into the next. */
-const FOLLOW = { from: 0.55, until: 0.55 } as const;
 
 /** How much the camera follows the descent at a scroll position: 0 away from Projects, 1 while holding there. */
 export function descentWeight(station: number, travel: number): number {
-  if (station === 1) return MathUtils.smoothstep(travel, FOLLOW.from, 1);
-  if (station === 2) return 1 - MathUtils.smoothstep(travel, 0, FOLLOW.until);
+  if (station === 1) return MathUtils.smoothstep(travel, THRESHOLDS.loss.followFrom, 1);
+  if (station === 2) return 1 - MathUtils.smoothstep(travel, 0, THRESHOLDS.loss.followUntil);
   return 0;
 }
 

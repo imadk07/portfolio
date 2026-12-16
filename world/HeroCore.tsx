@@ -11,6 +11,7 @@ import { useQualityLevel } from './useQuality';
 import { scrollState, pastHero } from './camera/scrollState';
 import { GlowCard } from './GlowCard';
 import type { Vec3 } from './stations';
+import { THRESHOLDS } from './thresholds';
 
 export const HERO_CORE_URL = '/models/hero_core.glb';
 
@@ -91,7 +92,7 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
     // otherwise show; its bright core then lines up with the ring from the camera.
     if (placement && card.current) {
       card.current.position.set(0, 0.7, -5.6);
-      card.current.visible = scrollState.station === 0 && scrollState.travel < 0.58;
+      card.current.visible = scrollState.station === 0 && scrollState.travel < THRESHOLDS.input.glowCardHidesAfter;
     } else card.current?.position.set((x * CARD_DEPTH) / CAMERA_Z, (y * CARD_DEPTH) / CAMERA_Z, -CARD_DEPTH);
     r.rotation.set(driftOffset(t, 12, 0.035, Math.PI / 2), driftOffset(t, 9, 0.055), 0);
   });

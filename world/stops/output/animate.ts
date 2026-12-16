@@ -2,10 +2,12 @@
 import { MathUtils, Vector3, type Group, type PerspectiveCamera } from 'three';
 import { scrollState } from '../../camera/scrollState';
 import { STOPS } from '../../stations';
+import { THRESHOLDS } from '../../thresholds';
 import type { OutputState } from './setup';
 
 const output = STOPS.find((stop) => stop.id === 'output')!;
 const home = new Vector3(...output.position);
+const { pieceArrives, linksFollowAbove } = THRESHOLDS.output;
 
 export function animate(
   state: OutputState,
@@ -16,9 +18,9 @@ export function animate(
   dt: number,
 ) {
   const { station, travel } = scrollState;
-  const blend = station === 4 ? 1 : station === 3 ? MathUtils.smoothstep(travel, 0.43, 0.97) : 0;
+  const blend = station === 4 ? 1 : station === 3 ? MathUtils.smoothstep(travel, pieceArrives[0], pieceArrives[1]) : 0;
   const html = document.documentElement;
-  const active = blend > 0.98;
+  const active = blend > linksFollowAbove;
   if (html.hasAttribute('data-output') !== active) html.toggleAttribute('data-output', active);
   root.visible = station >= 3;
   if (!root.visible) return;

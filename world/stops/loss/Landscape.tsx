@@ -4,6 +4,8 @@ import { useFrame } from '@react-three/fiber';
 import { Sprite, MathUtils, Group, PlaneGeometry } from 'three';
 import { scrollState } from '../../camera/scrollState';
 import { stopPosition } from '../stop';
+import { THRESHOLDS } from '../../thresholds';
+import { LOSS_BALL, LOSS_BALL_RING, LOSS_EMBLEM } from '../../palette';
 import { surface, radius } from './path';
 import { descent } from './descent';
 import { makeEmblem } from './emblem';
@@ -29,7 +31,9 @@ export function Landscape() {
   }, []);
   useFrame(() => {
     if (terrain.current) {
-      terrain.current.visible = scrollState.station < 3 || (scrollState.station === 3 && scrollState.travel < 0.46);
+      terrain.current.visible =
+        scrollState.station < 3 ||
+        (scrollState.station === 3 && scrollState.travel < THRESHOLDS.loss.terrainHidesAfter);
       if (!terrain.current.visible) return;
     }
     if (!ball.current || !material.current) return;
@@ -64,7 +68,7 @@ export function Landscape() {
       <sprite ref={sigil} renderOrder={4} center={[0.5, 2.46]} scale={[0.47, 0.318, 1]}>
         <spriteMaterial
           map={mask}
-          color="#ff466f"
+          color={LOSS_EMBLEM}
           transparent
           depthWrite={false}
           depthTest={false}
@@ -74,11 +78,11 @@ export function Landscape() {
       <group ref={ball}>
         <mesh>
           <sphereGeometry args={[radius, 40, 24]} />
-          <meshStandardMaterial color="#dbe4ff" metalness={0.94} roughness={0.13} envMapIntensity={1.6} />
+          <meshStandardMaterial color={LOSS_BALL} metalness={0.94} roughness={0.13} envMapIntensity={1.6} />
         </mesh>
         <mesh rotation={[0.65, 0.8, 0]}>
           <torusGeometry args={[radius, 0.015, 6, 48]} />
-          <meshBasicMaterial color="#ff396a" toneMapped={false} />
+          <meshBasicMaterial color={LOSS_BALL_RING} toneMapped={false} />
         </mesh>
       </group>
     </group>

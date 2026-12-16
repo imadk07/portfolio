@@ -14,6 +14,8 @@ export interface Stop {
   position: Vec3;
   hotspot: Vec3;
   camera: { desktop: Keyframe; phone: Keyframe };
+  /** The shot while the visitor inspects the stop (the Inspect control hides the page text). */
+  inspect: { desktop: Keyframe; phone: Keyframe };
   textSide: 'left' | 'right';
 }
 export interface Travel {
@@ -28,6 +30,9 @@ export interface Travel {
 // sits in the free half, about 500 px across (the ring 360 px, right of the hero text). Phones, at 360 x 780: the subject
 // is centred behind the full-width text, about 340 px across (the ring 150 px, above the hero text). Fitted by projecting
 // each placeholder's bounds, then checked by eye; rounded to 2 decimals.
+// Inspection shots: the Input stop has its own (the approved Blender three-quarter view of the network on desktop).
+// The others keep the stop's camera position, aim at the stop's centre, and narrow the field of view to 0.86 times
+// the stop's on desktop or widen it by 10 degrees on phones.
 export const STOPS: readonly Stop[] = [
   {
     id: 'input',
@@ -37,6 +42,10 @@ export const STOPS: readonly Stop[] = [
     camera: {
       desktop: { position: [0, 1.3, 19.8], target: [-1.26, 1.12, 14], fov: 46 },
       phone: { position: [0, 2, 24], target: [0, -2.05, 14], fov: 72 },
+    },
+    inspect: {
+      desktop: { position: [5.6, 11.4, 19.6], target: [0, 2.4, 9.9], fov: 46 },
+      phone: { position: [2, 13, 19], target: [0, 1.9, 10], fov: 65 },
     },
     textSide: 'left',
   },
@@ -49,6 +58,10 @@ export const STOPS: readonly Stop[] = [
       desktop: { position: [-2.2, 4.3, 8.3], target: [-11.85, 2.15, 0.86], fov: 40 },
       phone: { position: [-2.2, 5.2, 10.8], target: [-13, -0.7, 4], fov: 55 },
     },
+    inspect: {
+      desktop: { position: [-2.2, 4.3, 8.3], target: [-13, 2, 4], fov: 34.4 },
+      phone: { position: [-2.2, 5.2, 10.8], target: [-13, 2, 4], fov: 65 },
+    },
     textSide: 'right',
   },
   {
@@ -59,6 +72,10 @@ export const STOPS: readonly Stop[] = [
     camera: {
       desktop: { position: [2, 1.8, -6], target: [2, -3, -13], fov: 40 },
       phone: { position: [0, 1, -7], target: [0, -5.5, -13], fov: 49 },
+    },
+    inspect: {
+      desktop: { position: [2, 1.8, -6], target: [4, -3, -13], fov: 34.4 },
+      phone: { position: [0, 1, -7], target: [4, -3, -13], fov: 59 },
     },
     textSide: 'right',
   },
@@ -71,6 +88,10 @@ export const STOPS: readonly Stop[] = [
       desktop: { position: [0.99, 5.81, 0.29], target: [13.37, 3.14, -5.74], fov: 40 },
       phone: { position: [-0.18, 6.06, 0.5], target: [14.16, 3.75, -2.01], fov: 46 },
     },
+    inspect: {
+      desktop: { position: [0.99, 5.81, 0.29], target: [14, 3, -2], fov: 34.4 },
+      phone: { position: [-0.18, 6.06, 0.5], target: [14, 3, -2], fov: 56 },
+    },
     textSide: 'left',
   },
   {
@@ -81,6 +102,10 @@ export const STOPS: readonly Stop[] = [
     camera: {
       desktop: { position: [6.55, 3.64, 19.93], target: [3, 1, 15.7], fov: 42 },
       phone: { position: [6.55, 3.64, 19.93], target: [3, 1, 15.7], fov: 53 },
+    },
+    inspect: {
+      desktop: { position: [6.55, 3.64, 19.93], target: [3, 1, 15.7], fov: 36.12 },
+      phone: { position: [6.55, 3.64, 19.93], target: [3, 1, 15.7], fov: 63 },
     },
     textSide: 'left',
   },
@@ -170,8 +195,10 @@ function validate(): void {
     finite(`${stop.id} position`, stop.position);
     finite(`${stop.id} hotspot`, stop.hotspot);
     for (const kind of ['desktop', 'phone'] as const) {
-      const k = stop.camera[kind];
-      finite(`${stop.id} ${kind} camera`, [...k.position, ...k.target, k.fov]);
+      for (const shot of ['camera', 'inspect'] as const) {
+        const k = stop[shot][kind];
+        finite(`${stop.id} ${kind} ${shot}`, [...k.position, ...k.target, k.fov]);
+      }
     }
   }
   for (const travel of TRAVELS)

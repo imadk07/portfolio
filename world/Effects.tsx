@@ -4,6 +4,9 @@ import { ToneMappingMode } from 'postprocessing';
 import { effectSettings } from './post';
 import { useQualityLevel } from './useQuality';
 
+/** MSAA samples for the effect composer's render target (the composer bypasses the canvas's own antialiasing). */
+const MULTISAMPLING = 4;
+
 /**
  * Bloom, grain and AgX tone mapping (D15), on the High level only. While this is
  * mounted the composer sets the renderer to NoToneMapping, so AgX runs once, here,
@@ -14,7 +17,7 @@ export function Effects() {
   const settings = effectSettings(level);
   if (!settings) return null;
   return (
-    <EffectComposer multisampling={4}>
+    <EffectComposer multisampling={MULTISAMPLING}>
       <Bloom {...settings.bloom} />
       {settings.noise ? <Noise opacity={settings.noise.opacity} /> : null}
       <ToneMapping mode={ToneMappingMode.AGX} />
