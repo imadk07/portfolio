@@ -1,80 +1,17 @@
-import { Branches } from '../../Connections';
-// Keep four selectable Blender meshes in one scene. Native details also work without WebGL.
+// The About stop: the four topic artefacts fly into the reading space and open their topic when tapped. The native
+// <details> topics work without WebGL too.
+import { Branches } from '../../connections/Branches';
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { Group, type Object3D, Vector3, MathUtils, PerspectiveCamera } from 'three';
+import { Group, Vector3, MathUtils, PerspectiveCamera } from 'three';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { content } from '@/content/profile';
 import { STOPS } from '../../stations';
 import { scrollState } from '../../camera/scrollState';
 import { isPhoneLayout } from '../../layout';
+import { setup } from './setup';
+import { project } from './targets';
 
-function setup(scene: Group) {
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.cluster-targets button');
-  const topics = document.querySelectorAll<HTMLDetailsElement>('.about-topics > details');
-  return content.about.map(({ title }, i) => {
-    const mesh = scene.children.find((child) => child.name.replaceAll('_', ' ') === title);
-    if (!mesh) throw Error('Missing artefact ' + title);
-    const model = mesh.clone();
-    model.position.set(0, 0, 0);
-    const motions: ((t: number) => void)[] = [];
-    const branches = model.children.filter((c) => c.name.startsWith('Pulse_')).length;
-    model.traverse((obj: Object3D) => {
-      const [kind, index] = obj.name.split('_');
-      const n = Number(index);
-      const { x, y } = obj.position;
-      // Meshopt moves each primitive's centre and size into the node transform.
-      const baseScale = obj.scale.clone();
-      switch (kind) {
-        case 'Cursor':
-          motions.push((t) => {
-            obj.visible = t % 1 < 0.55;
-          });
-          break;
-        case 'Pixel':
-          motions.push((t) => {
-            const f = (t / 4 + n / 12) % 1;
-            obj.position.setX(x + 0.085 * Math.sin(f * 2 * Math.PI)).setY(0.99 + 0.84 * f);
-            obj.scale.copy(baseScale).multiplyScalar(Math.sin(Math.PI * f) ** 0.7);
-          });
-          break;
-        case 'Pulse':
-          motions.push((t) => {
-            const f = (t / 2 + 1 - n / branches) % 1;
-            obj.position.setX(x * (0.42 + 0.43 * f)).setY(y * (0.42 + 0.43 * f));
-            obj.scale.copy(baseScale).multiplyScalar(Math.sin(Math.PI * f));
-          });
-          break;
-        case 'Graph':
-          motions.push((t) => {
-            obj.position.y = y + 0.105 * Math.sin((t * Math.PI) / 2);
-          });
-          break;
-        case 'Needle':
-          motions.push((t) => {
-            const turn = -0.34 * Math.sin((t * Math.PI) / 2) - 0.07 * Math.sin(t * 1.5 * Math.PI);
-            obj.rotation.z = -0.53 + turn;
-            obj.position.x = x * Math.cos(turn) - y * Math.sin(turn);
-            obj.position.y = x * Math.sin(turn) + y * Math.cos(turn);
-          });
-          break;
-        case 'Ring':
-          motions.push((t) => {
-            obj.rotation.x = 0.3 * Math.sin((t * Math.PI) / 2);
-          });
-          break;
-      }
-    });
-    const button = buttons[i]!;
-    const topic = topics[i]!;
-    const activate = () => {
-      topic.open = !topic.open;
-      topic.querySelector('summary')?.focus({ preventScroll: true });
-    };
-    return { mesh, model, motions, button, topic, activate };
-  });
-}
 export function Clusters() {
   const { scene } = useGLTF('/models/about_clusters.glb', false, true);
   const entries = useMemo(() => setup(scene), [scene]);
@@ -159,26 +96,4 @@ export function Clusters() {
       <Branches root={group} stop={1} />
     </>
   );
-}
-
-function project(
-  button: HTMLButtonElement,
-  child: import('three').Object3D,
-  camera: PerspectiveCamera,
-  point: Vector3,
-  size: { width: number; height: number },
-  fit: number,
-  height: number,
-  show: boolean,
-) {
-  const display = show ? 'grid' : 'none';
-  if (button.style.display !== display) button.style.display = display;
-  if (!show) return;
-  child.getWorldPosition(point).project(camera);
-  const x = ((point.x + 1) * size.width) / 2;
-  const y = ((1 - point.y) * size.height) / 2;
-  const radius = (fit * size.height) / height;
-  button.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0) translate(-50%,-50%)';
-  button.style.width = Math.round(radius * 2.6) + 'px';
-  button.style.height = Math.round(radius * 2.6) + 'px';
 }

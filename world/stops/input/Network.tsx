@@ -1,4 +1,4 @@
-import { Connections } from '../../Connections';
+import { Connections } from '../../connections/Connections';
 // Apply one light front to all four material batches, preserving the GLB transforms.
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';

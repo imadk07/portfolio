@@ -1,6 +1,6 @@
 // The journey scenes share the journey camera.
 
-import { Output } from './Output';
+import { Output } from './output/Output';
 import { Suspense } from 'react';
 import { Clusters } from './embedding/Clusters';
 import { SceneBoundary } from '../SceneBoundary';

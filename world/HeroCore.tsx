@@ -1,10 +1,10 @@
-// The hero core model (glass over chrome), its drift animation and its transmission material.
+// The hero core model (glass over chrome) and its drift. HeroGlass.tsx picks the glass material per quality level.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { MeshTransmissionMaterial, useGLTF, useTexture } from '@react-three/drei';
+import { useGLTF, useTexture } from '@react-three/drei';
 import { SRGBColorSpace, Mesh, Frustum, Matrix4, Material, type Group } from 'three';
-import { createChromeMaterial, glassPreset, trackTransmission } from './materials';
-import { phone } from './quality';
+import { createChromeMaterial } from './materials';
+import { Glass } from './HeroGlass';
 import { usePhoneLayout } from './layout';
 import { driftOffset } from './lighting';
 import { useQualityLevel } from './useQuality';
@@ -33,47 +33,6 @@ function layout(viewport: { width: number; height: number }, size: { width: numb
   }
   const centreFromLeft = Math.min(size.width * 0.74, size.width - RING_PX.desktop / 2 - 48);
   return { x: (centreFromLeft - size.width / 2) * unitsPerPx, y: 0.02 * viewport.height, scale };
-}
-
-function Glass() {
-  const level = useQualityLevel();
-  const glass = glassPreset(level, phone);
-  const transmission = glass.kind === 'transmission';
-  // D11: count every mounted MeshTransmissionMaterial; the dev build warns above 2.
-  useEffect(() => (transmission ? trackTransmission() : undefined), [transmission]);
-
-  if (level === 'low')
-    return <meshStandardMaterial metalness={0.72} roughness={0.18} color="#bbc6ff" emissive="#333459" />;
-  if (glass.kind === 'transmission') {
-    return (
-      <MeshTransmissionMaterial
-        samples={glass.samples}
-        resolution={glass.resolution}
-        thickness={glass.thickness}
-        chromaticAberration={glass.chromaticAberration}
-        backside={glass.backside}
-        roughness={glass.roughness}
-        ior={glass.ior}
-        envMapIntensity={glass.envMapIntensity}
-        anisotropicBlur={0.1}
-        distortion={0}
-        color="#f4f1ff"
-      />
-    );
-  }
-  return (
-    <meshPhysicalMaterial
-      transmission={glass.transmission}
-      roughness={glass.roughness}
-      thickness={glass.thickness}
-      ior={glass.ior}
-      envMapIntensity={glass.envMapIntensity}
-      clearcoat={glass.clearcoat}
-      clearcoatRoughness={glass.clearcoatRoughness}
-      specularIntensity={glass.specularIntensity}
-      color="#f4f1ff"
-    />
-  );
 }
 
 /**

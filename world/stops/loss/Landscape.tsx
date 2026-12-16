@@ -1,87 +1,15 @@
+// The Loss stop (Projects): the landscape the ball rolls down as the reader moves through the project cards.
 import { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Sprite, MathUtils, CanvasTexture, Group, PlaneGeometry, Quaternion, Vector3 } from 'three';
+import { Sprite, MathUtils, Group, PlaneGeometry } from 'three';
 import { scrollState } from '../../camera/scrollState';
 import { stopPosition } from '../stop';
-import { bend, elevation, surface, radius, run } from './path';
+import { surface, radius } from './path';
 import { descent } from './descent';
+import { makeEmblem } from './emblem';
+import { fragmentShader, vertexShader } from './shader';
+import { track } from './track';
 
-// Geass emblem by Koveras. See /credits.txt for source and CC BY-SA 3.0 license.
-function makeEmblem() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 176;
-  const context = canvas.getContext('2d')!;
-  context.scale(256 / 222, 176 / 150);
-  context.fillStyle = '#ffffff';
-  context.fill(
-    new Path2D(
-      'M 111,147 C 122,124 131,124 139,120 C 164,110 165,93 161,73 C 158,47 197,25 218,1 L 143,36 C 129,44 132,50 134,60 C 140,79 136,87 129,94 C 123,98 110,107 92,94 C 86,88 83,76 87,60 C 89,49 92,43 79,36 L 4,1 C 28,25 64,50 60,73 C 60,93 53,105 82,120 C 92,125 100,123 110,147 z ',
-    ),
-  );
-  const mask = new CanvasTexture(canvas);
-  mask.flipY = true;
-  return mask;
-}
-
-// Sample arc length and orientation once so reversing the scroll retraces the same roll.
-function track() {
-  const axis = new Vector3(),
-    step = new Quaternion(),
-    q = new Quaternion();
-  const samples = [];
-  for (let i = 0; i <= 256; i++) {
-    const x = run * (i / 256 - 0.5);
-    const slope = (elevation(x + 0.001) - elevation(x - 0.001)) / 0.002;
-    const up = new Vector3(-slope, 1, 0).normalize();
-    const pos = new Vector3(x, elevation(x), bend(x)).addScaledVector(up, radius);
-    if (i) {
-      axis.subVectors(pos, samples[i - 1]!.pos);
-      const angle = axis.length() / radius;
-      axis.crossVectors(up, axis).normalize();
-      q.premultiply(step.setFromAxisAngle(axis, angle));
-    }
-    samples.push({ pos, q: q.clone() });
-  }
-  return samples;
-}
-const vertexShader = `
- varying vec3 p;
- varying vec3 n;
- void main(){p=position;n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
-`;
-const fragmentShader = `
- varying vec3 p;
- varying vec3 n;
- uniform float progress, checkpoints;
-
- float stripe(float v){return 1.-smoothstep(0.,max(fwidth(v)*1.15,.001),abs(fract(v+.5)-.5));}
- void main(){
- float x=p.x;
- float t=x/8.+.5;
- float lateral=p.z-.88*sin(x*.95);
- float d=abs(lateral);
- float light=max(dot(normalize(n),normalize(vec3(-.4,.65,-.7))),0.);
- vec3 c=mix(vec3(.009,.008,.036),vec3(.095,.105,.31),light*light);
- c+=vec3(.13,.18,.45)*stripe(p.y*6.)*.7;
- c+=vec3(.025,.038,.085)*(stripe(p.x*2.)+stripe(p.z*2.));
- float waypoint=clamp(round(t*checkpoints),0.,checkpoints)/checkpoints;
- float dx=(t-waypoint)*8.;
- float dz=p.z-.88*sin((waypoint-.5)*8.*.95);
- float nearMark=length(vec2(dx,dz));
- float trail=1.-smoothstep(progress-.015,progress+.015,t);
- vec3 ink=mix(vec3(.35,.6,1.),vec3(1.,.06,.22),trail);
- float a=max(.01,fwidth(d));
- if(abs(x)<4.58){
- c+=ink*(.34*exp(-d*7.)+1.6*(1.-smoothstep(.016,.016+a,d))*(1.-smoothstep(4.,4.18,abs(x))));
- c+=ink*1.6*(1.-smoothstep(.014,.014+a,abs(nearMark-.49)));
- }
- c*=1.-.86*exp(-pow(length(vec2(x-(progress-.5)*8.,lateral))/.38,2.));
- float fade=1.-smoothstep(5.35,8.,length(p.xz*vec2(.9,1.1)));
- gl_FragColor=vec4(c,fade);
- #include <colorspace_fragment>
- }
-`;
 export function Landscape() {
   const terrain = useRef<Group>(null);
   const ball = useRef<Group>(null);
