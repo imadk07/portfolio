@@ -2,7 +2,7 @@
 import { Bloom, EffectComposer, Noise, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { effectSettings } from './post';
-import { useQualityLevel } from './useQuality';
+import { useClosingShot, useQualityLevel } from './useQuality';
 
 /**
  * Bloom, grain and AgX tone mapping (D15). While this is mounted the composer
@@ -10,8 +10,9 @@ import { useQualityLevel } from './useQuality';
  */
 export function Effects() {
   const level = useQualityLevel();
+  const closing = useClosingShot();
   const settings = effectSettings(level);
-  if (!settings) return null;
+  if (closing || !settings) return null;
   return (
     <EffectComposer multisampling={level === 'high' ? 4 : 0}>
       <Bloom {...settings.bloom} />

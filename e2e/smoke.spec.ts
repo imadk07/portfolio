@@ -176,3 +176,44 @@ test('Stack links the 3D logos to keyboard and touch controls', async ({ page })
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.locator('.stack-items button[aria-pressed=true]')).toHaveText('PyTorch');
 });
+
+for (const width of [1280, 390]) {
+  test('Contact branches track the camera and release on reverse scroll at ' + width, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+    await page.goto('/#stack');
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-world', 'on', { timeout: 30000 });
+    // A section's scroll margin can stop native scrollIntoView inside the
+    // spacer, where GSAP snaps to the next boundary. Land on the actual stop.
+    const travel = async (id: string) => {
+      await page.evaluate((target) => {
+        const top = document.getElementById(target)!.getBoundingClientRect().top + scrollY;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }, id);
+      await expect
+        .poll(() => page.locator('#' + id).evaluate((section) => Math.abs(section.getBoundingClientRect().top)))
+        .toBeLessThan(2);
+    };
+    await expect(page.locator('[data-mark]:visible')).toHaveCount(width === 390 ? 6 : 24, { timeout: 30000 });
+    await travel('contact');
+    await expect(html).toHaveAttribute('data-output', '', { timeout: 30000 });
+    for (const link of content.links) {
+      const anchor = page.locator('[data-channel="' + link.label + '"]');
+      await expect(anchor).toHaveAttribute('href', link.href);
+      await expect
+        .poll(() =>
+          anchor.evaluate((a) => {
+            const style = getComputedStyle(a, '::after');
+            const x = parseFloat(style.left),
+              y = parseFloat(style.top);
+            return parseFloat(style.width) >= 44 && document.elementFromPoint(x, y) === a;
+          }),
+        )
+        .toBe(true);
+    }
+    await travel('stack');
+    await expect(html).not.toHaveAttribute('data-output', '');
+    await expect(page.locator('[data-mark]:visible')).toHaveCount(width === 390 ? 6 : 24);
+  });
+}

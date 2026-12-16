@@ -16,9 +16,11 @@ import {
 import { scrollState } from '../camera/scrollState';
 import { PHONE_WIDTH } from '../quality';
 import { SceneBoundary } from '../SceneBoundary';
-import { stopPosition } from './stop';
+import { STOPS } from '../stations';
 
-const home = new Vector3(...stopPosition('output'));
+const output = STOPS.find((stop) => stop.id === 'output')!;
+const home = new Vector3(...output.position);
+const shot = new Vector3(...output.camera.desktop.position);
 function setup(source: Group, phone: boolean) {
   const scene = source.clone();
   const materials: MeshStandardMaterial[] = [];
@@ -48,6 +50,7 @@ function setup(source: Group, phone: boolean) {
     const sign = i ? 1 : -1;
     const icon = scene.getObjectByName(name)!;
     if (phone) icon.position.set(sign * 1.21, -2.37, 0.15);
+    else if (name === 'GitHub') icon.position.y = -1;
     const anchor = document.querySelector<HTMLAnchorElement>('[data-channel="' + name + '"]')!;
     const vertices: Vector3[] = [];
     const curves = [-1, 0, 1].map((j) => {
@@ -94,7 +97,6 @@ function setup(source: Group, phone: boolean) {
     rings: scene.getObjectByName('Membrane')!,
     crest: materials.find((m) => m.name === 'Crest'),
     point: new Vector3(),
-    section: document.getElementById('contact')!,
   };
 }
 
@@ -103,7 +105,6 @@ function animate(
   root: Group,
   camera: PerspectiveCamera,
   size: { width: number; height: number },
-  phone: boolean,
   time: number,
   dt: number,
 ) {
@@ -112,22 +113,13 @@ function animate(
   const html = document.documentElement;
   const active = blend > 0.98;
   if (html.hasAttribute('data-output') !== active) html.toggleAttribute('data-output', active);
-  root.visible = blend > 0;
+  root.visible = station >= 3;
   if (!root.visible) return;
   const { point, king, rings, branches, pos, crest } = state;
-  const inspect = state.section.closest('main')?.hasAttribute('data-inspect');
   const t = time;
-  const h = 22 * Math.tan((camera.fov * Math.PI) / 360),
-    w = h * camera.aspect;
-  const offset = phone && !inspect ? Math.min(0, state.section.getBoundingClientRect().top) : 0;
-  const scale = phone ? Math.min(w * 0.225, h * 0.083) : Math.min(w * 0.066, h * 0.177);
-  point
-    .set(phone || inspect ? 0 : w * 0.18, phone ? h * ((inspect ? 0.07 : 0.245) - offset / size.height) : 0, -11)
-    .applyQuaternion(camera.quaternion)
-    .add(camera.position);
-  root.position.copy(home).lerp(point, blend);
-  root.quaternion.copy(camera.quaternion);
-  root.scale.setScalar(scale * blend);
+  const scale = root.scale.x;
+  const h = 2 * camera.position.distanceTo(home) * Math.tan((camera.fov * Math.PI) / 360);
+  camera.updateMatrixWorld();
   root.updateWorldMatrix(true, false);
   king.rotation.y = 0.04 + 0.23 * Math.sin(t * 0.53);
   king.position.y = 0.046 * Math.sin(t * 1.14);
@@ -181,23 +173,14 @@ function Model({ phone }: { phone: boolean }) {
   useFrame(({ camera, size, clock }, dt) => {
     const root = ref.current;
     if (!root || !(camera instanceof PerspectiveCamera)) return;
-    animate(state, root, camera, size, phone, clock.elapsedTime, dt);
+    animate(state, root, camera, size, clock.elapsedTime, dt);
   });
   return (
-    <group ref={ref}>
+    <group ref={ref} position={home} scale={0.5} onUpdate={(group) => group.lookAt(shot)}>
       <primitive object={state.scene} dispose={null} />
       {state.branches.map((b) => (
         <lineSegments renderOrder={2} key={b.icon.name} geometry={b.wire} material={b.material} />
       ))}
-      <mesh position={[0, 0, -1.95]} renderOrder={1}>
-        <planeGeometry args={[14, 12]} />
-        <shaderMaterial
-          transparent
-          depthWrite={false}
-          vertexShader="varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
-          fragmentShader="varying vec2 p;void main(){float d=length(p);gl_FragColor=vec4(mix(vec3(.032,.048,.115),vec3(.004,.004,.018),smoothstep(.02,.29,d)),.99*(1.-smoothstep(.21,.49,d)));}"
-        />
-      </mesh>
       <points renderOrder={4} geometry={state.dots} frustumCulled={false}>
         <pointsMaterial
           transparent

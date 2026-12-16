@@ -113,7 +113,7 @@ function animate(
   const section = panel.closest('section')!;
   const top = phone && blend > 0.97 ? section.getBoundingClientRect().top : Infinity;
   const show = blend > 0.97 && !inspect && (!phone || Math.abs(top) < 80);
-  root.visible = station > 2 || (station === 2 && travel > 0.12);
+  root.visible = (station === 3 && travel < 0.78) || (station === 2 && travel > 0.12);
   if (!root.visible && !showing.current) return;
   const distance = home.distanceTo(camera.position);
   const h = 2 * distance * Math.tan(MathUtils.degToRad(camera.fov / 2));

@@ -106,6 +106,8 @@ export function Clusters() {
     const root = group.current;
     if (!root || !(camera instanceof PerspectiveCamera)) return;
     const { station, travel } = scrollState;
+    root.visible = station < 3;
+    if (!root.visible) return;
     const phone = size.width < PHONE_WIDTH;
     const blend =
       station === 0

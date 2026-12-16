@@ -1,11 +1,21 @@
 // The void around the stops: the data stream line, the plot grid on the floor and the distance fog.
-import { useMemo } from 'react';
-import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Line, LineBasicMaterial, Vector3 } from 'three';
+import { useFrame } from '@react-three/fiber';
+import { scrollState } from './camera/scrollState';
+import { useMemo, useRef } from 'react';
+import {
+  MathUtils,
+  BufferGeometry,
+  CatmullRomCurve3,
+  Float32BufferAttribute,
+  Line,
+  LineBasicMaterial,
+  Vector3,
+} from 'three';
 import { canvasBackground } from './background';
 import { STREAM_COLOUR } from './palette';
 import { QUALITY_PRESETS } from './quality';
 import { STREAM } from './stations';
-import { useQualityLevel } from './useQuality';
+import { useClosingShot, useQualityLevel } from './useQuality';
 
 /** Line samples along the stream curve. */
 const STREAM_SAMPLES = 240;
@@ -28,7 +38,21 @@ function gridGeometry(step: number, skip?: number): BufferGeometry {
 }
 
 export function Backdrop({ fog = true }: { fog?: boolean }) {
-  const post = QUALITY_PRESETS[useQualityLevel()].post;
+  const fine = useRef<LineBasicMaterial>(null);
+  const coarse = useRef<LineBasicMaterial>(null);
+  const grids = useMemo(() => [fine, coarse], []);
+  useFrame(() => {
+    const { station, travel } = scrollState;
+    const fade = station === 4 ? 0 : station === 3 ? 1 - MathUtils.smoothstep(travel, 0.3, 0.85) : 1;
+    for (const ref of grids) {
+      if (ref.current) {
+        ref.current.visible = fade > 0;
+        ref.current.opacity = (ref === fine ? GRID.minorOpacity : GRID.majorOpacity) * fade;
+      }
+    }
+  });
+  const closing = useClosingShot();
+  const post = QUALITY_PRESETS[useQualityLevel()].post && !closing;
   const stream = useMemo(() => {
     const curve = new CatmullRomCurve3(STREAM.map((p) => new Vector3(...p)));
     const material = new LineBasicMaterial({ color: STREAM_COLOUR, transparent: true, opacity: STREAM_OPACITY });
@@ -42,10 +66,22 @@ export function Backdrop({ fog = true }: { fog?: boolean }) {
       {fog && <fog attach="fog" args={[canvasBackground(post), FOG.near, FOG.far]} />}
       <primitive object={stream} />
       <lineSegments geometry={minor} position-y={GRID.y}>
-        <lineBasicMaterial color={STREAM_COLOUR} transparent opacity={GRID.minorOpacity} depthWrite={false} />
+        <lineBasicMaterial
+          color={STREAM_COLOUR}
+          transparent
+          ref={fine}
+          opacity={GRID.minorOpacity}
+          depthWrite={false}
+        />
       </lineSegments>
       <lineSegments geometry={major} position-y={GRID.y}>
-        <lineBasicMaterial color={STREAM_COLOUR} transparent opacity={GRID.majorOpacity} depthWrite={false} />
+        <lineBasicMaterial
+          color={STREAM_COLOUR}
+          transparent
+          ref={coarse}
+          opacity={GRID.majorOpacity}
+          depthWrite={false}
+        />
       </lineSegments>
     </>
   );

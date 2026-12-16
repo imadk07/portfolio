@@ -76,11 +76,11 @@ export const STOPS: readonly Stop[] = [
   {
     id: 'output',
     anchor: 'contact',
-    position: [3, 1, 13],
-    hotspot: [3, 1, 13], // the stream's last node beside the ring, so no lift
+    position: [3, 1, 15.7],
+    hotspot: [3, 1, 15.7], // the stream's last node beside the ring, so no lift
     camera: {
-      desktop: { position: [2.99, 33.14, 36.11], target: [-15.41, -0.92, 3.12], fov: 50 },
-      phone: { position: [3.63, 41.45, 45.32], target: [0.09, 2.16, -0.52], fov: 56 },
+      desktop: { position: [6.55, 3.64, 19.93], target: [3, 1, 15.7], fov: 42 },
+      phone: { position: [6.55, 3.64, 19.93], target: [3, 1, 15.7], fov: 53 },
     },
     textSide: 'left',
   },
@@ -109,7 +109,20 @@ export const TRAVELS: readonly Travel[] = [
   }, // rising over the ring, banking left
   { from: 'embedding', to: 'loss', via: [[-6, 5, 0]], targetVia: [[-7, 1, -8]] },
   { from: 'loss', to: 'tools', via: [[4.5, 8, 4]], targetVia: [[11.93, -0.19, -9.5]] }, // a rising orbit round to the constellation
-  { from: 'tools', to: 'output', via: [[1.5, 15, 16]], targetVia: [[-1.02, 1.11, -1.31]] }, // a pull back and up over the whole loop
+  {
+    from: 'tools',
+    to: 'output',
+    via: [
+      [6, 6.8, 6],
+      [11, 5, 12],
+      [10, 4, 17],
+    ],
+    targetVia: [
+      [12, 2.8, 3],
+      [7, 2, 9],
+      [3, 1.3, 14],
+    ],
+  }, // Follow the return strand around the input layers.
 ];
 
 // Control points of the data stream, in flow order; it ends in the ring.
@@ -124,7 +137,7 @@ export const STREAM: readonly Vec3[] = [
   [11, 0, -9],
   [14, 3, -2],
   [9, 2, 8],
-  [3, 1, 13],
+  [3, 1, 15.7],
 ];
 
 export function keyframe(stop: Stop, phone: boolean): Keyframe {

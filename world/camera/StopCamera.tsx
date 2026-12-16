@@ -24,6 +24,7 @@ const UP = new Vector3(0, 1, 0);
 /** The damped camera state kept between frames, plus scratch vectors. */
 function createRig() {
   return {
+    framing: 0,
     position: new Vector3(),
     target: new Vector3(),
     fov: 0,
@@ -47,7 +48,7 @@ function inspectionAt(index: number, phone: boolean) {
   const shot = phone ? stop.camera.phone : stop.camera.desktop;
   return {
     ...shot,
-    target: stop.id === 'output' ? ([0, 1, 0] as const) : stop.position,
+    target: stop.position,
     fov: phone ? shot.fov + 10 : shot.fov * 0.86,
   };
 }
@@ -56,9 +57,10 @@ export function StopCamera({ selected }: { selected: number | null }) {
   const phone = useThree((s) => s.size.width < PHONE_WIDTH);
   const rigRef = useRef<ReturnType<typeof createRig>>(null);
 
+  const contact = useMemo(() => document.getElementById('contact'), []);
   const projects = useMemo(() => Array.from(document.querySelectorAll<HTMLElement>('#projects article')), []);
   const inspection = useMemo(() => (selected === null ? null : inspectionAt(selected, phone)), [selected, phone]);
-  useFrame(({ camera, clock }, delta) => {
+  useFrame(({ camera, clock, size }, delta) => {
     const goal = inspection ?? cameraAt(scrollState.station, scrollState.travel, phone);
     const { station, travel } = scrollState;
     const weight =
@@ -88,6 +90,7 @@ export function StopCamera({ selected }: { selected: number | null }) {
       rig.position.set(goal.position[0] + dx, goal.position[1] + dy, goal.position[2] + dz);
       rig.target.set(goal.target[0] + dx, goal.target[1] + dy, goal.target[2] + dz);
       rig.fov = goal.fov;
+      rig.framing = station === 4 ? 1 : 0;
     }
     const damp = (from: number, to: number): number => MathUtils.damp(from, to, LAMBDA, delta);
     rig.position.set(
@@ -100,7 +103,10 @@ export function StopCamera({ selected }: { selected: number | null }) {
       damp(rig.target.y, goal.target[1] + dy),
       damp(rig.target.z, goal.target[2] + dz),
     );
-    rig.fov = damp(rig.fov, goal.fov);
+    const arrival = station === 4 ? 1 : station === 3 ? MathUtils.smoothstep(travel, 0.56, 1) : 0;
+    // Fit the fixed-width branches even on narrow tablets.
+    const fit = (2 * Math.atan((phone ? 1.03 : 3.32) / ((6.12 * size.width) / size.height)) * 180) / Math.PI;
+    rig.fov = damp(rig.fov, MathUtils.lerp(goal.fov, Math.max(goal.fov, fit), arrival));
 
     // Parallax: a mouse inside the window on a wide screen turns the camera a little about its target.
     const parallax = !phone && pointerState.inside && pointerState.type === 'mouse';
@@ -128,6 +134,15 @@ export function StopCamera({ selected }: { selected: number | null }) {
       cam.fov = rig.fov;
       cam.updateProjectionMatrix();
     }
+    // Off-axis framing leaves the camera looking down the last connection.
+    // On portrait screens scroll the shot away with the reading column.
+    rig.framing = damp(rig.framing, arrival);
+    if (rig.framing > 0.0001) {
+      const top = phone && !inspection ? Math.min(0, contact?.getBoundingClientRect().top ?? 0) : 0;
+      const x = phone || inspection ? 0 : -0.18 * size.width;
+      const y = phone ? (inspection ? 0.07 : 0.245) * size.height - top : 0;
+      cam.setViewOffset(size.width, size.height, x * rig.framing, y * rig.framing, size.width, size.height);
+    } else if (cam.view?.enabled) cam.clearViewOffset();
   });
   return null;
 }

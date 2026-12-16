@@ -1,6 +1,7 @@
 import { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Sprite, MathUtils, CanvasTexture, Group, PlaneGeometry, Quaternion, Vector3 } from 'three';
+import { scrollState } from '../../camera/scrollState';
 import { stopPosition } from '../stop';
 import { bend, elevation, surface, radius, run, descent } from './path';
 
@@ -81,6 +82,7 @@ const fragmentShader = `
  }
 `;
 export function Landscape() {
+  const terrain = useRef<Group>(null);
   const ball = useRef<Group>(null);
   const samples = useMemo(() => track(), []);
   const material = useRef<import('three').ShaderMaterial>(null);
@@ -97,6 +99,10 @@ export function Landscape() {
     return g;
   }, []);
   useFrame(() => {
+    if (terrain.current) {
+      terrain.current.visible = scrollState.station < 3 || (scrollState.station === 3 && scrollState.travel < 0.46);
+      if (!terrain.current.visible) return;
+    }
     if (!ball.current || !material.current) return;
     material.current.uniforms.progress!.value = descent.progress;
     material.current.uniforms.checkpoints!.value = Math.max(1, descent.count - 1);
@@ -116,7 +122,7 @@ export function Landscape() {
     }
   });
   return (
-    <group position={stopPosition('loss')}>
+    <group ref={terrain} position={stopPosition('loss')}>
       <mesh geometry={geometry}>
         <shaderMaterial
           ref={material}
