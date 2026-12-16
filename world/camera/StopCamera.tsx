@@ -77,7 +77,9 @@ export function StopCamera({ selected }: { selected: number | null }) {
       rig.fov = goal.fov;
       rig.framing = station === 4 ? 1 : 0;
     }
-    const damp = (from: number, to: number): number => MathUtils.damp(from, to, LAMBDA, delta);
+    // Track the closer foreground strands without letting the gaze lag behind the turn.
+    const rate = station === 0 && !inspection ? 6.5 : LAMBDA;
+    const damp = (from: number, to: number): number => MathUtils.damp(from, to, rate, delta);
     rig.position.set(
       damp(rig.position.x, goal.position[0] + dx),
       damp(rig.position.y, goal.position[1] + dy),

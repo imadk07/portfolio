@@ -1,6 +1,14 @@
 # One network, five views
 
-16 December 2026 · Phase 2 implemented for review. Later camera work remains proposed.
+16 December 2026 · Phase 3 is ready for local review.
+
+## Phase 3 · Hero to About
+
+The resting portrait stays clear until you scroll or choose Explore. A pulse leads the camera between the existing input layers. Nearby wires fade as they pass the lens, then the signal continues towards the four About objects. The new scroll distance applies only while the 3D world is active.
+
+[Desktop recording](previews/flight-desktop.webp) · [Phone recording](previews/flight-phone.webp)
+
+Local Chromium on Apple M3 Metal, three 5.4-second scrolls per viewport (forward, reverse, forward). Both averaged 60 animation frames per second on each pass. The slowest 95th percentile frame intervals were 19 ms at 1280 × 800 and 20 ms at 390 × 844. Canvas widths at each arrival were 1280/1024/1024 and 312/312/312 respectively. Adaptive quality was enabled. Phone measurements use touch emulation at DPR 1. Physical phone performance remains unverified. Both layouts exposed all four About controls and landed within one pixel of each anchor.
 
 ## Baseline
 

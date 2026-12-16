@@ -9,11 +9,11 @@ export type Window = readonly [from: number, to: number];
 export const THRESHOLDS = {
   input: {
     /** Travel 0: the later stops (backdrop, models, markers) show from here, once the portrait has turned away. */
-    journeyShowsAfter: 0.51,
+    journeyShowsAfter: 0.615,
     /** Travel 0: the glow card behind the portrait ring hides from here. */
-    glowCardHidesAfter: 0.58,
+    glowCardHidesAfter: 0.42,
     /** Travel 0: the portrait ring hides from here; it is behind the camera after the first bank. */
-    ringHidesAfter: 0.63,
+    ringHidesAfter: 0.48,
     /** Travel 3: the fan from the last network layer to the output fades in over this window. */
     fanFadesIn: [0.28, 0.76] as Window,
     /** Travel 3: the input network dims over this window as the camera comes back to it. */
@@ -23,7 +23,7 @@ export const THRESHOLDS = {
   },
   embedding: {
     /** Travel 0: the artefacts fly from their stop into the reading space over this window. */
-    arrive: { desktop: [0.42, 0.68] as Window, phone: [0.68, 1] as Window },
+    arrive: { desktop: [0.68, 0.96] as Window, phone: [0.71, 1] as Window },
     /** Travel 1: and fly back to their stop over this window. */
     leave: { desktop: [0.33, 0.6] as Window, phone: [0, 0.32] as Window },
     /** The tap targets show once the fly-in is more complete than this (0 to 1). */

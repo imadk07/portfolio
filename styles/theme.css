@@ -111,6 +111,26 @@ html[data-world='on'] [data-travel] {
   }
 }
 
+/* Keep the turn through the input layers free of both reading columns. */
+html[data-world='on'] [data-travel='0'] {
+  height: clamp(105svh, 115vw, 135svh);
+}
+
+/* Feather only the empty padding. Keep fixed About tap targets out of a mask. */
+html[data-world='on'] #hero {
+  mask-image: linear-gradient(black calc(100% - var(--section-pad)), transparent);
+}
+@media (min-width: 768px) {
+  html[data-world='on'] #about::before {
+    content: '';
+    position: absolute;
+    inset: -12svh 0 100%;
+    background: inherit;
+    mask-image: linear-gradient(transparent, black);
+    pointer-events: none;
+  }
+}
+
 /* While the world is on, each stop's section is at least one full screen tall, so the travels either side of a
    short section (About, Contact) never overlap and the last travel can finish at the bottom of the page. lvh is
    the largest viewport height, never below the height ScrollTrigger measures. */

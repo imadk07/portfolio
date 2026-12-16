@@ -9,7 +9,9 @@ export function signalAt(station: number, travel: number, descent: number) {
   const eased = MathUtils.smoothstep(travel, 0, 1);
   if (station === 2) return 2 + descent + (1 - descent) * eased + eased;
   if (station === 1) return 1 + eased * (1 + descent);
-  return station < 2 ? eased : station === 3 ? 4 + eased : 5;
+  // The input shader carries the pulse up to the first shared neuron.
+  if (station === 0) return MathUtils.smoothstep(travel, 0.55, 1);
+  return station === 3 ? 4 + eased : 5;
 }
 
 export function routes() {

@@ -68,7 +68,7 @@ export const GlowCard = forwardRef<Mesh, { size?: number }>(function GlowCard({ 
   return (
     <mesh ref={ref} renderOrder={-1}>
       <planeGeometry args={[size, size]} />
-      <meshBasicMaterial map={texture} toneMapped={false} depthWrite={false} />
+      <meshBasicMaterial transparent map={texture} toneMapped={false} depthWrite={false} />
     </mesh>
   );
 });
