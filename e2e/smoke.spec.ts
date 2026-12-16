@@ -151,3 +151,28 @@ test('the former landscape link reaches the shared projects section', async ({ p
   await expect(page).toHaveURL(/#projects$/, { timeout: 45000 });
   await expect(page.locator('#projects')).toBeInViewport();
 });
+
+test('Stack links the 3D logos to keyboard and touch controls', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('/#stack');
+  const logos = page.locator('[data-mark]:visible');
+  await expect(logos).toHaveCount(24, { timeout: 45000 });
+  await expect(page.locator('.orbit-label').first()).toBeInViewport();
+  await page.locator('.stack-items button').first().press('Enter');
+  await expect(page.locator('.stack-items button').first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.stack-note')).toHaveCount(0);
+  await page.locator('.stack-items button').first().press('Escape');
+  await expect(page.locator('.stack-items [aria-pressed=true]')).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() =>
+    window.scrollTo(0, document.querySelector('#stack')!.getBoundingClientRect().top + scrollY),
+  );
+  await expect(logos).toHaveCount(6);
+  await page.locator('.stack-pager button').last().click();
+  await expect(logos).toHaveCount(1);
+  const torch = page.locator('[data-mark=pytorch]');
+  const box = await torch.boundingBox();
+  if (!box) throw Error('Missing PyTorch logo');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator('.stack-items button[aria-pressed=true]')).toHaveText('PyTorch');
+});

@@ -122,6 +122,10 @@ export function attachWorldScroll(win: Window = window): () => void {
   // Crossing the breakpoint changes the spacer heights (styles/theme.css), so measure again straight away.
   const breakpoint = win.matchMedia(`(min-width: ${PHONE_WIDTH}px)`);
   const refresh = (): void => ScrollTrigger.refresh();
+  // Expanded tool lists can change the contact section's scroll offset.
+  const stack = win.document.getElementById('stack');
+  const observer = new ResizeObserver(refresh);
+  if (stack) observer.observe(stack);
   breakpoint.addEventListener('change', refresh);
   ScrollTrigger.addEventListener('refresh', write);
   win.addEventListener('focusin', onFocus);
@@ -138,6 +142,7 @@ export function attachWorldScroll(win: Window = window): () => void {
   write();
 
   return () => {
+    observer.disconnect();
     breakpoint.removeEventListener('change', refresh);
     ScrollTrigger.removeEventListener('refresh', write);
     win.removeEventListener('focusin', onFocus);

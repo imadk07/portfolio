@@ -60,11 +60,9 @@ Short guides for the common changes. Each one lists the real files and commands.
 ## 4. Add or remove a tool in the stack
 
 1. Open `content/stack.ts`. It is a list of groups, each with a `group` name and a list of `items`.
-2. To add a tool, add its name to a group's `items`. To add a group, copy one of the objects. The Stack section lists every item. The planned D30 constellation uses a labelled fallback until a custom logo exists.
-3. To remove a tool, delete its line. If a project still uses it in `tags`, the build stops and names that file and tag; remove the tag from the project first.
-4. A project can only tag tools that are in this list, so add a new tool here before using it in a project.
-
-When the Phase 6 Stack prototype lands, add dedicated logos through committed Blender scripts. Match the mesh to the existing tool name. Check recognition at phone size, keyboard and tap selection, the grouped list and the compressed model budget. Project links come from MDX tags.
+2. Add the name to the group's `items` and add a `tools` entry with the Blender pivot name. Keep project tags in sync when removing an item.
+3. Update the matching group and layout coordinates in `scripts/blender/world/stack.py`. Supply a vector outline under `stack-marks` or build a symbol in `concept`. If adding another orbit, extend the paths and particle allocation in `world/stops/tools/Constellation.tsx` too.
+4. Run the Stack export and compression commands in [the Stack notes](previews/stack.md). Verify the model budget with `npm run check:models`. Check keyboard selection, phone tap targets, the reduced-motion list and the desktop view.
 
 ## 5. Change colours or fonts
 

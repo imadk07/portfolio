@@ -86,7 +86,7 @@ def mark(name,parent,mat):
     d.bevel_resolution=1
     bind(obj,mat,parent)
     # A diagonal studio reflection, can be approximated with a vertex ramp for future web shading.
-    if sys.argv[-1]!='budget':
+    if sys.argv[-1] not in ('budget','export'):
         m=mat.copy()
         obj.data.materials[0]=m
         nt=m.node_tree
@@ -279,7 +279,7 @@ for k,(title,pos,names) in enumerate(groups):
             coords.append((dx*t+.42*sin(t*T/2),1+dy*t,dz*t-.48*sin(t*T/2)))
         links.append(stroke(coords,wire,root,.012))
 bpy.context.view_layer.update()
-if sys.argv[-1]=='budget':
+if sys.argv[-1] in ('budget','export'):
     # Geometry feasibility study only. Batch by cluster and omit separate chrome backs.
     selected=[o for o in parts if o not in rims and not (o.type=='MESH' and o.name.startswith('Icosphere') and o.dimensions.x<.12)]
     for o in selected:
@@ -287,6 +287,27 @@ if sys.argv[-1]=='budget':
             o.data.bevel_depth=0
             o.data.resolution_u=2
             o.data.extrude=.094
+    if sys.argv[-1]=='export':
+        # Retain one pivot per tool. The browser draws the moving particles.
+        export=[]
+        for k,root in enumerate(roots):
+            root.name='Orbit_'+str(k)
+            export.append(root)
+            hubs=[o for o in root.children if o.type=='EMPTY']
+            for pivot in [root,*hubs]:
+                batch=[o for o in pivot.children if o in selected and o not in links]
+                bpy.ops.object.select_all(action='DESELECT')
+                for o in batch:o.select_set(True)
+                bpy.context.view_layer.objects.active=batch[0]
+                bpy.ops.object.convert(target='MESH')
+                if len(batch)>1:bpy.ops.object.join()
+                obj=bpy.context.object
+                obj.name='Frame_'+str(k) if pivot==root else 'Body_'+pivot.name
+                export.append(obj)
+                if pivot!=root:export.append(pivot)
+        studio.BUILD=studio.BUILD/'stack-v2'
+        studio.export_glb('tools',export)
+        sys.exit(0)
     batches=[]
     for root in roots:
         bpy.ops.object.select_all(action='DESELECT')

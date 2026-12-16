@@ -1,8 +1,26 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Group, PlaneGeometry, Quaternion, Vector3 } from 'three';
+import { Sprite, MathUtils, CanvasTexture, Group, PlaneGeometry, Quaternion, Vector3 } from 'three';
 import { stopPosition } from '../stop';
 import { bend, elevation, surface, radius, run, descent } from './path';
+
+// Geass emblem by Koveras. See /credits.txt for source and CC BY-SA 3.0 license.
+function makeEmblem() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 176;
+  const context = canvas.getContext('2d')!;
+  context.scale(256 / 222, 176 / 150);
+  context.fillStyle = '#ffffff';
+  context.fill(
+    new Path2D(
+      'M 111,147 C 122,124 131,124 139,120 C 164,110 165,93 161,73 C 158,47 197,25 218,1 L 143,36 C 129,44 132,50 134,60 C 140,79 136,87 129,94 C 123,98 110,107 92,94 C 86,88 83,76 87,60 C 89,49 92,43 79,36 L 4,1 C 28,25 64,50 60,73 C 60,93 53,105 82,120 C 92,125 100,123 110,147 z ',
+    ),
+  );
+  const mask = new CanvasTexture(canvas);
+  mask.flipY = true;
+  return mask;
+}
 
 // Sample arc length and orientation once so reversing the scroll retraces the same roll.
 function track() {
@@ -34,6 +52,7 @@ const fragmentShader = `
  varying vec3 p;
  varying vec3 n;
  uniform float progress, checkpoints;
+
  float stripe(float v){return 1.-smoothstep(0.,max(fwidth(v)*1.15,.001),abs(fract(v+.5)-.5));}
  void main(){
  float x=p.x;
@@ -44,7 +63,10 @@ const fragmentShader = `
  vec3 c=mix(vec3(.009,.008,.036),vec3(.095,.105,.31),light*light);
  c+=vec3(.13,.18,.45)*stripe(p.y*6.)*.7;
  c+=vec3(.025,.038,.085)*(stripe(p.x*2.)+stripe(p.z*2.));
- float nearMark=length(vec2((t*checkpoints-clamp(round(t*checkpoints),0.,checkpoints))*8./checkpoints,lateral));
+ float waypoint=clamp(round(t*checkpoints),0.,checkpoints)/checkpoints;
+ float dx=(t-waypoint)*8.;
+ float dz=p.z-.88*sin((waypoint-.5)*8.*.95);
+ float nearMark=length(vec2(dx,dz));
  float trail=1.-smoothstep(progress-.015,progress+.015,t);
  vec3 ink=mix(vec3(.35,.6,1.),vec3(1.,.06,.22),trail);
  float a=max(.01,fwidth(d));
@@ -53,8 +75,8 @@ const fragmentShader = `
  c+=ink*1.6*(1.-smoothstep(.014,.014+a,abs(nearMark-.49)));
  }
  c*=1.-.86*exp(-pow(length(vec2(x-(progress-.5)*8.,lateral))/.38,2.));
- c*=1.-smoothstep(5.,8.,length(p.xz*vec2(.85,1.1)));
- gl_FragColor=vec4(c,1.);
+ float fade=1.-smoothstep(5.35,8.,length(p.xz*vec2(.9,1.1)));
+ gl_FragColor=vec4(c,fade);
  #include <colorspace_fragment>
  }
 `;
@@ -62,6 +84,9 @@ export function Landscape() {
   const ball = useRef<Group>(null);
   const samples = useMemo(() => track(), []);
   const material = useRef<import('three').ShaderMaterial>(null);
+  const mask = useMemo(() => makeEmblem(), []);
+  useEffect(() => () => mask.dispose(), [mask]);
+  const sigil = useRef<Sprite>(null);
   const uniforms = useMemo(() => ({ progress: { value: 0 }, checkpoints: { value: 2 } }), []);
   const geometry = useMemo(() => {
     const g = new PlaneGeometry(18, 16, 112, 88);
@@ -81,17 +106,36 @@ export function Landscape() {
       b = samples[i + 1]!;
     ball.current.position.lerpVectors(a.pos, b.pos, k - i);
     ball.current.quaternion.slerpQuaternions(a.q, b.q, k - i);
+    // The emblem faces the viewer at the front of a stop, independent of the ball's roll.
+    if (sigil.current) {
+      const step = descent.progress * Math.max(1, descent.count - 1);
+      const arrival = 1 - MathUtils.smoothstep(Math.abs(step - Math.round(step)), 0.035, 0.23);
+      sigil.current.visible = arrival > 0;
+      sigil.current.position.copy(ball.current.position);
+      sigil.current.material.opacity = 0.9 * arrival;
+    }
   });
   return (
     <group position={stopPosition('loss')}>
       <mesh geometry={geometry}>
         <shaderMaterial
           ref={material}
+          transparent
           uniforms={uniforms}
           vertexShader={vertexShader}
           fragmentShader={fragmentShader}
         />
       </mesh>
+      <sprite ref={sigil} renderOrder={4} center={[0.5, 2.46]} scale={[0.47, 0.318, 1]}>
+        <spriteMaterial
+          map={mask}
+          color="#ff466f"
+          transparent
+          depthWrite={false}
+          depthTest={false}
+          toneMapped={false}
+        />
+      </sprite>
       <group ref={ball}>
         <mesh>
           <sphereGeometry args={[radius, 40, 24]} />

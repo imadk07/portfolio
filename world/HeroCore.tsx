@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MeshTransmissionMaterial, useGLTF, useTexture } from '@react-three/drei';
-import { SRGBColorSpace, Mesh, type Group } from 'three';
+import { SRGBColorSpace, Mesh, Frustum, Matrix4, Material, type Group } from 'three';
 import { createChromeMaterial, glassPreset, trackTransmission } from './materials';
 import { PHONE_WIDTH, phone } from './quality';
 import { driftOffset } from './lighting';
@@ -89,6 +89,9 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
   const level = useQualityLevel();
   const group = useRef<Group>(null);
   const ring = useRef<Group>(null);
+  const shell = useRef<Mesh>(null);
+  const frustum = useMemo(() => new Frustum(), []);
+  const clip = useMemo(() => new Matrix4(), []);
   const card = useRef<Mesh>(null);
   // The phone ring is small, so give its glow a little more reach around it.
   const narrow = useThree((s) => s.size.width < PHONE_WIDTH);
@@ -107,10 +110,18 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
   const chrome = useMemo(() => createChromeMaterial(level), [level]);
   useEffect(() => () => chrome.dispose(), [chrome]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     const g = group.current;
     const r = ring.current;
     if (!g || !r) return;
+    // Drei renders the transmission buffer even for culled meshes unless
+    // the material itself is hidden. Reuse the frustum across frames.
+    const mesh = shell.current;
+    if (mesh && mesh.material instanceof Material) {
+      mesh.updateWorldMatrix(true, false);
+      frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      mesh.material.visible = frustum.intersectsObject(mesh);
+    }
     const { x, y, z, scale } = place;
     const t = clock.elapsedTime;
     g.position.set(x, y + driftOffset(t, 10, 0.015 * scale), z);
@@ -139,7 +150,13 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
           <meshBasicMaterial map={portrait} toneMapped={false} />
         </mesh>
         {/* Meshopt quantisation stores a scale and offset on each node, so keep the node transforms. */}
-        <mesh geometry={glass.geometry} position={glass.position} quaternion={glass.quaternion} scale={glass.scale}>
+        <mesh
+          ref={shell}
+          geometry={glass.geometry}
+          position={glass.position}
+          quaternion={glass.quaternion}
+          scale={glass.scale}
+        >
           <Glass />
         </mesh>
         <mesh

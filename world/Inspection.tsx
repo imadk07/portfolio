@@ -38,20 +38,11 @@ export function Inspection({ selected, select }: Props) {
       ref={button}
       type="button"
       aria-pressed={selected !== null}
-      className="inspect-stop fixed z-[51] top-2 left-[43%] md:top-auto -translate-x-1/2 md:bottom-6 md:left-auto md:right-8 md:translate-x-0 rounded-full border border-line bg-bg/95 px-4 min-h-11 text-small text-text whitespace-nowrap cursor-pointer hover:border-signal"
+      className="inspect-stop fixed z-[51] top-2 left-[43%] md:top-auto -translate-x-1/2 md:bottom-6 md:left-auto md:right-8 md:translate-x-0 px-2 min-h-11 text-small text-text whitespace-nowrap cursor-pointer hover:text-link"
       onClick={() => select(selected === null ? index : null)}
     >
       {selected === null ? content.ui.inspect : content.ui.close}
-      <span
-        className={
-          selected === null
-            ? 'max-md:sr-only'
-            : 'max-md:fixed max-md:top-16 max-md:left-1/2 max-md:-translate-x-1/2 max-md:bg-bg/90'
-        }
-      >
-        <span className="max-md:hidden"> · </span>
-        {content.stops[STOPS[selected ?? index]!.id]}
-      </span>
+      <span className="sr-only"> {content.stops[STOPS[selected ?? index]!.id]}</span>
     </button>
   );
 }

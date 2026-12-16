@@ -1,10 +1,10 @@
-// Mounts the grey placeholder for each stop that has one (Output has none: its camera frames the whole loop).
+// The three intermediate scenes share the journey camera.
 
 import { Suspense } from 'react';
 import { Clusters } from './embedding/Clusters';
 
 import { Landscape } from './loss/Landscape';
-import { ToolsPlaceholder } from './tools/Placeholder';
+import { Constellation } from './tools/Constellation';
 
 export function Placeholders() {
   return (
@@ -14,7 +14,7 @@ export function Placeholders() {
       </Suspense>
 
       <Landscape />
-      <ToolsPlaceholder />
+      <Constellation />
     </>
   );
 }
