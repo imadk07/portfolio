@@ -14,6 +14,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   // The hero name is set in Newsreader, so fetch it before the stylesheet asks for it.
   preload('/fonts/newsreader-opsz-400-subset.woff2', { as: 'font', type: 'font/woff2', crossOrigin: '' });
+  // The role and navigation use Instrument Sans on the first screen.
+  preload('/fonts/instrument-sans-latin-wght-normal.woff2', { as: 'font', type: 'font/woff2', crossOrigin: '' });
   return (
     <html lang="en">
       <body>{children}</body>
