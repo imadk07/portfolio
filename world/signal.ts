@@ -1,3 +1,5 @@
+// The signal's route through the journey: four curves along the data stream, joined by the loss descent, and where
+// along them the signal front is for a scroll position.
 import { CatmullRomCurve3, Vector3, MathUtils } from 'three';
 import { STOPS, STREAM } from './stations';
 import { bend, elevation, run } from './stops/loss/path';

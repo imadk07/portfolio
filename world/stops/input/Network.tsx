@@ -1,6 +1,7 @@
-import { Connections } from '../../connections/Connections';
-// Apply one light front to all four material batches, preserving the GLB transforms.
+// The Input stop (Hero): the input network model, lit by a wave front and the pointer, with the signal connections
+// and the fan to the Output stop. One light front drives all four material batches, preserving the GLB transforms.
 import { useEffect, useMemo, useRef } from 'react';
+import { Connections } from '../../connections/Connections';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import {

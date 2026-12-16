@@ -1,4 +1,5 @@
-// The About section: the short bio from content/profile.ts and the disciplines from content/disciplines.json.
+// The About section: the introduction and the four topics from content/profile.ts (Experience also lists the
+// disciplines from content/disciplines.json), plus the hidden tap targets the 3D artefacts place over themselves.
 import { content } from '@/content/profile';
 import skills from '@/content/disciplines.json';
 import { SectionShell, textSideOf } from './SectionShell';

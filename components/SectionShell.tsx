@@ -1,6 +1,6 @@
-import { StopStill } from './StopStill';
 // The shared wrapper for each page section: spacing, width, the heading, and which side its text column sits on.
 import type { ReactNode } from 'react';
+import { StopStill } from './StopStill';
 import { STOPS } from '@/world/stations';
 
 type SectionShellProps = {

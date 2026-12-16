@@ -1,4 +1,6 @@
 'use client';
+// The Stack section: the tools as plain text, plus the controls (group pager, tool buttons, and the hidden logo
+// buttons and orbit captions the 3D constellation places over itself) that select a group or a tool.
 import { useState } from 'react';
 import { content } from '@/content/profile';
 import { stack, tools, stackLabels, type StackItem } from '@/content/stack';

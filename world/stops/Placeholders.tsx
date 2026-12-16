@@ -1,5 +1,4 @@
-// The journey scenes share the journey camera.
-
+// The 3D for the stops after the Input stop (About, Projects, Stack, Contact), all seen through the journey camera.
 import { Output } from './output/Output';
 import { Suspense } from 'react';
 import { Clusters } from './embedding/Clusters';
