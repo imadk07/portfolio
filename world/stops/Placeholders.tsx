@@ -5,6 +5,7 @@ import { Clusters } from './embedding/Clusters';
 import { SceneBoundary } from '../SceneBoundary';
 
 import { Landscape } from './loss/Landscape';
+import { RingTargets } from './loss/RingTargets';
 import { Constellation } from './tools/Constellation';
 
 export function Placeholders() {
@@ -18,6 +19,7 @@ export function Placeholders() {
       </SceneBoundary>
 
       <Landscape />
+      <RingTargets />
       <Constellation />
       <Output />
     </>

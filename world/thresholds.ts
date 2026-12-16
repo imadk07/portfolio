@@ -38,6 +38,8 @@ export const THRESHOLDS = {
     followUntil: 0.55,
     /** Travel 3: the landscape hides from here. */
     terrainHidesAfter: 0.46,
+    /** The ring hit areas (world/stops/loss/RingTargets.tsx) show while the camera follows the descent more than this. */
+    ringsShowAbove: 0.99,
   },
   tools: {
     /** Travel 2: the constellation shows from here. */

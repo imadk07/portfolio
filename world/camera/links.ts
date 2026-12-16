@@ -14,8 +14,10 @@ export function attachStopLinks(win: Window = window): () => void {
     event.preventDefault();
     jumpTo(index);
   };
-  // Back, Forward and a typed fragment: the history entry already exists, so only move.
-  const onHash = (): void => {
+  // Back, Forward and a typed fragment: the history entry already exists, so only move. A move onto or off a project
+  // panel's entry (world/ProjectPanel.tsx) changes the path too: that is the panel opening or closing, not a stop link.
+  const onHash = (event: HashChangeEvent): void => {
+    if (new URL(event.oldURL).pathname !== new URL(event.newURL).pathname) return;
     const index = stopForHash(win.location.hash);
     if (index >= 0) jumpTo(index, false);
   };

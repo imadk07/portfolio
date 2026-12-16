@@ -31,7 +31,7 @@ ${PATH_GLSL}
  float a=max(.01,fwidth(d));
  if(abs(x)<4.58){
  c+=ink*(.34*exp(-d*7.)+1.6*(1.-smoothstep(.016,.016+a,d))*(1.-smoothstep(4.,4.18,abs(x))));
- c+=ink*1.6*(1.-smoothstep(.014,.014+a,abs(nearMark-.49)));
+ c+=ink*1.6*(1.-smoothstep(.014,.014+a,abs(nearMark-RING)));
  }
  c*=1.-.86*exp(-pow(length(vec2(x-(progress-.5)*RUN,lateral))/.38,2.));
  float fade=1.-smoothstep(5.35,8.,length(p.xz*vec2(.9,1.1)));
