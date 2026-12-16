@@ -5,7 +5,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import type { Group } from 'three';
 import { QUALITY_PRESETS } from './quality';
 import { DRIFT_PERIODS, LIGHTFORMERS, driftOffset } from './lighting';
-import { useClosingShot, useQualityLevel } from './useQuality';
+import { useJourneyLighting, useQualityLevel } from './useQuality';
 
 const [SLOW = 12, MID = 10, FAST = 8] = [...DRIFT_PERIODS].sort((a, b) => b - a);
 
@@ -17,7 +17,7 @@ const [SLOW = 12, MID = 10, FAST = 8] = [...DRIFT_PERIODS].sort((a, b) => b - a)
  */
 export function Studio() {
   const level = useQualityLevel();
-  const baked = useClosingShot();
+  const baked = useJourneyLighting();
   const frames = baked ? 1 : QUALITY_PRESETS[level].envFrames;
   const drift = frames === Infinity;
   const strips = useRef<Group>(null);

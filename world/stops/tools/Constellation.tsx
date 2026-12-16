@@ -1,3 +1,4 @@
+import { Branches } from '../../Connections';
 import { useMemo, useEffect, useRef, useState, Suspense } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -231,12 +232,16 @@ function Model() {
     animate(state, root, camera, size, clock.elapsedTime, delta, showing);
   });
   return (
-    <group ref={ref}>
-      <primitive object={state.scene} dispose={null} />
-      <points geometry={state.geometry} frustumCulled={false}>
-        <pointsMaterial vertexColors size={2.6} sizeAttenuation={false} depthWrite={false} toneMapped={false} />
-      </points>
-    </group>
+    <>
+      {' '}
+      <group ref={ref}>
+        <primitive object={state.scene} dispose={null} />
+        <points geometry={state.geometry} frustumCulled={false}>
+          <pointsMaterial vertexColors size={2.6} sizeAttenuation={false} depthWrite={false} toneMapped={false} />
+        </points>
+      </group>
+      <Branches root={ref} stop={3} orbits={state.groups} />
+    </>
   );
 }
 

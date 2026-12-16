@@ -7,7 +7,7 @@ import { createChromeMaterial, glassPreset, trackTransmission } from './material
 import { PHONE_WIDTH, phone } from './quality';
 import { driftOffset } from './lighting';
 import { useQualityLevel } from './useQuality';
-import { scrollState } from './camera/scrollState';
+import { scrollState, pastHero } from './camera/scrollState';
 import { GlowCard } from './GlowCard';
 import type { Vec3 } from './stations';
 
@@ -120,7 +120,7 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
     if (mesh && mesh.material instanceof Material) {
       mesh.updateWorldMatrix(true, false);
       frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      const returning = scrollState.station >= 3;
+      const returning = pastHero();
       r.visible = !returning;
       mesh.material.visible = !returning && frustum.intersectsObject(mesh);
     }

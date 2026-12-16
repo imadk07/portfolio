@@ -1,6 +1,6 @@
 // React hooks that read the current quality level from the quality store.
 import { useFrame } from '@react-three/fiber';
-import { scrollState } from './camera/scrollState';
+import { pastHero } from './camera/scrollState';
 import { useState, useSyncExternalStore } from 'react';
 import { quality, type QualityLevel } from './quality';
 
@@ -16,16 +16,13 @@ export function useQualityLevel(): QualityLevel {
   return useSyncExternalStore(subscribe, read, read);
 }
 
-// The return shot uses native MSAA and AgX. Leave adaptive pixel density
-// independent so that skipping bloom never forces a lower resolution.
-function closingShot() {
-  return scrollState.station === 4 || (scrollState.station === 3 && scrollState.travel > 0.4);
-}
-export function useClosingShot() {
-  const [closing, setClosing] = useState(closingShot);
+// Use native MSAA and AgX after leaving the Hero. Resolution is still
+// chosen independently by the adaptive quality monitor.
+export function useJourneyLighting() {
+  const [active, setActive] = useState(pastHero);
   useFrame(() => {
-    const next = closingShot();
-    if (next !== closing) setClosing(next);
+    const next = pastHero();
+    if (next !== active) setActive(next);
   });
-  return closing;
+  return active;
 }

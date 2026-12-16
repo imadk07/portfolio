@@ -31,7 +31,7 @@ function Journey({ markers, select }: { markers: boolean; select: (index: number
   const group = useRef<Group>(null);
   const [visible, setVisible] = useState(false);
   useFrame(() => {
-    const show = scrollState.station > 0 || scrollState.travel > 0.56;
+    const show = scrollState.station > 0 || scrollState.travel > 0.51;
     if (group.current) group.current.visible = show;
     if (show !== visible) setVisible(show);
   });

@@ -1,29 +1,17 @@
-// The void around the stops: the data stream line, the plot grid on the floor and the distance fog.
+// The void around the stops: the plot grid on the floor and the distance fog.
 import { useFrame } from '@react-three/fiber';
 import { scrollState } from './camera/scrollState';
 import { useMemo, useRef } from 'react';
-import {
-  MathUtils,
-  BufferGeometry,
-  CatmullRomCurve3,
-  Float32BufferAttribute,
-  Line,
-  LineBasicMaterial,
-  Vector3,
-} from 'three';
+import { MathUtils, BufferGeometry, Float32BufferAttribute, LineBasicMaterial } from 'three';
 import { canvasBackground } from './background';
 import { STREAM_COLOUR } from './palette';
 import { QUALITY_PRESETS } from './quality';
-import { STREAM } from './stations';
-import { useClosingShot, useQualityLevel } from './useQuality';
 
-/** Line samples along the stream curve. */
-const STREAM_SAMPLES = 240;
-const STREAM_OPACITY = 0.6;
+import { useJourneyLighting, useQualityLevel } from './useQuality';
+
 /** Plot grid: side length and height in metres, the minor cell, the major cell, and their opacities. */
-const GRID = { size: 48, y: -5, minor: 1, major: 4, minorOpacity: 0.06, majorOpacity: 0.12 } as const;
-/** Fog from this near distance (full clarity) to this far one (fully faded), in metres. The Output view sees the
- *  loop from 35 to 65 m away, so the fog starts past the stop cameras (13 to 25 m) and ends inside the camera's far 120. */
+const GRID = { size: 48, y: -5, minor: 1, major: 4, minorOpacity: 0.024, majorOpacity: 0.055 } as const;
+/** Leave the active layers clear and fade distant geometry. */
 const FOG = { near: 30, far: 110 } as const;
 
 /** Grid lines (as segment pairs) every `step` metres, skipping multiples of `skip` when it is set. */
@@ -51,20 +39,15 @@ export function Backdrop({ fog = true }: { fog?: boolean }) {
       }
     }
   });
-  const closing = useClosingShot();
-  const post = QUALITY_PRESETS[useQualityLevel()].post && !closing;
-  const stream = useMemo(() => {
-    const curve = new CatmullRomCurve3(STREAM.map((p) => new Vector3(...p)));
-    const material = new LineBasicMaterial({ color: STREAM_COLOUR, transparent: true, opacity: STREAM_OPACITY });
-    return new Line(new BufferGeometry().setFromPoints(curve.getPoints(STREAM_SAMPLES)), material);
-  }, []);
+  const journey = useJourneyLighting();
+  const post = QUALITY_PRESETS[useQualityLevel()].post && !journey;
   const minor = useMemo(() => gridGeometry(GRID.minor, GRID.major), []);
   const major = useMemo(() => gridGeometry(GRID.major), []);
   return (
     <>
       {/* The fog fades to the same pre-compensated colour as the clear colour, so distant shapes vanish into it. */}
       {fog && <fog attach="fog" args={[canvasBackground(post), FOG.near, FOG.far]} />}
-      <primitive object={stream} />
+
       <lineSegments geometry={minor} position-y={GRID.y}>
         <lineBasicMaterial
           color={STREAM_COLOUR}

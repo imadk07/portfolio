@@ -125,19 +125,23 @@ export const TRAVELS: readonly Travel[] = [
   }, // Follow the return strand around the input layers.
 ];
 
-// Control points of the data stream, in flow order; it ends in the ring.
+// Start at the left input neuron in scripts/blender/world/network.py.
+// Each stop is a shared point. Projects supplies its own on-surface segment.
 export const STREAM: readonly Vec3[] = [
-  [0, 1, 6],
-  [-8, 1.5, 6],
-  [-13, 2, 4],
+  [-2.2, 4.45, 5.5],
+  [-5.4, 4.1, 5.1],
+  [-8.4, 2.2, 3.1],
+  STOPS[1]!.position,
   [-13, 3.5, -3],
-  [-10, 5, -10],
-  [-3, 2, -13],
-  [4, -4.8, -13],
-  [11, 0, -9],
-  [14, 3, -2],
-  [9, 2, 8],
-  [3, 1, 15.7],
+  [-10, 4, -9],
+  [-5, 1, -13],
+  [10.4, -1.5, -11.5],
+  [13, 1, -8],
+  STOPS[3]!.position,
+  [11, 2.6, 4],
+  [8, 1.5, 9],
+  [4, 1.2, 12],
+  STOPS[4]!.position,
 ];
 
 export function keyframe(stop: Stop, phone: boolean): Keyframe {

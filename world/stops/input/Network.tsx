@@ -1,3 +1,4 @@
+import { Connections } from '../../Connections';
 // Apply one light front to all four material batches, preserving the GLB transforms.
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
@@ -97,6 +98,7 @@ export function Network() {
   });
   return (
     <>
+      <Connections />
       <primitive object={state.model} position={origin} dispose={null} />
       <lineSegments geometry={wires}>
         <lineBasicMaterial ref={fan} transparent color="#96baff" depthWrite={false} />

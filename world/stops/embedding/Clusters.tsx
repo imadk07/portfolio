@@ -1,3 +1,4 @@
+import { Branches } from '../../Connections';
 // Keep four selectable Blender meshes in one scene. Native details also work without WebGL.
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
@@ -147,13 +148,17 @@ export function Clusters() {
     }
   });
   return (
-    <group ref={group}>
-      {entries.map(({ mesh, model }) => (
-        <group key={mesh.name} position={mesh.position}>
-          <primitive object={model} dispose={null} />
-        </group>
-      ))}
-    </group>
+    <>
+      {' '}
+      <group ref={group}>
+        {entries.map(({ mesh, model }) => (
+          <group key={mesh.name} position={mesh.position}>
+            <primitive object={model} dispose={null} />
+          </group>
+        ))}
+      </group>
+      <Branches root={group} stop={1} />
+    </>
   );
 }
 

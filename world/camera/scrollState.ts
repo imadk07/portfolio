@@ -27,3 +27,8 @@ export function writeScroll(next: { page?: number; station?: number; travel?: nu
     scrollState.travel = scrollState.station === LAST_STATION ? 0 : clamp01(next.travel);
   }
 }
+
+// The portrait is behind the camera after the first bank.
+export function pastHero() {
+  return scrollState.station > 0 || scrollState.travel > 0.63;
+}
