@@ -109,6 +109,7 @@ test('a project page loads with its heading and a working link back to the home 
 });
 
 test('stop navigation and changing motion preferences keep the visitor at the stop', async ({ page }) => {
+  test.setTimeout(90000);
   await page.goto('/#contact');
   await expect(page.locator('html')).toHaveAttribute('data-world', 'on', { timeout: 20000 });
   const links = page.getByRole('navigation', { name: content.ui.stopsLabel }).getByRole('link');
@@ -126,8 +127,10 @@ test('stop navigation and changing motion preferences keep the visitor at the st
   await links.nth(3).click();
   await expectAtTop(page, 'stack');
   // Turning on reduced motion mid-page collapses the travel spacers; the visitor stays at the stop they were at.
+  // SwiftShader can take several seconds to deliver the media event during
+  // shader compilation. Give teardown the same budget as stage activation.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('canvas')).toHaveCount(0, { timeout: 20000 });
   await expect(page.locator('html')).not.toHaveAttribute('data-world');
   await expect(page.locator('.stop-still')).toHaveCount(5);
   await expect(page.locator('#stack .stop-still img')).toBeVisible();
