@@ -1,6 +1,6 @@
 # One network, five views
 
-16 December 2026 · Phase 1 implemented for review. The rest of the network journey remains proposed.
+16 December 2026 · Phase 2 implemented for review. Later camera work remains proposed.
 
 ## Baseline
 
@@ -32,6 +32,28 @@ The adaptive renderer selected Low on both approaches. In an earlier full-width 
 [Desktop motion](previews/contact-live-motion.webp) · [Phone motion](previews/contact-phone-motion.webp) · [Desktop still](previews/contact-live-1280.jpg) · [Phone still](previews/contact-live-390.jpg)
 
 A separate 30-second direct entry at each viewport also measured 60 FPS, 18 ms at the 95th percentile and 24 calls at the same reduced canvas widths. No full-resolution claim is made for the final version.
+
+## Phase 2 · Continuous connections
+
+[Desktop walkthrough](previews/network-desktop.webp) · [Phone walkthrough](previews/network-phone.webp)
+
+The first strand starts on the left neuron in the Hero input layer. Four connected routes carry a scroll-driven signal into the About branches, onto the illuminated descent, out through the Stack orbits and back to the existing output. The rolling ball represents the signal between the first and last project checkpoints. Reverse scrolling reverses the handoffs. The camera paths are unchanged.
+
+The static edges and points use two draw calls. One small line buffer follows the visible objects at About or Stack. The new geometry skips the opening hold. After the first bank, the renderer uses native antialiasing and AgX, a baked studio reflection and no portrait transmission. The model payload remains 453,632 bytes.
+
+### Measurements
+
+Chromium on Apple M3 Metal, DPR 1. Each stop was sampled for 5.2 seconds after 2.1 seconds of settling. The initial Hero was remeasured after disabling the new connections during its hold. Entries show mean animation callbacks per second, 95th percentile frame interval in milliseconds, and final canvas width in pixels. These are short instrumented runs with adaptive quality. Phone results use emulation.
+
+| Stop     | Desktop 1280 × 800 | Phone 390 × 844 |
+| -------- | ------------------ | --------------- |
+| Hero     | 50 / 33 / 1280     | 36 / 59 / 390   |
+| About    | 59 / 19 / 1280     | 60 / 19 / 390   |
+| Projects | 60 / 18 / 1024     | 60 / 18 / 312   |
+| Stack    | 60 / 19 / 1024     | 60 / 18 / 312   |
+| Contact  | 60 / 19 / 1024     | 60 / 18 / 312   |
+
+Every reverse segment averaged 60 FPS over 3.2 seconds and finished at the intended section on both layouts. The app reduced the canvas to 80% width during the journey. Hero still misses the original frame-time targets on both layouts. A physical phone check remains outstanding. Motion previews are sampled separately at a lower frame rate to limit file size.
 
 ## Original implementation plan
 
