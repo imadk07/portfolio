@@ -15,6 +15,10 @@ import { project } from './targets';
 
 const { arrive, leave, targetsShowAbove, phoneTargetsTopPx } = THRESHOLDS.embedding;
 
+function hideTarget(button: HTMLButtonElement) {
+  button.style.display = 'none';
+}
+
 export function Clusters() {
   const { scene } = useGLTF('/models/about_clusters.glb', false, true);
   const entries = useMemo(() => setup(scene), [scene]);
@@ -47,6 +51,10 @@ export function Clusters() {
     const root = group.current;
     if (!root || !(camera instanceof PerspectiveCamera)) return;
     const { station, travel } = scrollState;
+    // Anchor jumps can skip the entire departure animation.
+    if (root.visible && station >= 3) {
+      for (const { button } of entries) hideTarget(button);
+    }
     root.visible = station < 3;
     if (!root.visible) return;
     const phone = isPhoneLayout();
@@ -63,7 +71,14 @@ export function Clusters() {
     const inspect = !!section.closest('[data-inspect]');
     const show =
       blend > targetsShowAbove && !inspect && (!phone || (top >= phoneTargetsTopPx.min && top < phoneTargetsTopPx.max));
-    const height = 2 * home.distanceTo(camera.position) * Math.tan(MathUtils.degToRad(camera.fov / 2));
+    // Stage the objects at their final positions before the chrome opens.
+    // Keep the same world positions on departure. The camera moves past
+    // the objects, so they must not follow it or slide back into the lens.
+    const framing = inspect
+      ? STOPS[1]!.inspect[phone ? 'phone' : 'desktop']
+      : STOPS[1]!.camera[phone ? 'phone' : 'desktop'];
+    const distance = framing.position[2] - home.z;
+    const height = 2 * distance * Math.tan(MathUtils.degToRad(framing.fov / 2));
     const width = height * camera.aspect;
     const fit = inspect
       ? Math.min(width, height) * 0.135
@@ -71,13 +86,15 @@ export function Clusters() {
         ? Math.min(width * 0.123, height * 0.047)
         : Math.min(width * 0.061, height * 0.103);
     const offset = inspect ? 0 : phone ? 0.26 : 0;
-    point
-      .set(phone || inspect ? 0 : -width * 0.235, height * offset, -home.distanceTo(camera.position))
-      .applyQuaternion(camera.quaternion)
-      .add(camera.position);
-    root.position.copy(home).lerp(point, blend);
-    root.scale.setScalar(MathUtils.lerp(1, fit, blend));
-    root.quaternion.identity().slerp(camera.quaternion, blend);
+    root.position.copy(home);
+    root.position.x += phone || inspect ? 0 : -width * 0.235;
+    root.position.y += height * offset;
+    // The phone copy scrolls up from below the objects. Lift the row with
+    // the text until the downward camera pitch carries it out of sight.
+    if (phone && station === 1 && !inspect) {
+      root.position.y += height * Math.min(travel * 1.9, 0.48);
+    }
+    root.scale.setScalar(fit);
     root.updateMatrixWorld();
     for (let i = 0; i < entries.length; i++) {
       const { mesh, motions, button, topic } = entries[i]!;

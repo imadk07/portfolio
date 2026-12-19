@@ -14,6 +14,11 @@ import type { Vec3 } from './stations';
 import { THRESHOLDS } from './thresholds';
 
 export const HERO_CORE_URL = '/models/hero_core.glb';
+// Start both requests when the client-only world chunk resolves.
+if (typeof window !== 'undefined') {
+  useGLTF.preload(HERO_CORE_URL, false, true);
+  useTexture.preload('/avatar.jpg');
+}
 
 /** Ring diameter in CSS pixels: about the portrait medallion plus its glow (DESIGN 4.2). */
 const RING_PX = { desktop: 360, phone: 150 } as const;

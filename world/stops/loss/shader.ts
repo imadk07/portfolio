@@ -10,7 +10,7 @@ export const vertexShader = `
 export const fragmentShader = `
  varying vec3 p;
  varying vec3 n;
- uniform float progress, checkpoints;
+ uniform float progress, checkpoints, reveal;
 ${PATH_GLSL}
  float stripe(float v){return 1.-smoothstep(0.,max(fwidth(v)*1.15,.001),abs(fract(v+.5)-.5));}
  void main(){
@@ -35,7 +35,7 @@ ${PATH_GLSL}
  }
  c*=1.-.86*exp(-pow(length(vec2(x-(progress-.5)*RUN,lateral))/.38,2.));
  float fade=1.-smoothstep(5.35,8.,length(p.xz*vec2(.9,1.1)));
- gl_FragColor=vec4(c,fade);
+ gl_FragColor=vec4(c,fade*reveal);
  #include <colorspace_fragment>
  }
 `;

@@ -4,12 +4,14 @@ import { Suspense, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { flushSync } from 'react-dom';
 import { hasWebGL2, prefersReducedMotion, shouldMountStage } from '@/lib/webgl';
+import { emblemPath } from './emblemPath';
 import { SceneBoundary } from './SceneBoundary';
 
 const World = dynamic(() => import('./World'), { ssr: false });
 
 /** Renders nothing on the server and on the first client render, so hydration matches. */
 export function StageGate() {
+  const [intro, setIntro] = useState<'off' | 'waiting' | 'flying'>('off');
   const [mount, setMount] = useState(false);
 
   useEffect(() => {
@@ -28,6 +30,16 @@ export function StageGate() {
     };
     document.addEventListener('webglcontextlost', lost, true);
     update();
+    if (webgl2 && !motion.matches && !location.hash && window.scrollY === 0) {
+      try {
+        if (!sessionStorage.getItem('portfolio-intro')) {
+          sessionStorage.setItem('portfolio-intro', '1');
+          queueMicrotask(() => setIntro('waiting'));
+        }
+      } catch {
+        /* Storage blocked: keep the page available. */
+      }
+    }
     motion.addEventListener('change', onMotion);
     return () => {
       document.removeEventListener('webglcontextlost', lost, true);
@@ -35,12 +47,41 @@ export function StageGate() {
     };
   }, []);
 
+  useEffect(() => {
+    if (intro === 'off') return;
+    const skip = () => setIntro('off');
+    const timer = window.setTimeout(skip, intro === 'waiting' ? 3600 : 1050);
+    const events = ['pointerdown', 'keydown', 'wheel', 'scroll'];
+    for (const event of events) window.addEventListener(event, skip, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      for (const event of events) window.removeEventListener(event, skip);
+    };
+  }, [intro]);
+
   if (!mount) return null;
   // The boundary sits outside the chunk load and the Canvas, so any 3D failure leaves the text page up.
   return (
     <SceneBoundary>
+      {intro !== 'off' && (
+        <div className="eye-intro" data-intro={intro} aria-hidden="true">
+          <div className="eye-portrait" />
+          <div className="eye-signal" />
+          <svg viewBox="0 0 222 150" focusable="false">
+            <path d={emblemPath} />
+            <g className="eye-wing">
+              <path d="M74 38 Q39 27 1 1 Q23 32 56 45 L19 34 Q38 55 64 56 L36 52 Q54 68 71 65Z" />
+            </g>
+            <g transform="translate(222 0) scale(-1 1)">
+              <g className="eye-wing">
+                <path d="M74 38 Q39 27 1 1 Q23 32 56 45 L19 34 Q38 55 64 56 L36 52 Q54 68 71 65Z" />
+              </g>
+            </g>
+          </svg>
+        </div>
+      )}
       <Suspense fallback={null}>
-        <World />
+        <World ready={() => setIntro((current) => (current === 'waiting' ? 'flying' : current))} />
       </Suspense>
     </SceneBoundary>
   );

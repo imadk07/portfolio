@@ -8,8 +8,8 @@ export type Window = readonly [from: number, to: number];
 
 export const THRESHOLDS = {
   input: {
-    /** Travel 0: the later stops (backdrop, models, markers) show from here, once the portrait has turned away. */
-    journeyShowsAfter: 0.615,
+    /** Travel 0: the later stops (backdrop, models, markers) show from here, behind the still-opaque chrome face. */
+    journeyShowsAfter: 0.61,
     /** Travel 0: the glow card behind the portrait ring hides from here. */
     glowCardHidesAfter: 0.42,
     /** Travel 0: the portrait ring hides from here; it is behind the camera after the first bank. */
@@ -22,10 +22,10 @@ export const THRESHOLDS = {
     waveReplays: [0.36, 0.96] as Window,
   },
   embedding: {
-    /** Travel 0: the artefacts fly from their stop into the reading space over this window. */
+    /** Travel 0: the About controls become available over this window. */
     arrive: { desktop: [0.68, 0.96] as Window, phone: [0.71, 1] as Window },
-    /** Travel 1: and fly back to their stop over this window. */
-    leave: { desktop: [0.33, 0.6] as Window, phone: [0, 0.32] as Window },
+    /** Travel 1: release the controls as the camera leaves. */
+    leave: { desktop: [0, 0.32] as Window, phone: [0, 0.32] as Window },
     /** The tap targets show once the fly-in is more complete than this (0 to 1). */
     targetsShowAbove: 0.99,
     /** On phones they also wait until the About section's top is within this band of the viewport top (CSS px). */

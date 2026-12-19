@@ -78,7 +78,10 @@ export function StopCamera({ selected }: { selected: number | null }) {
       rig.framing = station === 4 ? 1 : 0;
     }
     // Track the closer foreground strands without letting the gaze lag behind the turn.
-    const rate = station === 0 && !inspection ? 6.5 : LAMBDA;
+    const lock = !inspection
+      ? MathUtils.smoothstep(station + travel, 0.31, 0.47) * (1 - MathUtils.smoothstep(station + travel, 1, 1.18))
+      : 0;
+    const rate = station === 0 && !inspection ? 6.5 + 8 * lock : LAMBDA;
     const damp = (from: number, to: number): number => MathUtils.damp(from, to, rate, delta);
     rig.position.set(
       damp(rig.position.x, goal.position[0] + dx),
@@ -98,7 +101,7 @@ export function StopCamera({ selected }: { selected: number | null }) {
     rig.fov = damp(rig.fov, MathUtils.lerp(goal.fov, Math.max(goal.fov, fit), arrival));
 
     // Parallax: a mouse inside the window on a wide screen turns the camera a little about its target.
-    const parallax = !phone && pointerState.inside && pointerState.type === 'mouse';
+    const parallax = lock < 0.1 && !phone && pointerState.inside && pointerState.type === 'mouse';
     rig.yaw = damp(rig.yaw, parallax ? pointerState.ndcX * PARALLAX : 0);
     rig.pitch = damp(rig.pitch, parallax ? pointerState.ndcY * PARALLAX : 0);
     const offset = rig.offset.subVectors(rig.position, rig.target).applyAxisAngle(UP, rig.yaw);
@@ -111,8 +114,8 @@ export function StopCamera({ selected }: { selected: number | null }) {
       .add(offset)
       .add(
         rig.axis.set(
-          driftOffset(t, DRIFT.seconds, DRIFT.metres),
-          driftOffset(t, DRIFT.seconds, DRIFT.metres, Math.PI / 2),
+          driftOffset(t, DRIFT.seconds, DRIFT.metres * (1 - lock)),
+          driftOffset(t, DRIFT.seconds, DRIFT.metres * (1 - lock), Math.PI / 2),
           0,
         ),
       );
