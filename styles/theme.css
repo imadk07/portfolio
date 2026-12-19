@@ -497,13 +497,17 @@ html[data-output] main:not([data-inspect]) [data-channel]::after {
 .eye-signal {
   width: calc(var(--portrait-size) * 0.16);
   aspect-ratio: 1;
-  translate: -50% -50%;
+  inset: 0;
+  margin: auto;
   background: radial-gradient(#fff 0%, #ff174a 7%, #ed003e77 20%, transparent 68%);
   animation: ignite 850ms ease-in-out infinite alternate;
 }
 .eye-intro svg {
-  width: min(60vw, 54svh);
-  translate: -50% -50%;
+  width: min(58vw, 54svh);
+  overflow: visible;
+  transform-origin: center;
+  inset: 0;
+  margin: auto;
   fill: #ff315e;
   transform: scale(0.025);
 }
@@ -558,6 +562,7 @@ html[data-output] main:not([data-inspect]) [data-channel]::after {
     transform: scale(0.72);
   }
   66% {
+    opacity: 1;
     transform: scale(1);
     fill: #ff5470;
   }
