@@ -43,7 +43,17 @@ export function StageGate() {
     }
     queueMicrotask(() => setIntro(showIntro ? 'waiting' : 'off'));
     motion.addEventListener('change', onMotion);
+    // A busy renderer can defer media change events. Recheck the same
+    // query on a slow timer so the static fallback is still reachable.
+    let last = motion.matches;
+    const watch = window.setInterval(() => {
+      if (last === motion.matches) return;
+      last = motion.matches;
+      if (last) flushSync(() => setMount(false));
+      else update();
+    }, 500);
     return () => {
+      clearInterval(watch);
       document.removeEventListener('webglcontextlost', lost, true);
       motion.removeEventListener('change', onMotion);
     };

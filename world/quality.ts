@@ -5,6 +5,7 @@
  * The DOM sections never re-render on a level change.
  */
 
+import { softwareRendering } from '../lib/webgl';
 export type QualityLevel = 'high' | 'medium' | 'low';
 
 export interface QualityPreset {
@@ -175,4 +176,4 @@ function detectPhone(): boolean {
 export const phone: boolean = detectPhone();
 
 /** The one store the Stage reads. */
-export const quality: QualityStore = createQualityStore(initialLevel({ phone }));
+export const quality: QualityStore = createQualityStore(softwareRendering ? 'low' : initialLevel({ phone }));
