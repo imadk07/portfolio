@@ -6,6 +6,21 @@ import { join } from 'node:path';
 const start = `<script>
 (() => {
  const bootstrap = document.currentScript;
+ const intro = document.querySelector('.eye-intro');
+ try {
+   if (intro && !location.hash && scrollY === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('portfolio-intro')) {
+     intro.hidden = false;
+     const skip = () => {
+       if (intro.dataset.intro === 'pending') {
+         intro.hidden = true;
+         sessionStorage.setItem('portfolio-intro','1');
+       }
+     };
+     for (const event of ['pointerdown','keydown','scroll']) addEventListener(event,skip,{once:true,passive:true});
+     setTimeout(skip,3600);
+   }
+ } catch {}
+
  let started = false;
  function hydrate() {
    if (started) return;

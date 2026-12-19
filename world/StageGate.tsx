@@ -9,9 +9,9 @@ import { SceneBoundary } from './SceneBoundary';
 
 const World = dynamic(() => import('./World'), { ssr: false });
 
-/** Renders nothing on the server and on the first client render, so hydration matches. */
+/** The exported page can show the portrait before loading React or WebGL. */
 export function StageGate() {
-  const [intro, setIntro] = useState<'off' | 'waiting' | 'flying'>('off');
+  const [intro, setIntro] = useState<'pending' | 'off' | 'waiting' | 'flying'>('pending');
   const [mount, setMount] = useState(false);
 
   useEffect(() => {
@@ -30,16 +30,18 @@ export function StageGate() {
     };
     document.addEventListener('webglcontextlost', lost, true);
     update();
+    let showIntro = false;
     if (webgl2 && !motion.matches && !location.hash && window.scrollY === 0) {
       try {
         if (!sessionStorage.getItem('portfolio-intro')) {
           sessionStorage.setItem('portfolio-intro', '1');
-          queueMicrotask(() => setIntro('waiting'));
+          showIntro = true;
         }
       } catch {
         /* Storage blocked: keep the page available. */
       }
     }
+    queueMicrotask(() => setIntro(showIntro ? 'waiting' : 'off'));
     motion.addEventListener('change', onMotion);
     return () => {
       document.removeEventListener('webglcontextlost', lost, true);
@@ -48,7 +50,7 @@ export function StageGate() {
   }, []);
 
   useEffect(() => {
-    if (intro === 'off') return;
+    if (intro === 'off' || intro === 'pending') return;
     const skip = () => setIntro('off');
     const timer = window.setTimeout(skip, intro === 'waiting' ? 3600 : 1050);
     const events = ['pointerdown', 'keydown', 'wheel', 'scroll'];
@@ -59,12 +61,18 @@ export function StageGate() {
     };
   }, [intro]);
 
-  if (!mount) return null;
+  if (!mount && intro !== 'pending') return null;
   // The boundary sits outside the chunk load and the Canvas, so any 3D failure leaves the text page up.
   return (
     <SceneBoundary>
       {intro !== 'off' && (
-        <div className="eye-intro" data-intro={intro} aria-hidden="true">
+        <div
+          hidden={intro === 'pending'}
+          suppressHydrationWarning
+          className="eye-intro"
+          data-intro={intro}
+          aria-hidden="true"
+        >
           <div className="eye-portrait" />
           <div className="eye-signal" />
           <svg viewBox="0 0 222 150" focusable="false">
@@ -80,9 +88,11 @@ export function StageGate() {
           </svg>
         </div>
       )}
-      <Suspense fallback={null}>
-        <World ready={() => setIntro((current) => (current === 'waiting' ? 'flying' : current))} />
-      </Suspense>
+      {mount && (
+        <Suspense fallback={null}>
+          <World ready={() => setIntro((current) => (current === 'waiting' ? 'flying' : current))} />
+        </Suspense>
+      )}
     </SceneBoundary>
   );
 }
