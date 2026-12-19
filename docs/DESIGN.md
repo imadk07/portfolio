@@ -4,9 +4,11 @@ Phase 2 of the SDLC (design), 8 December 2026. It builds on `REQUIREMENTS.md`, w
 
 Status: revision 2, approved by Imad on 8 December 2026. Revision 2 adds the studio look, the GPGPU particle system, Blender assets, real-ML interactions, post-processing and the custom cursor. Changed sections: 2, 3.5, 3.6, 5, 6, 7.1, 7.2, 8, 9, 10.2 and 11.
 
-Revision 3, 13 December 2026 (D24, revised the same day by D27): the site becomes one scroll-driven 3D world, the inside of a model, with six stops. Changed sections: 1, 2, 5 (new 5.0, with 5.1, 5.2, 5.4 and 5.6 revised), 6, 7.2, 10.2 and 11.
+Revision 3, 13 December 2026 (D24, revised the same day by D27): the site becomes one scroll-driven 3D world, the inside of a model, with six stops (five since D33). Changed sections: 1, 2, 5 (new 5.0, with 5.1, 5.2, 5.4 and 5.6 revised), 6, 7.2, 10.2 and 11.
 
 Revision 4, 13 December 2026 (D28): Imad approved `docs/PLAN.md`, which moves the site to Next.js 16 with a static export, makes each project one MDX file, and sets a plain folder structure and code rules. PLAN.md is the source of truth for the stack, the folder structure, the code rules and the order of work; this document keeps the visual system, the scenes and the requirement mapping. Changed sections: 5.0, 7, 8, 10.2 and 11.
+
+Revision 6, 16 December 2026 (D32, D33): Vercel replaces S3 and CloudFront as the host (section 9), the world has five stops, some subjects are built in code, the cards are slimmer and the About copy is timeless. Changed sections: 3.2, 5.0 to 5.6, 7, 8, 9, 10.3 and 11.
 
 Revision 5, 13 December 2026 (D29): everything that was generated from code is modelled in Blender instead, and no ML runs in the browser. Changed sections: 5 (intro, 5.0, 5.1, 5.2, 5.4 and 5.6), 7.1, 7.2, 8, 10.2 and 11.
 
@@ -33,7 +35,7 @@ The site proves that Imad builds real ML and AI systems: models in production, A
 | One GPGPU particle system plus per-scene objects (D12) | Particles carry the continuity and morph between scenes; solid objects (network, surface, tokens) appear where interaction needs them (changed by D29: particles are the data stream only, and the solid objects are Blender models). | The most memorable option and the best fit for A2, but it is the heaviest on the GPU, so it needs the quality levels in 5.6. | **Chosen in revision 2**, on top of the persistent canvas |
 | Pre-rendered video or image sequences | Render the scenes offline and scrub through frames on scroll. | Cheap at run time, but heavy to download, no pointer reaction (A1), and it does not show that he can build 3D in code (R3). | Rejected |
 
-| One scroll-driven 3D world (D24, D27) | The inside of a model: a dark void with fog and a faint plot grid, where a data stream runs past six stops, one per section. Scroll moves the camera along the stream, snapping in the travel between stops. Since D29 every stop's subject is modelled in Blender, with baked lighting. | The richest look for the GPU cost, and the stops double as navigation. | **Chosen in revision 3**; the persistent canvas stays |
+| One scroll-driven 3D world (D24, D27) | The inside of a model: a dark void with fog and a faint plot grid, where a data stream runs past five stops, one per section (six until D33). Scroll moves the camera along the stream, snapping in the travel between stops. Since D29 stop subjects are modelled in Blender with baked lighting, except the ones built in code where that looks better (D33). | The richest look for the GPU cost, and the stops double as navigation. | **Chosen in revision 3**; the persistent canvas stays |
 
 Visual direction: Imad picked **Direction A, Portrait** from three mockups in `docs/mockups/`. The other two were B (Mist) and C (Signal).
 
@@ -197,21 +199,21 @@ Desktop                                              Phone (360)
 | Paragraph, 60ch                        .                     |   | Paragraph        |
 ```
 
-**S3 Projects.** A title, then 3 cards stacked in one column (max 46rem), Antumbra first (D20). The loss surface (A3) is visible beside the cards on desktop. On phones it sits as a 40vh band above the cards, and the cards have solid backgrounds.
+**S3 Projects.** A title, then 3 cards stacked in one column (max 46rem), Antumbra first (D20). The loss surface (A3) is visible beside the cards on desktop. On phones it sits as a 40vh band above the cards, and the cards have solid backgrounds. Since D33 each card is slim: a number, the title, the summary, the tags and a "Read case study" link. The problem, approach, decision and result are on the project page.
 
 ```
 | Projects                                                     |   | Projects         |
 | +------------------------------+    loss surface,           |   | [loss surface    |
-| | Title, status                |    point descending        |   |  band, 40vh]     |
-| | Problem / Approach /         |                            |   | +--------------+ |
-| | Key decision (crimson rule)  |                            |   | | card, fields | |
-| | Result, tags, GitHub link    |                            |   | | stacked      | |
+| | Title, summary               |    point descending        |   |  band, 40vh]     |
+| | Tags                         |                            |   | +--------------+ |
+| | Read case study              |                            |   | | card, fields | |
+| |                              |                            |   | | stacked      | |
 | +------------------------------+                            |   | +--------------+ |
 | +------------------------------+                            |   | | card 2       | |
 ```
 
-- **Card fields** (C2, S3): title, status, problem, approach, key decision, result, stack tags, GitHub link.
-- **Field layout:** on desktop the labels sit in a 9rem left column. On phones the fields stack.
+- **Card fields** (C2, S3, D33): index, title, summary, stack tags and a "Read case study" link. The problem, approach, key decision, result and GitHub link are on the project page. The card's index ("01 / 03") is set in `font-mono`.
+- **Field layout:** on the project page the labels sit in a left column on desktop and stack on phones.
 
 **S4 Stack (D30).** The camera settles on five labelled groups drawn from `content/stack.ts`. Give the constellation the full width. Keep a small “View list” control within reach. On phones, show group names first and frame the selected group so each tool has a 44 px touch target. Keep ordinary vertical scrolling available.
 
@@ -237,55 +239,52 @@ Hover or focus reveals the name. Tap, click or Enter selects one object. Anchor 
 
 ## 5. 3D scenes (revised in revisions 2 and 3)
 
-Since D29, Blender models every stop's subject, and nothing in the browser runs real ML (R7 is dropped). The 3D is art-directed to look good, not to be exact: the scripts may start from the real loss surface or the layer sizes, but accuracy is not required. The interactions are purely visual. Code draws only the data-stream particles and the UI.
+Since D29, Blender models the stop subjects, except those built in code where that looks better (D33: the loss terrain, the network strands and the Contact membrane), and nothing in the browser runs real ML (R7 is dropped). The 3D is art-directed to look good, not to be exact: the scripts may start from the real loss surface or the layer sizes, but accuracy is not required. The interactions are purely visual. Code draws the data-stream particles, the UI and those few subjects built in code.
 
 ### 5.0 The world: inside a model (D24, revised by D27)
 
-Revision 3 replaces "a page with 3D behind it" with one 3D world that you scroll through. Since D27 that world is the inside of a model, not a factory: a dark void with fog and a faint plot grid, where a stream of data particles runs from input to output. Scrolling moves through the stops like data through a model, and the camera follows the stream past six stops, one per section.
+Revision 3 replaces "a page with 3D behind it" with one 3D world that you scroll through. Since D27 that world is the inside of a model, not a factory: a dark void with fog and a faint plot grid, where a stream of data particles runs from input to output. Scrolling moves through the stops like data through a model, and the camera follows the stream past five stops, one per section (six until D33).
 
-**Stops.** Each text section sits at a stop. The Projects section spans two: it opens at the agent trace graph with the Antumbra card, so Antumbra stays the first card (D20), then the camera travels on to the loss landscape for the other two cards.
+**Stops.** Each text section sits at one stop, so there are five. Since D33 the Antumbra trace-graph stop is gone: all project cards sit at the loss landscape, with Antumbra first (D20).
 
 | # | Stop | Section | 3D subject | Interaction (D29) |
 | --- | --- | --- | --- | --- |
 | 1 | Input | S1 Hero | The glass ring and portrait as the output neuron, with the A1 Blender network of glass nodes and glowing connections stretching away behind it | Nodes glow on hover, pulses run through the network into the ring, and the network boots node by node on first load |
 | 2 | Embedding space | S2 About | Orbs and shards in clusters, drifting like a map of meaning | Orbs and shards drift gently and glow when the pointer is near |
-| 3 | Agent trace graph | S3, Antumbra card | Sweeping light tracks branching through space like an agent's tool-call paths: covered paths white, uncovered ones crimson | Tracks light up in turn as pulses sweep along them |
-| 4 | Loss landscape | S3, the other cards | The A3 terrain, sculpted in Blender and flown over low, with the ball. Since D29 it has 8 marker slots in its valleys (`ProjectSlot_1` to `ProjectSlot_8`, named empties in the glb), and each project fills the next slot by `order`, with its title above it | A ball rolls down the terrain as decoration, and the valleys glow on hover. There is no slider |
-| 5 | Tool constellation | S4 Stack | Five groups of recognisable Blender logos and labelled symbols | Inspect a tool or switch to the grouped list |
-| 6 | Output | S5 Contact | A pull back that reveals the whole world as one network diagram, the stream ending in the ring | none |
+| 3 | Loss landscape | S3 Projects | The A3 terrain, built in code (D33) and flown over low, with the ball. Each project sits in a valley along the route, in `order`, with its title above it | A ball rolls down the terrain as decoration, and the valleys glow on hover. There is no slider |
+| 4 | Tool constellation | S4 Stack | Five groups of recognisable Blender logos and labelled symbols | Inspect a tool or switch to the grouped list |
+| 5 | Output | S5 Contact | A pull back that reveals the whole world as one network diagram, the stream ending in the ring | none |
 
 **Layout** (approved by Imad on 13 December 2026). The stream runs as a loop about 32 by 30 units, so the camera never flies back over ground it has covered, and the final pull back shows the loop end to end. Units are metres, x points east, z points south and y is up, matching three.js with north into the screen. Heights vary from stop to stop, so the moves between them climb and dive. The positions live in `world/stations.ts` (D28), as plain numbers with a comment on each.
 
 ```
                               north (-z)
    +-----------------------------------------------------------+
-   |                [3 Agent trace graph]                       |
-   |                 (-10, -10), y 5                            |
-   |                   ^      \                                 |
-   |                   |       '------------>  [4 Loss          |
-   |                   |                        landscape]      |
-   |                   |                        (4, -13), y -3  |
-   |  [2 Embedding space]                            |          |
-   |   (-13, 4), y 2                                 v          |
-   |        ^                           [5 Tool constellation]  |
-   |        |                             (14, -2), y 3         |
-   |        '---- A1 network <---.               |              |
-   |              (0, 6 to 13)   |              /               |
+   |                                                            |
+   |                          [3 Loss landscape]                |
+   |                           (4, -13), y -3                   |
+   |                                   |                        |
+   |  [2 Embedding space]              v                        |
+   |   (-13, 4), y 2          [4 Tool constellation]            |
+   |        ^                   (14, -2), y 3                   |
+   |        |                      /                            |
+   |        '---- A1 network <---.                             |
+   |              (0, 6 to 13)   |                              |
    |                       [1 Input: ring] <---'  stream ends   |
    |                          (0, 14)            in the ring    |
    +-----------------------------------------------------------+
                               south (+z)
 
-   [6 Output] is not a place on the floor: the camera pulls back
-   and up to (2, 28, 30), and the whole loop reads as one network
-   diagram, with the stream ending in the ring.
+   [5 Output] is not a place on the floor: the camera pulls back
+   and up, and the whole loop reads as one network diagram, with
+   the stream ending in the ring. `world/stations.ts` has the exact numbers.
 ```
 
-The stream leaves the far end of the A1 network, runs west into the embedding space, north to the trace graph, east and down over the loss landscape, up to the tool constellation, then south-west back into the ring.
+The stream leaves the far end of the A1 network, runs west into the embedding space, north and east over the loss landscape, up to the tool constellation, then south-west back into the ring.
 
 **How it is drawn (D29).**
-- **Blender** models every stop's subject, from committed scripts run headless: the network (glass nodes, glowing connections), the embedding clusters (orbs and shards), the Antumbra trace tracks (sweeping light tracks), the loss terrain (sculpted), the constellation centrepiece around the chrome token (5.3, D21), and the plinths and bases. Lighting is baked into texture atlases, read by an unlit material.
-- **A code shader** draws only the data stream.
+- **Blender** models most stop subjects, from committed scripts run headless: the network nodes (glass nodes, glowing connections), the About artefacts, the Stack tools, the Contact chess king and the hero core (5.3, D21). Lighting is baked into texture atlases, read by an unlit material.
+- **Code** builds the data-stream shader and, since D33, the loss terrain, the network strands and the Contact membrane, because they look better built that way.
 - **UI** is code: the page text, the link bar, the cursor and the sound toggle.
 - **Real-time materials:** the glass ring and selected tool accents.
 - **Repeated things** (tokens, stream particles) are instanced. Textures are KTX2 (D26).
@@ -372,6 +371,8 @@ Imad approved this look, and the Blender models in `docs/previews/`, on 12 Decem
 
 Materials and lights are all set in code, so they can be tuned live and swapped per quality level.
 
+**As built (D21, D15).** Tone mapping (AgX) applies at every quality level. Bloom and grain run on the High tier only. The pixel ratio is capped at 0.8 on the phone layout and on the Low tier. The glow card's pale lift is 15%.
+
 ### 5.4 Blender assets (D13, R5)
 
 | Asset | Made in | Budget | Notes |
@@ -379,15 +380,14 @@ Materials and lights are all set in code, so they can be tuned live and swapped 
 | Hero core | Blender | up to 200 KB | A faceted, bevelled octagonal ring of glass with chrome inner edges. It frames the portrait medallion from Direction A: the DOM portrait sits in its centre, aligned each resize by projecting the medallion's screen position into the scene. The network's last layer runs into it. |
 | Stack token | Blender | up to 40 KB | Reusable fallback for tools without a dedicated model. |
 | Case study portal | Blender | none | Dropped by D24: A7 is a panel over the world. |
-| Plinths and bases | Blender | up to 300 KB per file | What each stop stands on, from committed scripts in `scripts/blender/world/`, with lighting baked to a texture atlas (D27). |
+| Plinths and bases | Blender | up to 200 KB per file | What each stop stands on, from committed scripts in `scripts/blender/world/`, with lighting baked to a texture atlas (D27). |
 | Input network | Blender | up to 200 KB | A1: glass nodes and glowing connections. Script: `scripts/blender/world/network.py` (D29). |
-| Embedding clusters | Blender | up to 200 KB | Orbs and shards. Script: `scripts/blender/world/clusters.py`. |
-| Trace tracks | Blender | up to 200 KB | Sweeping light tracks for the Antumbra stop. Script: `scripts/blender/world/tracks.py`. |
-| Loss terrain | Blender | up to 300 KB | A3: sculpted terrain, with `ProjectSlot_1` to `ProjectSlot_8` as named empties in the glb. Each project fills the next slot by `order`. Past 8 projects, raise the slot count in `scripts/blender/world/terrain.py` and rebuild the models. |
+| Embedding clusters | Blender | up to 200 KB | The four About artefacts. Script: `scripts/blender/world/artefacts.py`. |
+| Loss terrain | Code | none | A3: built in code (D33), with no Blender model and no `ProjectSlot` empties. Each project sits in a valley along the route, in `order`. |
 | Stack logo set | Blender | up to 100 KB | Replace the centrepiece allocation with shared materials and low-poly logo meshes. Measure compressed size before expanding the set. |
 | Data stream, plot grid | Code | none | A particle shader and a grid: visual effects only (D29). |
 
-Total for all models: up to 1.5 MB. Baked textures: up to 3 MB of KTX2, loaded after the hero (D24, raised by D29).
+Total for all models: up to 1 MB, enforced by `scripts/checks/check-models.ts`, which also caps each file at 200 KB. Baked textures: up to 3 MB of KTX2, loaded after the hero (D24, raised by D29).
 
 **Textures (D26).**
 - **Tool:** bakes are written as PNG, then compressed to KTX2 by `@gltf-transform/cli` using KTX-Software 4.4.2 (`ktx` and `toktx`). The build script checks the version and stops with a clear message if it differs.
@@ -397,7 +397,7 @@ Total for all models: up to 1.5 MB. Baked textures: up to 3 MB of KTX2, loaded a
 
 **Pipeline (headless only, D13).** The Blender command is `/Applications/Blender.app/Contents/MacOS/Blender`, version 5.2.2 LTS. Its code signature is checked as the Blender Foundation's.
 
-1. Write one Python script per asset in `scripts/blender/` (`hero_core.py`, `token.py`, `portal.py`, `plinth.py`) and commit it.
+1. Write one Python script per asset in `scripts/blender/` (`hero_core.py`, `token.py`, and the stop scripts in `world/`) and commit it.
 2. Run each one as `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/blender/hero_core.py`. `--factory-startup` ignores user add-ons and startup scripts.
 3. Each script models low-poly geometry with a Bevel modifier and Weighted Normal, applies the modifiers, uses real scale (1 unit = 1 metre), centres the origin and names meshes clearly.
 4. It renders a preview PNG with Eevee to `scripts/blender/previews/`. The previews of the hero core and token are shown to Imad for approval before export.
@@ -427,9 +427,9 @@ On phones, bloom runs at half resolution with intensity lowered, and grain is of
 | --- | --- | --- | --- |
 | Particles | 65,536 | 16,384 | 16,384, then 9,216 |
 | Glass on screen | up to 2, `MeshTransmissionMaterial` | 1 at samples 4, resolution 256 | `MeshPhysicalMaterial` with `transmission` |
-| Bloom and grain | on | bloom at half resolution, grain off | off |
-| Pixel ratio | up to 2 | 1.5 | up to 1.5, set by `AdaptiveDpr` |
-| Models | up to 1.5 MB total, each file 300 KB | same | same files, loaded after text |
+| Bloom and grain | on | off | off |
+| Pixel ratio | up to 2 | 1.5 | 0.8 on Low and on the phone layout |
+| Models | up to 1 MB total, each file 200 KB | same | same files, loaded after text |
 | Baked textures | up to 3 MB, KTX2 (D26, D29) | same | half-resolution atlases |
 
 - The drei `PerformanceMonitor` drives the levels: `onDecline` steps down, `onIncline` steps up, and `flipflops={3}` triggers `onFallback`, which locks Low ([drei PerformanceMonitor](https://drei.docs.pmnd.rs/performances/performance-monitor)).
@@ -482,12 +482,11 @@ The page is still a normal document: every section's text is in the HTML, in rea
 | --- | --- | --- | --- |
 | Load, stop 1 | Dolly in toward the ring while the network boots behind it; the pointer orbits the view about 5 degrees | FOV 35 | No pointer orbit; a 3 degree drift |
 | 1 to 2 | Rise over the ring and follow the stream along the network, banking left into the edge of the point clusters | 35 to 40 | Shorter path |
-| 2 to 3 | Crane up through the clusters, points streaming past the lens, to a three-quarter view of the branching tracks | 40 to 35 | Same path, closer end |
-| 3 to 4 | Dive along a track and skim low over the loss landscape | 35 to 32 | Same |
-| 4 to 5 | Rising orbit up from the terrain to the tool constellation, tokens sliding past in the foreground | 32 to 40 | 45 degree orbit |
-| 5 to 6 | Pull back and up to the full reveal: the whole loop as one network diagram, the stream ending in the ring | 40 to 50 | Same move, shorter |
+| 2 to 3 | Crane up through the clusters, then dive and skim low over the loss landscape | 40 to 32 | Same |
+| 3 to 4 | Rising orbit up from the terrain to the tool constellation, tokens sliding past in the foreground | 32 to 40 | 45 degree orbit |
+| 4 to 5 | Pull back and up to the full reveal: the whole loop as one network diagram, the stream ending in the ring | 40 to 50 | Same move, shorter |
 
-**Clickable stops.** Each stop has a hotspot in 3D, with a hover state, and a click scrolls to that stop's section. The same six links are in a "Stops" list in the page, so keyboard and screen reader users get them too, and the links work without JavaScript.
+**Clickable stops.** Each stop has a hotspot in 3D, with a hover state, and a click scrolls to that stop's section. The same five links are in a "Stops" list in the page, so keyboard and screen reader users get them too, and the links work without JavaScript.
 
 **Reduced motion (N5) and no WebGL (N6).** No canvas mounts and no camera moves. Each stop's section shows a still of its keyframe, captured from the site by `scripts/capture-stills.ts` and committed to `public/stills/`.
 
@@ -572,9 +571,9 @@ Each project file produces a card, a slot in the loss terrain and its own page a
 
 Current draft copy, for Imad to confirm:
 - **Hook:** "I build AI agents, evaluation harnesses and ML models, and wire them into real systems so they hold up in production."
-- **About:** "I'm 19, based in the UK, and self-taught. I work as an apprentice engineer, building AI and automation on enterprise systems, from agents and tool calling to the plumbing that connects models to the software people already use. I learn by shipping and by writing down why things broke. I'm aiming at applied ML in production: models that are measured, monitored and trusted."
+- **About (D33):** the live copy is in `content/profile.ts`: a short, timeless introduction and four topics, Origins, Experience, How I learn and Direction. It states no age, no "self-taught", no apprenticeship and no location.
 
-Both follow P1 to P4: first name, age, no employer, location UK.
+Both follow P1 to P4: first name, no employer, no location.
 
 - **Open to (S5):** "Open to applied ML and AI engineering roles: working out what a business actually needs, then building the agents, integrations and models that deliver it, and evals that prove they do."
 - **Links (P5):**
@@ -637,35 +636,29 @@ The deny-list is itself private, so it lives only in a GitHub Actions secret and
 | --- | --- |
 | P1 Name | "Imad" only, in the hero, link bar, title tag and share image. The surname appears nowhere on the site or in the repo, including the email address and commit metadata. The GitHub display name "3mad" is already surname-free. |
 | P2 Age | "19" in About only. No date of birth anywhere, including metadata. |
-| P3 Work | "Apprentice engineer building AI and automation on enterprise systems". No employer or client names in copy, alt text, commit messages or the share image. |
-| P4 Location | "UK" in About only. No town in copy, metadata or image EXIF; the build strips EXIF from every image. |
+| P3 Work | AI and automation on enterprise systems, with no job title or age claim (D33). No employer or client names in copy, alt text, commit messages or the share image. |
+| P4 Location | None shown since D33. No town in copy, metadata or image EXIF; the build strips EXIF from every image. |
 | P5 Contact | GitHub and email (0x3mad.ai@gmail.com) links only (D17). No phone number. The email is a `mailto:` link, not a form. |
 | P6 Projects | Generic descriptions only. No screenshots of company systems; the 3D scenes use synthetic data. |
 
 ## 9. Hosting
 
-| | Vercel (Hobby) | S3 plus CloudFront |
-| --- | --- | --- |
-| Cost | Free. Hobby includes 100 GB of fast data transfer a month and is for personal, non-commercial use, which a portfolio is ([Vercel Hobby plan](https://vercel.com/docs/plans/hobby)). | About free. The CloudFront flat-rate Free plan is $0 a month with 1M requests and 100 GB, and pay-as-you-go keeps the 1 TB a month perpetual free tier ([CloudFront flat-rate plans](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html)). S3 storage for a 2 MB site is a few pence. A Route 53 zone is $0.50 a month only if a domain is added. A $1 budget alarm guards against surprises. |
-| Setup effort | About an hour. Connect the repo and get preview URLs per PR for free. | About a day. Write the Terraform: private bucket, Origin Access Control, distribution, response headers policy (CSP, HSTS), a GitHub OIDC role and the budget alarm. |
-| What it shows on a CV | That he can deploy a front end. | Infrastructure as code, CDN and caching, IAM least privilege, keyless CI with OIDC, and security headers. This is the cloud skill set applied ML roles ask for when models go to production. |
+**Vercel (D32, 16 December 2026).** Imad chose Vercel. It replaces the earlier S3 plus CloudFront plan, along with Terraform, the AWS OIDC role and the S3 sync. Vercel's Hobby plan is free and meant for personal, non-commercial sites, which a portfolio is ([Vercel Hobby plan](https://vercel.com/docs/plans/hobby)).
 
-**Recommendation: S3 plus CloudFront, managed with Terraform.**
-- The extra day fits before the 31 January 2027 deadline.
-- The CV signal matches the audience.
-- The deploy has no stored AWS keys, because GitHub Actions assumes the role through OIDC.
-- **Trade-off accepted:** no per-PR preview URLs. Lighthouse and Playwright run against a local production build in CI instead.
-- **Caveat to check at setup:** one AWS page says Free Tier accounts may not use flat-rate plans. If so, the site uses pay-as-you-go inside the 1 TB free tier, which costs the same for this traffic.
+Deployment is still the final step, at launch. The flow:
+1. Imad signs in to Vercel with GitHub and imports `imadk07/portfolio`, with the framework preset Next.js and the default build.
+2. `main` deploys to production. Every pull request gets a preview URL. Vercel comments or checks on pull requests, but it is not a required check.
+3. When he buys a domain, he adds it in Vercel.
 
-**Security headers** are set in the CloudFront response headers policy:
+`output: 'export'` stays for now. A static export deploys to Vercel as it is; it only needs dropping if a server feature is added later. Lighthouse and Playwright still run against a local production build in CI.
+
+**Security headers** stay a requirement. They are documented here and ready for launch, not built yet: a `headers` block in `vercel.json` (or `headers()` in `next.config.ts`, which a static export ignores, so `vercel.json` is the one to use) with:
 - `Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'`
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains`
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 
-The page loads nothing from other domains. Fonts, the avatar, the models and the meshopt decoder are all self-hosted, so the CSP can stay strict. `'wasm-unsafe-eval'` is the narrow permission the meshopt WebAssembly decoder needs, and `blob:` images cover the runtime name atlas.
-
-**Terraform state** lives in a separate S3 bucket, using the S3 backend's native lockfile (`use_lockfile = true`, Terraform 1.10 or later), so no DynamoDB table is needed. That state bucket and the OIDC provider are created once by hand, and everything else is in `infra/`.
+The page loads nothing from other domains. Fonts, the avatar, the models and the meshopt decoder are all self-hosted, so the CSP can stay strict. `'wasm-unsafe-eval'` is the narrow permission the meshopt WebAssembly decoder needs, and `blob:` images cover the runtime name atlas. The CSP may need `style-src 'unsafe-inline'` if Next.js inlines styles; check this when the headers are added.
 
 **Share image:** `og.png` shows the name, the role and a still of the A1 network, but not the avatar. Link previews get copied around more than the site does, so third-party artwork stays out of them.
 
@@ -681,7 +674,7 @@ Each agent is defined in `.claude/agents/`:
 | --- | --- | --- | --- |
 | `planner` | Orchestrator. Turns this document into a plan, splits it into the features in 10.2, starts one worker per feature in its own git worktree, merges features in order once the supervisor approves, and runs the build as a Workflow script. | All | writing-plans, codebase-design |
 | `supervisor` | Reviews every feature branch before merge against this document, the requirement IDs the feature covers, P1 to P6 and N1 to N11. Sends specific fixes back to the worker and never edits code itself. | Read-only | interface-review, better-interface, thermo-nuclear-code-quality-review, deslop, review-animations, web-design-guidelines |
-| `security-auditor` | Runs on every PR and before release. Checks: dependency audit and lockfile diff for new packages, gitleaks, the privacy gate, the CSP and headers in `infra/`, that the built page makes no third-party requests, and that workflows pin actions by SHA with least-privilege `permissions:` and no `pull_request_target`. | Read-only plus audit commands | security-review |
+| `security-auditor` | Runs on every PR and before release. Checks: dependency audit and lockfile diff for new packages, gitleaks, the privacy gate, the CSP and headers in `vercel.json` once added, that the built page makes no third-party requests, and that workflows pin actions by SHA with least-privilege `permissions:` and no `pull_request_target`. | Read-only plus audit commands | security-review |
 | feature workers | Build one feature each, test first, in their own worktree. Commit after each passing step. | All, inside the worktree | gsap-*, r3f-*, better-*, emil-design-eng, animation-performance |
 
 ### 10.2 Features, worktrees and build order (R6)
@@ -721,7 +714,7 @@ The supervisor checks that log before approving the merge.
   9. `npm audit --audit-level=high`
   10. gitleaks
 - **CI hygiene:** every third-party action is pinned to a full commit SHA. Dependabot watches npm and GitHub Actions.
-- **`deploy.yml`** (on `main`): build, assume the AWS role through OIDC, `aws s3 sync --delete`, then a CloudFront invalidation, then the N10 smoke test.
+- **Deploy (D32):** Vercel builds and deploys `main` itself, so there is no `deploy.yml`. It gives each pull request a preview URL and is not a required check.
 
 ## 11. Decisions made in this design session
 
@@ -732,7 +725,7 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D6 | Visual direction A, Portrait: a palette taken from Imad's GitHub avatar, a large serif name, and the avatar in a crimson ring linking to GitHub. |
 | D7 | Overrides C1 and the "learning items labelled" part of S4. The Stack lists every tool as one Imad uses, with no learning labels, whether or not it appears in a listed project. S6 Now learning is dropped from v1. |
 | D8 | P1 covers the site and the repo: no surname anywhere in either. The contact email is the surname-free 0x3mad.ai@gmail.com. |
-| D9 | Hosting is S3 plus CloudFront, managed with Terraform, on Imad's existing AWS account. This settles D5. |
+| D9 | Hosting is S3 plus CloudFront, managed with Terraform, on Imad's existing AWS account. This settles D5. Replaced by D32. |
 | D10 | The Stack becomes a 3D token constellation: hovering draws co-usage lines between tools (changed by D29: any lines are decoration). In revision 2 this is A5, built from the Blender chrome token, and A4 is the attention block. |
 | D11 | The look is a dark studio with glass and chrome: Lightformer softboxes, physical chrome, at most 2 transmission objects, AgX tone mapping, materials set in code. |
 | D12 | One GPGPU particle system runs the whole page: 65,536 particles on desktop and 16,384 on phones, morphing between four shapes, with WebGL2 now and WebGPU later behind one module (superseded by D24, D27 and D29). |
@@ -750,11 +743,13 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 | D24 | 13 December 2026: the site becomes one scroll-driven 3D world with a stop per section. First drafted as a model factory; revised the same day by D27. See 5.0, section 6 and D24 in `REQUIREMENTS.md`. |
 | D25 | 13 December 2026: sound effects only, synthesised in code, muted by default. See 5.7. |
 | D26 | 13 December 2026: KTX2 textures with KTX-Software 4.4.2; compressed outputs are committed and CI only verifies them. See 5.4 and D26 in `REQUIREMENTS.md`. |
-| D27 | 13 December 2026: the world is the inside of a model, not a factory: six stops on a data stream, shapes generated from the real ML data and Blender only for the hero pieces (both superseded by D29). Attention (A4, A11) is dropped and its data no longer ships. See 5.0 and D27 in `REQUIREMENTS.md`. Imad approved the six-stop layout and camera route the same day. |
+| D27 | 13 December 2026: the world is the inside of a model, not a factory: six stops on a data stream (five since D33), shapes generated from the real ML data and Blender only for the hero pieces (both superseded by D29). Attention (A4, A11) is dropped and its data no longer ships. See 5.0 and D27 in `REQUIREMENTS.md`. Imad approved the six-stop layout and camera route the same day; D33 later dropped the trace-graph stop. |
 | D28 | 13 December 2026: Imad approved `docs/PLAN.md`: Next.js 16 static export, projects as MDX checked by Zod, the plain folder structure and code rules, HOW-TO guides, and the new order of work. See 7.1, 7.2, 7.4 and 10.2. |
 | D29 | 13 December 2026: Imad decided that every stop's subject is modelled in Blender, with baked lighting, and that no ML runs in the browser. The terrain has 8 project slots as named empties; the data-stream particles stay a code shader; baked textures may reach 3 MB. `lib/ml` and `scripts/ml` are removed. See 5.0 to 5.6 and D29 in `REQUIREMENTS.md`. |
-| D30 | 15 December 2026. Use 3D objects where their shape or position communicates information. Keep cards for summaries, comparisons and detailed reading. The Stack leads with recognisable Blender logos and labelled symbols. This replaces the repeated chrome pills and permanent side list in A5. The six stops and D29 asset budgets still apply. |
-| D31 | 15 December 2026. Build the six environments in visitor order after Phase 1 review. Stack is Phase 6. Present Blender renders before integration and review each completed milestone before advancing. |
+| D30 | 15 December 2026. Use 3D objects where their shape or position communicates information. Keep cards for summaries, comparisons and detailed reading. The Stack leads with recognisable Blender logos and labelled symbols. This replaces the repeated chrome pills and permanent side list in A5. The five stops (D33) and the asset budgets still apply. |
+| D31 | 15 December 2026. Build the environments in visitor order after Phase 1 review. Stack is Phase 6. Present Blender renders before integration and review each completed milestone before advancing. |
+| D32 | 16 December 2026: Vercel replaces S3 and CloudFront as the host. See section 9 and D32 in `REQUIREMENTS.md`. |
+| D33 | 16 December 2026: decisions from the PR #14 review: some subjects stay built in code, five stops, slim project cards, a timeless About, the Geass credit page, and 200 KB and 1 MB model limits. See D33 in `REQUIREMENTS.md`. |
 
 ## 12. Before launch (outside the code)
 
@@ -779,7 +774,5 @@ These continue the numbering of the decisions table in `REQUIREMENTS.md`.
 - GSAP with React (`useGSAP`): https://gsap.com/resources/React/
 - Lenis README: https://github.com/darkroomengineering/lenis
 - Oxlint: https://oxc.rs
-- CloudFront flat-rate plans: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html
-- CloudFront pricing: https://aws.amazon.com/cloudfront/pricing/
 - Vercel Hobby plan: https://vercel.com/docs/plans/hobby
 - Vercel limits: https://vercel.com/docs/limits

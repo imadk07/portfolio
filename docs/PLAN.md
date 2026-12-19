@@ -1,14 +1,14 @@
 # Portfolio build plan: stack, structure and how to keep it easy to change
 
-Approved by Imad on 13 December 2026. It replaces the factory plan and builds on the six-stop ML world he chose.
+Approved by Imad on 13 December 2026. It replaces the factory plan and builds on the ML world he chose (six stops, five since D33).
 
-Revised by D29, 13 December 2026: every stop's subject is modelled in Blender and no ML runs in the browser. Changed: goals 1 and 3, the stack table, section 3, the folder tree, rule 7, guide 8 and the order of work.
+Revised by D29, 13 December 2026: stop subjects are modelled in Blender and no ML runs in the browser. Revised by D32 and D33, 16 December 2026: Vercel is the host, there are five stops, and some subjects are built in code. Changed: goals 1 and 3, the stack table, section 3, the folder tree, rule 7, guide 8 and the order of work.
 
 ## 1. Goals for the codebase
 
-1. **Adding a project takes one file.** Write one file, run the site, and the project appears as a card, in the next free slot of the loss terrain, and as its own page. No 3D code to touch and no Blender rerun, up to 8 projects.
+1. **Adding a project takes one file.** Write one file, run the site, and the project appears as a card, along the loss terrain, and as its own page. No 3D code to touch and no Blender rerun.
 2. **A person can change it without AI.** Plain folder names, one job per file, settings in data files rather than buried in code, comments that explain why, and a short guide for every common change.
-3. **The 3D is data-driven.** Positions, camera moves and colours live in data files, and project slots are named empties in the terrain model. The code reads them.
+3. **The 3D is data-driven.** Positions, camera moves and colours live in data files, and the loss terrain is built in code and reads the project list (D33).
 
 ## 2. Stack
 
@@ -22,10 +22,10 @@ Revised by D29, 13 December 2026: every stop's subject is modelled in Blender an
 | Scroll and motion | **GSAP** with **ScrollTrigger** | Scroll steps the camera between stops. GSAP is free, including its plugins. |
 | Styling | **Tailwind CSS 4** | Colours and type live in one theme file. |
 | ML data | Removed by D29 | No ML runs in the browser, and `scripts/ml/` and `lib/ml/` are deleted. |
-| 3D assets | **Blender** models every stop (network, clusters, tracks, terrain, constellation, plinths), run headless from Python scripts; **gltf-transform** and **KTX-Software** for compression | One command rebuilds every model and texture. Only the data-stream particles are a code shader. |
+| 3D assets | **Blender** models most stops (network nodes, About artefacts, Stack tools, Contact king), run headless from Python scripts; **gltf-transform** and **KTX-Software** for compression | One command rebuilds every model and texture. The data-stream particles, the loss terrain, the network strands and the Contact membrane are built in code where that looks better (D33). |
 | Sound | **Web Audio**, every sound made in code | No audio files. |
 | Quality | **oxlint**, **Prettier**, **Vitest** (project file checks and gate scripts), **Playwright** (one smoke test), **Lighthouse CI** | Formatting is automatic, so the code always looks the same. |
-| Hosting, at the end | **S3 and CloudFront**, with your own domain | A static export fits it exactly. |
+| Hosting, at the end | **Vercel** (D32), with your own domain once you buy one | Sign in with GitHub and import the repo with the Next.js preset. `main` deploys to production and every PR gets a preview URL. The static export deploys as it is. |
 
 **Versions.** The project pins exact versions and only installs releases that are at least 7 days old, so Next.js 16.5.1, which came out today, waits a week.
 
@@ -48,7 +48,6 @@ approach: "Antumbra reads the OpenTelemetry traces..."
 decision: "Report coverage with a confidence interval..."
 decisionWhy: "30 covered runs out of 30 is roughly 89 to 100%..."
 result: "Two validation studies so far..."
-scene: trace-graph
 ---
 
 Optional longer write-up goes here, in plain Markdown. It becomes the
@@ -58,11 +57,10 @@ project's own page at /projects/antumbra.
 From that one file the site builds:
 
 - **A card** in the Projects section, sorted by `order`.
-- **A place in the loss terrain.** The terrain is modelled in Blender with 8 project marker slots in its valleys, exported as named empties in the glb (`ProjectSlot_1` to `ProjectSlot_8`). Each project fills the next slot by `order`, with its title floating above it, so a new project needs no Blender rerun. Past 8 projects, raise the slot count in the terrain script and rebuild the models. Clicking a project's slot flies the camera to it and opens the project.
+- **A place in the loss terrain.** The terrain is built in code (D33). Each project sits in a valley along its route, in `order`, with its title floating above it, so a new project needs no Blender rerun. Clicking a project's marker follows its link.
 - **Its own page** at `/projects/<file name>`, with the write-up, for sharing a single project.
-- **An optional stop of its own.** `scene: trace-graph` gives Antumbra its trace-graph stop. A project with no `scene` just gets its slot. A new custom scene is the one change that needs 3D code, and the guide says exactly where it goes.
 
-**Fields that are optional:** `result`, `github`, `scene`, `featured` and the write-up. Leave out what isn't ready; nothing shows as "in progress".
+**Fields that are optional:** `result`, `github`, `featured` and the write-up. The schema also still accepts an unused `scene` field. Leave out what isn't ready; nothing shows as "in progress".
 
 The other content is just as simple:
 
@@ -81,7 +79,7 @@ world/                   everything 3D
   World.tsx              the canvas, lighting and effects
   camera/                the camera rig and scroll stepping
   stops/                 one folder per stop
-    input/  embedding/  trace-graph/  loss-landscape/  constellation/  output/
+    input/  embedding/  loss/  tools/  output/
   stations.ts            positions and camera moves for every stop (numbers only)
   quality.ts             the low, medium and high settings
 content/                 everything you edit to change what the site says
@@ -126,7 +124,7 @@ Each one is a short numbered list a person can follow:
 
 ## 7. Order of work
 
-Approved 15 December 2026 (D31). Phase numbers below are the development order. The six stops keep their existing anchors.
+Approved 15 December 2026 (D31). Phase numbers below are the development order. The five stops keep their existing anchors.
 
 | Phase | Milestone | Review criteria |
 | --- | --- | --- |
@@ -134,12 +132,12 @@ Approved 15 December 2026 (D31). Phase numbers below are the development order. 
 | 1 | Blockout | Review all five transitions, network visibility, scene inspection, reading views and fallbacks on desktop and phone. Pause for layout approval. |
 | 2 | Hero | Frame the portrait and ring, light the Blender network in sequence, then follow a pulse into the data stream. |
 | 3 | About | Anchor details from the profile to embedding clusters. Keep a short introduction readable. |
-| 4 | Antumbra | Inspect covered and uncovered trace paths. Link the summary to the case study. |
-| 5 | Projects | Place MDX projects by order in eight terrain slots. Compare results in cards and open full pages. |
+| 4 | Antumbra | The trace-graph stop was dropped (D33). Antumbra is the first Projects card, with its case study page. |
+| 5 | Projects | Place MDX projects by order along the terrain. Compare results in cards and open full pages. |
 | 6 | Stack | Prototype JS, TypeScript and React in Blender, then expand to five groups. Test labels, project links and list access. |
 | 7 | Contact | Pull back to the full loop. Keep GitHub and email directly actionable. |
 | 8 | Cinematic polish | Balance motion, lighting, particles and opt-in sound across the journey. |
 | 9 | Optimisation | Verify asset budgets, accessibility, real-device performance, fallbacks and production checks. |
-| 10 | Deployment | Deferred until release approval. Configure S3, CloudFront, domain and cost controls. |
+| 10 | Deployment | Deferred until release approval. Import the repo into Vercel (Next.js preset, default build), add the security headers in `vercel.json`, and add the domain in Vercel (D32). |
 
 For each environment, plan the framing and content, build from committed Blender scripts, then present renders for approval. Optimise approved assets, integrate interactions and refresh fallback images. Test keyboard, touch, scroll and reduced motion. Update the guides and progress record, then present the milestone before advancing.

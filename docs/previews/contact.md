@@ -1,6 +1,6 @@
 # Contact · Output Layer and Black King
 
-Blender studies with the three-point crown. [Desktop](contact-desktop.png), [crown detail](contact-detail.png), [portrait layout](contact-phone.png).
+Blender studies with the three-point crown. Desktop, crown detail, portrait layout.
 
 The final camera approach follows the connecting stream into this glass neuron. The king is turned black chrome with a small crimson crest. Email and GitHub branch to either side on wide screens and below the neuron on phones. Keep the email address and profile available as direct HTML links, with no animation required to use either.
 
@@ -18,6 +18,6 @@ node_modules/.bin/gltf-transform optimize build/output-preview/contact.glb publi
 
 The 68,820-byte model loads from Stack onward. The browser adds a Fresnel shell, responsive filaments and a single buffer of glints and travelling particles. The native links also provide the projected icon hit areas. Hover or keyboard focus highlights the associated branch. Reduced motion uses a still and the same text links.
 
-[Live desktop](contact-live-1280.jpg) · [Live phone layout](contact-live-390.jpg)
+Live desktop · Live phone layout
 
-[Phase 1 performance review](../network-journey-review.md) · [Desktop approach](contact-live-motion.webp) · [Phone approach](contact-phone-motion.webp)
+[Phase 1 performance review](../network-journey-review.md) · Desktop approach · Phone approach

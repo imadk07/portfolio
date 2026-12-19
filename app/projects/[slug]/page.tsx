@@ -1,6 +1,7 @@
 // One page per project, built from its MDX file: the case study fields, the link out and the write-up.
 import type { Metadata } from 'next';
 import { content as copy } from '@/content/profile';
+import { credits } from '@/content/credits';
 import { getProject, getProjects } from '@/lib/content/projects';
 
 export const dynamicParams = false;
@@ -63,6 +64,12 @@ export default async function ProjectPage({ params }: Props) {
         </a>
       ) : null}
       {project.body ? <div className="mt-8 space-y-4 text-body text-text">{content}</div> : null}
+      <a
+        href="/credits"
+        className="mt-12 inline-flex min-h-11 items-center font-sans text-small text-link underline underline-offset-4 hover:text-text"
+      >
+        {credits.linkLabel}
+      </a>
     </main>
   );
 }

@@ -17,18 +17,18 @@ Short guides for the common changes. Each one lists the real files and commands.
 1. Copy `content/projects/antumbra.mdx` to `content/projects/<your-slug>.mdx`. The file name, without `.mdx`, becomes the address: `my-project.mdx` is served at `/projects/my-project/`.
 2. Edit the block between the two `---` lines. Every field below is required unless it says optional.
 
-   | Field                     | What it is                                                                                       |
-   | ------------------------- | ------------------------------------------------------------------------------------------------ |
-   | `title`                   | The project name, shown on the card and the page.                                                |
-   | `summary`                 | One sentence, used under the title on the project page and in the page description.              |
-   | `order`                   | A whole number above 0. Cards are sorted by it, lowest first. No two projects may share one.     |
-   | `tags`                    | A list of tools. Each must be an item in `content/stack.ts` (guide 4), spelt exactly the same.   |
-   | `problem`, `approach`     | What was wrong and what you did.                                                                 |
-   | `decision`, `decisionWhy` | The key decision, and why you made it.                                                           |
-   | `result`                  | Optional. Leave it out if there is nothing measured yet.                                         |
-   | `github`                  | Optional. A full `https://` link. With none, the card has no link.                               |
-   | `scene`                   | Optional. Names a 3D stop for the project. Nothing reads it yet: stops arrive in later branches. |
-   | `featured`                | Optional. `true` or `false`.                                                                     |
+   | Field                     | What it is                                                                                     |
+   | ------------------------- | ---------------------------------------------------------------------------------------------- |
+   | `title`                   | The project name, shown on the card and the page.                                              |
+   | `summary`                 | One sentence, used under the title on the project page and in the page description.            |
+   | `order`                   | A whole number above 0. Cards are sorted by it, lowest first. No two projects may share one.   |
+   | `tags`                    | A list of tools. Each must be an item in `content/stack.ts` (guide 4), spelt exactly the same. |
+   | `problem`, `approach`     | What was wrong and what you did.                                                               |
+   | `decision`, `decisionWhy` | The key decision, and why you made it.                                                         |
+   | `result`                  | Optional. Leave it out if there is nothing measured yet.                                       |
+   | `github`                  | Optional. A full `https://` link. With none, the card has no link.                             |
+   | `scene`                   | Optional and unused. Nothing reads it, so leave it out.                                        |
+   | `featured`                | Optional. `true` or `false`.                                                                   |
 
 3. Optional: write a longer write-up under the closing `---`, in plain Markdown. It appears on the project's own page. With nothing there, the page shows just the fields.
 4. Run `npm run dev` and open http://localhost:3000. The new card is in the Projects section, and the page is at `/projects/<your-slug>/`.
@@ -94,20 +94,20 @@ Fonts:
 
 ## 7. Rebuild the 3D models and textures
 
-Today there are two models, the hero core and a token, and no textures.
+The models are the hero core, the network, the About artefacts, the Stack tools and the Contact king, plus baked textures. The loss terrain is built in code and has no model.
 
 1. Install Blender into `/Applications/Blender.app`. It is only needed for this guide.
 2. Run `npm run models:blender`. It runs the ring, token, network and cluster scripts headless, writes their GLBs under `build/`, and writes preview images to `docs/previews/`. Open the previews and check them. `scripts/blender/studio.py` is shared setup for all models.
 3. Run `npm run models:optimize`. It compresses each file in `build/` with gltf-transform and writes it to `public/models/`.
-4. Run `npm run check:models`. It fails if a model is over 200 KB, the total is over 1 MB, a file is not compressed, or one carries a camera or a light.
+4. Run `npm run check:models`. It fails if a model is over 200 KB, the total is over 1 MB (D33), a file is not compressed, or one carries a camera or a light.
 5. Run `npm run dev` and look at the hero.
 6. One command that rebuilds everything, `scripts/assets.sh`, and the KTX2 texture steps arrive with the 3D stops.
 
 ## 8. Rebuild one stop's Blender model
 
-Every stop's subject is modelled in Blender, with baked lighting. The Hero network exports as `input_network.glb`. The portrait uses `public/avatar.jpg`, and the `npm run models:*` scripts run them.
+Most stop subjects are modelled in Blender, with baked lighting. The loss terrain, the network strands and the Contact membrane are built in code (D33). The Hero network exports as `input_network.glb`. The portrait uses `public/avatar.jpg`, and the `npm run models:*` scripts run them.
 
-1. Each model has its own script in `scripts/blender/`: `hero_core.py`, `token.py` `world/network.py` and `world/clusters.py` today. As the world is built, each stop gets its own script there. `studio.py` is shared setup, not a model.
+1. Each model has its own script in `scripts/blender/`: `hero_core.py`, `token.py`, `world/network.py`, `world/artefacts.py`, `world/stack.py` and `world/output.py`. As the world is built, each stop gets its own script there. `studio.py` is shared setup, not a model.
 2. Edit the script for the model you want to change. The numbers at the top of each script (sizes, bevels, colours) are the things to adjust.
 3. Run that one script headless, from the repository root:
 
@@ -134,7 +134,10 @@ Check it:
 3. `npm run test:e2e` runs the browser tests against a fresh build. The first time, run `npx playwright install chromium`. It starts its own server on port 4173 and never reuses a running one, so if that port is taken, use `E2E_PORT=4180 npm run test:e2e`.
 4. CI (`.github/workflows/ci.yml`) runs the same steps on every pull request, plus Lighthouse, the dependency audit and a secret scan.
 
-Deploy:
+Deploy (Vercel, D32):
 
-1. Hosting is not set up yet. It arrives in the release step at the end of the plan (`docs/PLAN.md`, section 7). The output to host is the `out/` folder from `npm run build`: plain files, with no server code.
-2. When hosting is added, this guide will list the exact steps.
+1. Deployment happens once, at launch (`docs/PLAN.md`, section 7). Sign in to Vercel with GitHub and import `imadk07/portfolio`. Choose the framework preset Next.js and keep the default build.
+2. After that, `main` deploys to production and every pull request gets a preview URL. Vercel is not a required check.
+3. The site stays a static export (`output: 'export'`), which Vercel hosts as it is. Drop it only if a server feature is added later.
+4. Add the custom domain in Vercel's project settings once you have bought one.
+5. Before launch, add the security headers from `docs/DESIGN.md` section 9 as a `headers` block in `vercel.json`.
