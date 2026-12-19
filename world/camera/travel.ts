@@ -90,7 +90,10 @@ export function attachWorldScroll(win: Window = window): () => void {
     const max = ScrollTrigger.maxScroll(win);
     if (focusScroll || max <= 0) return progress;
     const scroll = progress * max;
-    const zone = travels.find((t) => scroll > t.start + EDGE_PX && scroll < Math.min(t.end, max) - EDGE_PX);
+    // Preserve the exact reading position through the neuron and the descent into Projects.
+    const zone = travels.find(
+      (t, i) => i >= 2 && scroll > t.start + EDGE_PX && scroll < Math.min(t.end, max) - EDGE_PX,
+    );
     if (!zone) return progress;
     const end = Math.min(zone.end, max);
     return (scroll - zone.start < end - scroll ? zone.start : end) / max;

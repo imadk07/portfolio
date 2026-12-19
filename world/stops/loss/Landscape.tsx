@@ -20,7 +20,7 @@ export function Landscape() {
   const mask = useMemo(() => makeEmblem(), []);
   useEffect(() => () => mask.dispose(), [mask]);
   const sigil = useRef<Sprite>(null);
-  const uniforms = useMemo(() => ({ progress: { value: 0 }, checkpoints: { value: 2 } }), []);
+  const uniforms = useMemo(() => ({ reveal: { value: 0 }, progress: { value: 0 }, checkpoints: { value: 2 } }), []);
   const geometry = useMemo(() => {
     const g = new PlaneGeometry(18, 16, 112, 88);
     g.rotateX(-Math.PI / 2);
@@ -32,11 +32,14 @@ export function Landscape() {
   useFrame(() => {
     if (terrain.current) {
       terrain.current.visible =
-        scrollState.station < 3 ||
+        (scrollState.station + scrollState.travel > 1.08 && scrollState.station < 3) ||
         (scrollState.station === 3 && scrollState.travel < THRESHOLDS.loss.terrainHidesAfter);
       if (!terrain.current.visible) return;
     }
     if (!ball.current || !material.current) return;
+    const reveal = MathUtils.smoothstep(scrollState.station + scrollState.travel, 1.08, 1.42);
+    material.current.uniforms.reveal!.value = reveal;
+    ball.current.scale.setScalar(reveal);
     material.current.uniforms.progress!.value = descent.progress;
     material.current.uniforms.checkpoints!.value = Math.max(1, descent.count - 1);
     const k = descent.progress * 256,
@@ -51,7 +54,7 @@ export function Landscape() {
       const arrival = 1 - MathUtils.smoothstep(Math.abs(step - Math.round(step)), 0.035, 0.23);
       sigil.current.visible = arrival > 0;
       sigil.current.position.copy(ball.current.position);
-      sigil.current.material.opacity = 0.9 * arrival;
+      sigil.current.material.opacity = 0.9 * arrival * reveal;
     }
   });
   return (

@@ -40,8 +40,8 @@ export const STOPS: readonly Stop[] = [
     position: [0, 1, 14],
     hotspot: [0, 3.5, 14], // position plus 2.5 in y
     camera: {
-      desktop: { position: [0, 1.3, 19.8], target: [-1.26, 1.12, 14], fov: 46 },
-      phone: { position: [0, 2, 24], target: [0, -2.05, 14], fov: 72 },
+      desktop: { position: [-1.55, 1.9, 19.55], target: [-1.28, 1.13, 13.65], fov: 46 },
+      phone: { position: [-0.9, 2.4, 23.85], target: [0, -2.08, 14], fov: 72 },
     },
     inspect: {
       desktop: { position: [5.6, 11.4, 19.6], target: [0, 2.4, 9.9], fov: 46 },
@@ -52,15 +52,15 @@ export const STOPS: readonly Stop[] = [
   {
     id: 'embedding',
     anchor: 'about',
-    position: [-13, 2, 4],
-    hotspot: [-13, 4.5, 4],
+    position: [-2.2, 4.45, -4.7],
+    hotspot: [-2.2, 6.95, -4.7],
     camera: {
-      desktop: { position: [-2.2, 4.3, 8.3], target: [-11.85, 2.15, 0.86], fov: 40 },
-      phone: { position: [-2.2, 5.2, 10.8], target: [-13, -0.7, 4], fov: 55 },
+      desktop: { position: [-2.2, 4.45, 3.3], target: [-2.2, 4.45, -4.7], fov: 40 },
+      phone: { position: [-2.2, 4.45, 3.3], target: [-2.2, 4.45, -4.7], fov: 55 },
     },
     inspect: {
-      desktop: { position: [-2.2, 4.3, 8.3], target: [-13, 2, 4], fov: 34.4 },
-      phone: { position: [-2.2, 5.2, 10.8], target: [-13, 2, 4], fov: 65 },
+      desktop: { position: [-2.2, 4.45, 3.3], target: [-2.2, 4.45, -4.7], fov: 34.4 },
+      phone: { position: [-2.2, 4.45, 3.3], target: [-2.2, 4.45, -4.7], fov: 65 },
     },
     textSide: 'right',
   },
@@ -111,28 +111,65 @@ export const STOPS: readonly Stop[] = [
   },
 ];
 
-// Rise above the network before looking west. Keep the layers centred through the first bank.
+// Pass the left rim, cross the gap between layers, then follow the western branch.
 export const TRAVELS: readonly Travel[] = [
   {
     from: 'input',
     to: 'embedding',
     via: [
-      [2.6, 7.8, 16],
-      [2.3, 11.4, 15],
-      [-3.6, 6.1, 9.6],
+      [-1.72, 2.08, 17.35],
+      [-1.56, 2.42, 14.55],
+      [-0.88, 2.87, 11.86],
+      [-2.06, 4.31, 10.35],
+      [-2.2, 4.45, 8.96],
+      [-2.2, 4.45, 7.55],
+      [-2.2, 4.45, 6.43],
+      [-2.2, 4.45, 5.5],
+      [-2.2, 4.45, 4.35],
     ],
     phoneVia: [
-      [2, 13, 19],
-      [1.8, 14, 17],
-      [-3.6, 7.9, 10.4],
+      [-1.54, 2.23, 20.05],
+      [-1.65, 2.47, 15.86],
+      [-1.18, 2.95, 12.58],
+      [-2.06, 4.31, 10.35],
+      [-2.2, 4.45, 8.96],
+      [-2.2, 4.45, 7.55],
+      [-2.2, 4.45, 6.43],
+      [-2.2, 4.45, 5.5],
+      [-2.2, 4.45, 4.35],
     ],
     targetVia: [
-      [0, 1, 10],
-      [-0.35, 1.8, 9.7],
-      [-10, 2, 4],
+      [-1.03, 1.92, 12.15],
+      [-0.7, 2.54, 9.52],
+      [-1.85, 3.92, 7.25],
+      [-2.25, 4.55, 4.8],
+      [-2.2, 4.45, 3.96],
+      [-2.2, 4.45, 2.55],
+      [-2.2, 4.45, 1.43],
+      [-2.2, 4.45, 0.5],
+      [-2.2, 4.45, -2.15],
     ],
-  }, // rising over the ring, banking left
-  { from: 'embedding', to: 'loss', via: [[-6, 5, 0]], targetVia: [[-7, 1, -8]] },
+  },
+  // Descend below the About objects before approaching the first contour.
+  {
+    from: 'embedding',
+    to: 'loss',
+    via: [
+      [-1.28, 3.93, 1.44],
+      [0.18, 2.91, -1.74],
+      [1.44, 2.12, -4.23],
+    ],
+    phoneVia: [
+      [-2.05, 3.77, 1.4],
+      [-1.34, 2.55, -1.96],
+      [-0.42, 1.48, -5.14],
+    ],
+    targetVia: [
+      [-0.92, 2.35, -6.15],
+      [0.02, 0.02, -8.64],
+      [0.52, -1.7, -11.1],
+    ],
+  },
   { from: 'loss', to: 'tools', via: [[4.5, 8, 4]], targetVia: [[11.93, -0.19, -9.5]] }, // a rising orbit round to the constellation
   {
     from: 'tools',
@@ -154,10 +191,10 @@ export const TRAVELS: readonly Travel[] = [
 // Each stop is a shared point. Projects supplies its own on-surface segment.
 export const STREAM: readonly Vec3[] = [
   [-2.2, 4.45, 5.5],
-  [-5.4, 4.1, 5.1],
-  [-8.4, 2.2, 3.1],
+  [-3.4, 5.9, 1.9],
+  [-5.5, 6.5, -2.7],
   STOPS[1]!.position,
-  [-13, 3.5, -3],
+  [-7.5, 3.5, -6],
   [-10, 4, -9],
   [-5, 1, -13],
   [10.4, -1.5, -11.5],

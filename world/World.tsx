@@ -4,7 +4,8 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { scrollState } from './camera/scrollState';
 import { type Group } from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { quality } from './quality';
+import { usePhoneLayout } from './layout';
+import { PHONE_MAX_DPR, quality } from './quality';
 import { QualityBridge } from './QualityBridge';
 import { Studio } from './Studio';
 import { Effects } from './Effects';
@@ -45,7 +46,16 @@ function Journey({ markers, select }: { markers: boolean; select: (index: number
     </group>
   );
 }
-export default function World() {
+function FirstFrames({ ready }: { ready: () => void }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    if (frames.current < 4 && ++frames.current === 4) ready();
+  });
+  return null;
+}
+
+export default function World({ ready }: { ready: () => void }) {
+  const narrow = usePhoneLayout();
   const [selected, select] = useState<number | null>(null);
   const wrapper = useRef<HTMLDivElement>(null);
   const view = useMemo(() => debugMode(), []);
@@ -63,7 +73,7 @@ export default function World() {
     <>
       <div ref={wrapper} className="fixed inset-0 -z-10" aria-hidden="true" data-quality={quality.level}>
         <Canvas
-          dpr={[1, 2]}
+          dpr={narrow ? PHONE_MAX_DPR : [1, 2]}
           flat
           camera={{ position: [0, 0, 4], fov: 35, near: 0.1, far: 120 }}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
@@ -83,6 +93,7 @@ export default function World() {
           <Suspense fallback={null}>
             <Network />
             <HeroCore placement={RING_PLACEMENT} />
+            <FirstFrames ready={ready} />
           </Suspense>
           <Effects />
         </Canvas>

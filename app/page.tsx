@@ -1,4 +1,5 @@
 // The home page: the text sections, rendered to HTML at build time, with the 3D stage mounted behind them.
+import { preload } from 'react-dom';
 import { StageGate } from '@/world/StageGate';
 import { StopsNav } from '@/components/StopsNav';
 import { LinkBar } from '@/components/LinkBar';
@@ -10,6 +11,7 @@ import { Contact } from '@/components/Contact';
 import { Travel } from '@/components/Travel';
 
 export default function HomePage() {
+  preload('/avatar.jpg', { as: 'image', fetchPriority: 'high' });
   return (
     <>
       <div id="markers" className="fixed inset-0 z-20 pointer-events-none overflow-hidden" />

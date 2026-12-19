@@ -111,6 +111,27 @@ html[data-world='on'] [data-travel] {
   }
 }
 
+/* Keep the turn through the input layers free of both reading columns. */
+html[data-world='on'] [data-travel='0'] {
+  height: clamp(196svh, 155vw, 240svh);
+}
+
+/* Feather only the empty padding. Keep fixed About tap targets out of a mask. */
+html[data-world='on'] #hero {
+  mask-image: linear-gradient(black calc(100% - var(--section-pad)), transparent);
+}
+/* Keep the objects clear even while the text scrolls past them. */
+html[data-world='on'] #about {
+  background: none;
+  text-shadow:
+    0 1px 4px #100d26,
+    0 0 12px #100d26;
+}
+
+html[data-world='on'] [data-travel='1'] {
+  height: clamp(90svh, 88vw, 122svh);
+}
+
 /* While the world is on, each stop's section is at least one full screen tall, so the travels either side of a
    short section (About, Contact) never overlap and the last travel can finish at the bottom of the page. lvh is
    the largest viewport height, never below the height ScrollTrigger measures. */
@@ -175,7 +196,6 @@ main[data-inspect] {
 @media (max-width: 767px) {
   html[data-world='on'] main > section#about {
     padding-top: 48svh;
-    background: linear-gradient(transparent 32svh, var(--scrim) 47svh);
   }
 }
 
@@ -446,5 +466,121 @@ html[data-output] main:not([data-inspect]) [data-channel]::after {
   html[data-world='on'] main > section#contact {
     padding-top: 54svh;
     background: linear-gradient(transparent 49svh, #100d26ed 56svh);
+  }
+}
+
+/* The pupil of the supplied portrait is at (172,163) on a 400px square. */
+.eye-intro {
+  --portrait-size: min(115vw, 90svh, 760px);
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  overflow: hidden;
+  background: #0b0918;
+}
+.eye-portrait,
+.eye-signal,
+.eye-intro svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.eye-portrait {
+  width: var(--portrait-size);
+  aspect-ratio: 1;
+  translate: -43% -40.75%;
+  transform-origin: 43% 40.75%;
+  background: url('/avatar.jpg') center/cover;
+  mask-image: radial-gradient(ellipse 42% 33% at 43% 40.75%, black 15%, transparent 100%);
+}
+.eye-signal {
+  width: calc(var(--portrait-size) * 0.16);
+  aspect-ratio: 1;
+  inset: 0;
+  margin: auto;
+  background: radial-gradient(#fff 0%, #ff174a 7%, #ed003e77 20%, transparent 68%);
+  animation: ignite 850ms ease-in-out infinite alternate;
+}
+.eye-intro svg {
+  width: min(58vw, 54svh);
+  overflow: visible;
+  transform-origin: center;
+  inset: 0;
+  margin: auto;
+  fill: #ff315e;
+  transform: scale(0.025);
+}
+.eye-wing {
+  transform-origin: 70px 50px;
+  transform: scale(0);
+}
+.eye-intro[data-intro='flying'] {
+  animation: unveil 980ms ease-in forwards;
+}
+.eye-intro[data-intro='flying'] .eye-portrait {
+  animation: closeup 680ms ease-in forwards;
+}
+.eye-intro[data-intro='flying'] svg {
+  animation: flight 950ms cubic-bezier(0.42, 0, 0.58, 1) forwards;
+}
+.eye-intro[data-intro='flying'] .eye-wing {
+  animation: spread 680ms ease-out forwards;
+}
+@keyframes ignite {
+  from {
+    opacity: 0.4;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes closeup {
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes spread {
+  40% {
+    transform: scale(0.2) rotate(32deg);
+  }
+  75% {
+    transform: scale(1.35) rotate(12deg);
+  }
+  100% {
+    transform: scale(1.85) rotate(-8deg);
+  }
+}
+@keyframes flight {
+  0% {
+    transform: scale(0.025);
+  }
+  48% {
+    transform: scale(0.72);
+  }
+  66% {
+    opacity: 1;
+    transform: scale(1);
+    fill: #ff5470;
+  }
+  100% {
+    transform: scale(6);
+    opacity: 0;
+  }
+}
+@keyframes unveil {
+  56% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eye-intro {
+    display: none;
   }
 }

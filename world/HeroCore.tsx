@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF, useTexture } from '@react-three/drei';
-import { SRGBColorSpace, Mesh, Frustum, Matrix4, Material, type Group } from 'three';
+import { SRGBColorSpace, Mesh, MathUtils, Frustum, Matrix4, Material, type Group } from 'three';
 import { createChromeMaterial } from './materials';
 import { Glass } from './HeroGlass';
 import { usePhoneLayout } from './layout';
@@ -14,6 +14,11 @@ import type { Vec3 } from './stations';
 import { THRESHOLDS } from './thresholds';
 
 export const HERO_CORE_URL = '/models/hero_core.glb';
+// Start both requests when the client-only world chunk resolves.
+if (typeof window !== 'undefined') {
+  useGLTF.preload(HERO_CORE_URL, false, true);
+  useTexture.preload('/avatar.jpg');
+}
 
 /** Ring diameter in CSS pixels: about the portrait medallion plus its glow (DESIGN 4.2). */
 const RING_PX = { desktop: 360, phone: 150 } as const;
@@ -92,6 +97,9 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
     // otherwise show; its bright core then lines up with the ring from the camera.
     if (placement && card.current) {
       card.current.position.set(0, 0.7, -5.6);
+      if (!Array.isArray(card.current.material))
+        card.current.material.opacity =
+          1 - MathUtils.smoothstep(scrollState.travel, 0.18, THRESHOLDS.input.glowCardHidesAfter);
       card.current.visible = scrollState.station === 0 && scrollState.travel < THRESHOLDS.input.glowCardHidesAfter;
     } else card.current?.position.set((x * CARD_DEPTH) / CAMERA_Z, (y * CARD_DEPTH) / CAMERA_Z, -CARD_DEPTH);
     r.rotation.set(driftOffset(t, 12, 0.035, Math.PI / 2), driftOffset(t, 9, 0.055), 0);
