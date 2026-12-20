@@ -30,7 +30,7 @@ const RING_METRES = 1.6;
 const RING_PLACEMENT = { position: STOPS[0]!.position, scale: RING_METRES } as const;
 
 // Keep distant stops and their DOM projections out of the opening portrait.
-function Journey({ markers, select }: { markers: boolean; select: (index: number) => void }) {
+function Journey({ warm, markers, select }: { warm: boolean; markers: boolean; select: (index: number) => void }) {
   const group = useRef<Group>(null);
   const [visible, setVisible] = useState(false);
   useFrame(() => {
@@ -41,38 +41,72 @@ function Journey({ markers, select }: { markers: boolean; select: (index: number
   return (
     <group ref={group}>
       <Backdrop />
-      <Placeholders />
+      <Placeholders warm={warm} />
       {visible && markers && <Hotspots select={select} />}
     </group>
   );
 }
-function FirstFrames({ ready }: { ready: () => void }) {
-  const frames = useRef(0);
-  useFrame(() => {
-    if (frames.current < 4 && ++frames.current === 4) ready();
+type LoadProps = { advance: (blocks: number) => void };
+// Mounted inside the same Suspense boundary as the network and portrait.
+// Measure actual frames after the first upload. Never wait indefinitely on a GPU.
+function FirstFrames({ advance }: LoadProps) {
+  const sample = useRef({ compiled: false, frames: 0, stable: 0, slow: 0, elapsed: 0, adjusted: false, done: false });
+
+  useFrame(({ gl, scene, camera }, dt) => {
+    const s = sample.current;
+    if (s.done) return;
+    if (s.frames++ === 0) {
+      advance(24);
+      const complete = () => {
+        s.compiled = true;
+      };
+      if (gl.extensions.has('KHR_parallel_shader_compile')) {
+        void gl.compileAsync(scene, camera).then(complete, complete);
+      } else complete();
+      return;
+    }
+    s.elapsed += dt;
+    if (s.frames === 4) advance(26);
+    if (s.compiled && s.frames >= 4) {
+      s.stable = dt <= 0.026 ? s.stable + 1 : 0;
+      if (dt > 0.033) s.slow++;
+      if (!s.adjusted && s.slow >= 6) {
+        s.adjusted = true;
+        quality.decline();
+        s.stable = 0;
+      }
+      if (s.stable === 4) advance(29);
+    }
+    if (s.stable >= 10 || s.elapsed >= 1.45) {
+      s.done = true;
+      advance(32);
+    }
   });
   return null;
 }
 
-export default function World({ ready }: { ready: () => void }) {
+export default function World({ advance }: LoadProps) {
   const narrow = usePhoneLayout();
+  const [warm, setWarm] = useState(false);
   const [selected, select] = useState<number | null>(null);
   const wrapper = useRef<HTMLDivElement>(null);
   const view = useMemo(() => debugMode(), []);
   // Scroll and pointer tracking live and die with the stage: if the 3D layer fails or unmounts, the
   // spacers collapse again. Attached here, inside the lazy chunk, so GSAP never reaches the first load.
   useEffect(() => {
+    advance(16);
     const detachPointer = attachPointer();
     const detachScroll = attachWorldScroll();
     return () => {
       detachScroll();
       detachPointer();
     };
-  }, []);
+  }, [advance]);
   return (
     <>
       <div ref={wrapper} className="fixed inset-0 -z-10" aria-hidden="true" data-quality={quality.level}>
         <Canvas
+          onCreated={() => advance(22)}
           dpr={narrow ? PHONE_MAX_DPR : [1, 2]}
           flat
           camera={{ position: [0, 0, 4], fov: 35, near: 0.1, far: 120 }}
@@ -89,11 +123,16 @@ export default function World({ ready }: { ready: () => void }) {
           ) : (
             <StopCamera selected={selected} />
           )}
-          <Journey markers={!view && selected === null} select={select} />
+          <Journey warm={warm} markers={!view && selected === null} select={select} />
           <Suspense fallback={null}>
             <Network />
             <HeroCore placement={RING_PLACEMENT} />
-            <FirstFrames ready={ready} />
+            <FirstFrames
+              advance={(n) => {
+                if (n === 32) setWarm(true);
+                advance(n);
+              }}
+            />
           </Suspense>
           <Effects />
         </Canvas>

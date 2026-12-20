@@ -1,36 +1,17 @@
-// The studio lighting: an environment of lightformers that drift slowly, which the chrome and glass reflect.
-import { useRef } from 'react';
+// The studio lighting: an environment of lightformers with a slowly drifting reflection, which the chrome and glass reflect.
 import { useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import type { Group } from 'three';
-import { QUALITY_PRESETS } from './quality';
-import { DRIFT_PERIODS, LIGHTFORMERS, driftOffset } from './lighting';
-import { useJourneyLighting, useQualityLevel } from './useQuality';
+import { LIGHTFORMERS, driftOffset } from './lighting';
+import { quality } from './quality';
+import { pastHero } from './camera/scrollState';
 
-const [SLOW = 12, MID = 10, FAST = 8] = [...DRIFT_PERIODS].sort((a, b) => b - a);
-
-/**
- * Lighting built in code (DESIGN 5.3): Lightformer softboxes rendered once into a
- * 256 px environment cube. On High the cube re-renders every frame so the drifting
- * strips slide across the chrome; Medium (where phones start) and Low bake it once
- * and skip the drift, which a baked cube would not show.
- */
+// Rotate the baked lighting instead of regenerating six faces and their
+// filtered mip levels every frame. Keep the original softboxes and resolution.
 export function Studio() {
-  const level = useQualityLevel();
-  const baked = useJourneyLighting();
-  const frames = baked ? 1 : QUALITY_PRESETS[level].envFrames;
-  const drift = frames === Infinity;
-  const strips = useRef<Group>(null);
-  const overhead = useRef<Group>(null);
-
-  useFrame(({ clock }) => {
-    if (!drift) return;
-    const t = clock.elapsedTime;
-    if (strips.current) {
-      strips.current.rotation.y = driftOffset(t, SLOW, 0.35);
-      strips.current.position.y = driftOffset(t, MID, 0.6, Math.PI / 3);
-    }
-    if (overhead.current) overhead.current.position.x = driftOffset(t, FAST, 1.2);
+  useFrame(({ clock, scene }, delta) => {
+    const drift = quality.level === 'high' && !pastHero();
+    const angle = drift ? driftOffset(clock.elapsedTime, 12, 0.18) : 0;
+    scene.environmentRotation.y += (angle - scene.environmentRotation.y) * (1 - Math.exp(-delta * 5));
   });
 
   const byRole = (role: (typeof LIGHTFORMERS)[number]['role']) =>
@@ -47,9 +28,9 @@ export function Studio() {
     ));
 
   return (
-    <Environment resolution={256} frames={frames}>
-      <group ref={strips}>{byRole('strip')}</group>
-      <group ref={overhead}>{byRole('overhead')}</group>
+    <Environment resolution={256} frames={1}>
+      {byRole('strip')}
+      {byRole('overhead')}
       {byRole('key')}
       {byRole('rim')}
     </Environment>
