@@ -92,7 +92,7 @@ export function Clusters() {
     // The phone copy scrolls up from below the objects. Lift the row with
     // the text until the downward camera pitch carries it out of sight.
     if (phone && station === 1 && !inspect) {
-      root.position.y += height * Math.min(travel * 1.9, 0.48);
+      root.position.y += height * Math.min(travel * 2.46, 0.55);
     }
     root.scale.setScalar(fit);
     root.updateMatrixWorld();

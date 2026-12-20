@@ -128,8 +128,10 @@ html[data-world='on'] #about {
     0 0 12px #100d26;
 }
 
+/* Leave an unobstructed stretch between the reading columns for the
+   close pass. Keep direct links and the motion-free layout unchanged. */
 html[data-world='on'] [data-travel='1'] {
-  height: clamp(90svh, 88vw, 122svh);
+  height: clamp(146svh, 136vw, 190svh);
 }
 
 /* While the world is on, each stop's section is at least one full screen tall, so the travels either side of a
@@ -272,6 +274,16 @@ main[data-inspect] {
 }
 html[data-world] #projects {
   padding-bottom: 0;
+  position: relative;
+}
+/* Feather only the leading edge so the long project list needs no mask. */
+html[data-world] #projects::before {
+  content: '';
+  position: absolute;
+  inset: -20svh 0 100%;
+  background: inherit;
+  mask-image: linear-gradient(transparent, black);
+  pointer-events: none;
 }
 html[data-world] .project-entry {
   display: flex;
@@ -285,6 +297,7 @@ html[data-world] .project-entry {
   }
   html[data-world] main > section#projects {
     padding-top: 0;
+    background: linear-gradient(to right, transparent 39%, var(--scrim) 57%);
   }
   html[data-world] #projects h2 {
     position: absolute;
