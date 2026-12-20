@@ -7,6 +7,7 @@ import { stopPosition } from '../stop';
 import { THRESHOLDS } from '../../thresholds';
 import { LOSS_BALL, LOSS_BALL_RING, LOSS_EMBLEM } from '../../palette';
 import { surface, radius } from './path';
+import { signalAt } from '../../signal';
 import { descent } from './descent';
 import { makeEmblem } from './emblem';
 import { fragmentShader, vertexShader } from './shader';
@@ -20,7 +21,10 @@ export function Landscape() {
   const mask = useMemo(() => makeEmblem(), []);
   useEffect(() => () => mask.dispose(), [mask]);
   const sigil = useRef<Sprite>(null);
-  const uniforms = useMemo(() => ({ reveal: { value: 0 }, progress: { value: 0 }, checkpoints: { value: 2 } }), []);
+  const uniforms = useMemo(
+    () => ({ arrival: { value: 0 }, reveal: { value: 0 }, progress: { value: 0 }, checkpoints: { value: 2 } }),
+    [],
+  );
   const geometry = useMemo(() => {
     const g = new PlaneGeometry(18, 16, 112, 88);
     g.rotateX(-Math.PI / 2);
@@ -38,6 +42,11 @@ export function Landscape() {
     }
     if (!ball.current || !material.current) return;
     const reveal = MathUtils.smoothstep(scrollState.station + scrollState.travel, 1.08, 1.42);
+    // Carry the travelling pulse onto the first checkpoint. This is part of
+    // the existing surface pass and is reversible with the scroll position.
+    const signal = signalAt(scrollState.station, scrollState.travel, descent.progress);
+    material.current.uniforms.arrival!.value =
+      MathUtils.smoothstep(signal, 1.84, 1.965) * (1 - MathUtils.smoothstep(signal, 1.965, 2));
     material.current.uniforms.reveal!.value = reveal;
     ball.current.scale.setScalar(reveal);
     material.current.uniforms.progress!.value = descent.progress;

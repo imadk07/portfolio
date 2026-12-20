@@ -62,7 +62,9 @@ void main(){
 export function updateUniforms(u: ConnectionUniforms, time: number, density: number, phone: boolean, dt: number) {
   const { station, travel } = scrollState;
   const goal = signalAt(station, travel, descent.progress);
-  u.front.value = Math.abs(goal - u.front.value) > 1 ? goal : MathUtils.damp(u.front.value, goal, 6, dt);
+  // Match StopCamera during the close chase, including its release into Projects.
+  const rate = station === 1 ? 14 - 10 * MathUtils.smoothstep(travel, 0.76, 1) : 6;
+  u.front.value = Math.abs(goal - u.front.value) > 1 ? goal : MathUtils.damp(u.front.value, goal, rate, dt);
   u.density.value = density;
   u.phone.value = phone ? 1 : 0;
   u.breath.value = Math.sin(time * 2);

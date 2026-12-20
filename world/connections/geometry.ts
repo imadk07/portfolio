@@ -1,5 +1,6 @@
 // The journey's connection network as two static batches (edges and nodes), built once along the signal routes.
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
+import { fibreGeometry } from './fibre';
 import { routes } from '../signal';
 
 // Two static batches. Each vertex carries its distance along the journey.
@@ -9,7 +10,8 @@ export function buildConnections() {
     nodes: number[] = [];
   const up = new Vector3(0, 1, 0);
   const put = (out: number[], p: Vector3, t: number, power: number) => out.push(p.x, p.y, p.z, t, power);
-  routes().forEach((curve, index) => {
+  const paths = routes();
+  paths.forEach((curve, index) => {
     const base = index < 2 ? index : index + 1;
     const count = [6, 10, 7, 9][index]!;
     let prev: Vector3[] = [];
@@ -39,10 +41,35 @@ export function buildConnections() {
         // Short samples on the centre edge create a continuous moving highlight.
         if (j === 0 && i > 0)
           for (let step = 0; step < 16; step++) {
-            put(nodes, prev[0]!.clone().lerp(p, step / 16), base + (i - 1 + step / 16) / count, -1);
+            put(
+              nodes,
+              index === 1 ? curve.getPointAt((i - 1 + step / 16) / count) : prev[0]!.clone().lerp(p, step / 16),
+              base + (i - 1 + step / 16) / count,
+              -1,
+            );
           }
         prev.forEach((from, k) => {
           if (j !== k && layer.length > 1 && prev.length > 1 && j !== (k + 1) % 4) return;
+          if (index === 1 && j === 0 && k === 0) {
+            // Subdivide the backbone and flank it with two slender axons.
+            for (const lane of [-1, 0, 1]) {
+              let last = from;
+              for (let sample = 1; sample <= 12; sample++) {
+                const a = (i - 1 + sample / 12) / count;
+                const point = curve.getPointAt(a);
+                const angle = a * 13 + lane;
+                const spread = lane * 0.14 * Math.sin((Math.PI * sample) / 12);
+                point
+                  .addScaledVector(side, spread * Math.cos(angle))
+                  .addScaledVector(vertical, spread * Math.sin(angle));
+                const power = lane === 0 ? 0.47 : 0.26;
+                put(edges, last, 1 + a - 1 / (12 * count), power);
+                put(edges, point, 1 + a, power);
+                last = point;
+              }
+            }
+            return;
+          }
           const strength = j === 0 && k === 0 ? 1 : j === k ? 0.48 : 0.26;
           put(edges, from, base + (i - 1) / count, strength);
           put(edges, p, base + u, strength);
@@ -63,6 +90,7 @@ export function buildConnections() {
       .setAttribute('signal', new Float32BufferAttribute(values, 2));
   }
   return {
+    fibre: fibreGeometry(paths[1]!),
     edges: batch(edges),
     nodes: batch(nodes),
     uniforms: { front: { value: 0 }, breath: { value: 0 }, density: { value: 1 }, phone: { value: 0 } },

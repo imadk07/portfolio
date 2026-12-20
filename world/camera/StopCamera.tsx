@@ -79,9 +79,9 @@ export function StopCamera({ selected }: { selected: number | null }) {
     }
     // Track the closer foreground strands without letting the gaze lag behind the turn.
     const lock = !inspection
-      ? MathUtils.smoothstep(station + travel, 0.31, 0.47) * (1 - MathUtils.smoothstep(station + travel, 1, 1.18))
+      ? MathUtils.smoothstep(station + travel, 0.31, 0.47) * (1 - MathUtils.smoothstep(station + travel, 1.76, 2))
       : 0;
-    const rate = station === 0 && !inspection ? 6.5 + 8 * lock : LAMBDA;
+    const rate = station === 0 && !inspection ? 6.5 + 8 * lock : station === 1 ? LAMBDA + 10 * lock : LAMBDA;
     const damp = (from: number, to: number): number => MathUtils.damp(from, to, rate, delta);
     rig.position.set(
       damp(rig.position.x, goal.position[0] + dx),

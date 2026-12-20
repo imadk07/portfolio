@@ -150,26 +150,8 @@ export const TRAVELS: readonly Travel[] = [
       [-2.2, 4.45, -2.15],
     ],
   },
-  // Descend below the About objects before approaching the first contour.
-  {
-    from: 'embedding',
-    to: 'loss',
-    via: [
-      [-1.28, 3.93, 1.44],
-      [0.18, 2.91, -1.74],
-      [1.44, 2.12, -4.23],
-    ],
-    phoneVia: [
-      [-2.05, 3.77, 1.4],
-      [-1.34, 2.55, -1.96],
-      [-0.42, 1.48, -5.14],
-    ],
-    targetVia: [
-      [-0.92, 2.35, -6.15],
-      [0.02, 0.02, -8.64],
-      [0.52, -1.7, -11.1],
-    ],
-  },
+  // This flight samples the actual signal curve in camera/flight.ts.
+  { from: 'embedding', to: 'loss', via: [], targetVia: [] },
   { from: 'loss', to: 'tools', via: [[4.5, 8, 4]], targetVia: [[11.93, -0.19, -9.5]] }, // a rising orbit round to the constellation
   {
     from: 'tools',
@@ -194,9 +176,9 @@ export const STREAM: readonly Vec3[] = [
   [-3.4, 5.9, 1.9],
   [-5.5, 6.5, -2.7],
   STOPS[1]!.position,
-  [-7.5, 3.5, -6],
-  [-10, 4, -9],
-  [-5, 1, -13],
+  [-0.52, 3.78, -5.17],
+  [1.18, 2.82, -5.73],
+  [1.32, 0.94, -8.67],
   [10.4, -1.5, -11.5],
   [13, 1, -8],
   STOPS[3]!.position,
