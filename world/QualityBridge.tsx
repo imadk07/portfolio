@@ -1,8 +1,9 @@
 // Connects the frame-rate monitor to the quality store and applies each level to the renderer.
 import { useEffect, type RefObject } from 'react';
 import { useThree } from '@react-three/fiber';
+import { PhoneFrames } from './PhoneFrames';
 import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
-import { QUALITY_PRESETS, maxDprFor, quality, type QualityLevel } from './quality';
+import { phone, QUALITY_PRESETS, maxDprFor, quality, type QualityLevel } from './quality';
 import { isPhoneLayout, subscribePhoneLayout } from './layout';
 import { dprFactor, toneMappingFor } from './lighting';
 import { canvasBackground } from './background';
@@ -30,6 +31,9 @@ export function QualityBridge({ wrapper }: { wrapper: RefObject<HTMLDivElement |
       set((s) => ({ performance: { ...s.performance, current: factor, max: factor, min: Math.min(factor, 0.5) } }));
       // The renderer is three's own object, not React state; R3F expects it to be configured in place.
       const { gl, scene } = get();
+      // Keep the chrome composite at canvas resolution. Only the scene
+      // refracted inside the small glass shell needs a smaller texture.
+      if (phone) gl.transmissionResolutionScale = 0.75;
       gl.toneMapping = toneMappingFor(preset.post);
       scene.background = canvasBackground(preset.post);
       wrapper.current?.setAttribute('data-quality', level);
@@ -45,7 +49,11 @@ export function QualityBridge({ wrapper }: { wrapper: RefObject<HTMLDivElement |
 
   return (
     <>
-      <PerformanceMonitor flipflops={3} onDecline={decline} onIncline={incline} onFallback={fallback} />
+      {phone ? (
+        <PhoneFrames />
+      ) : (
+        <PerformanceMonitor flipflops={3} onDecline={decline} onIncline={incline} onFallback={fallback} />
+      )}
       <AdaptiveDpr />
     </>
   );

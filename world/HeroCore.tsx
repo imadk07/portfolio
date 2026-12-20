@@ -81,11 +81,12 @@ export function HeroCore({ placement }: { placement?: { position: Vec3; scale: n
     if (!g || !r) return;
     // Drei renders the transmission buffer even for culled meshes unless
     // the material itself is hidden. Reuse the frustum across frames.
+    const returning = pastHero();
+    if (returning && !r.visible && !card.current?.visible) return;
     const mesh = shell.current;
     if (mesh && mesh.material instanceof Material) {
       mesh.updateWorldMatrix(true, false);
       frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      const returning = pastHero();
       r.visible = !returning;
       mesh.material.visible = !returning && frustum.intersectsObject(mesh);
     }

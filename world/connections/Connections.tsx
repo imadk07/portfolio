@@ -10,6 +10,7 @@ import { fragment, updateUniforms, vertex } from './shaders';
 
 export function Connections() {
   const state = useMemo(() => buildConnections(), []);
+  const firstDraw = useRef(true);
   const network = useRef<Group>(null);
   const fibre = useRef<Mesh>(null);
   const ribbon = useRef<ShaderMaterial>(null);
@@ -18,6 +19,10 @@ export function Connections() {
   useFrame(({ clock, gl }, dt) => {
     if (network.current) {
       network.current.visible = scrollState.station > 0 || scrollState.travel > 0;
+      if (firstDraw.current) {
+        firstDraw.current = false;
+        if (document.querySelector('.eye-intro[data-intro="waiting"]')) network.current.visible = true;
+      }
       if (!network.current.visible) return;
     }
     // Fiber creates material-local uniform wrappers.

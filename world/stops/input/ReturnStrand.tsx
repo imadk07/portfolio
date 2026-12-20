@@ -32,6 +32,7 @@ export function ReturnStrand() {
         ? smooth(travel, 0.12, 0.24) * (1 - smooth(travel, 0.39, 0.54))
         : smooth(station + travel, 3.23, 3.64);
     mesh.visible = strength > 0;
+    if (!mesh.visible) return;
     mesh.material.uniforms.opacity!.value = strength;
     mesh.material.uniforms.head!.value = ((clock.elapsedTime * 0.23) % 1.2) - 0.1;
   });

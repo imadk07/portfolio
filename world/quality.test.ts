@@ -25,6 +25,16 @@ describe('createQualityStore (N2)', () => {
     expect(q.locked).toBe(false);
   });
 
+  it('lets phones recover to Medium without allocating the High post chain', () => {
+    const q = createQualityStore('medium', 3, 'medium');
+    q.decline();
+    expect(q.level).toBe('low');
+    q.incline();
+    q.incline();
+    expect(q.level).toBe('medium');
+    expect(q.preset.post).toBe(false);
+  });
+
   it('locks Low after 3 flip-flops', () => {
     const q = createQualityStore('high');
     q.decline(); // medium

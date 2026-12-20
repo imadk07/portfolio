@@ -27,6 +27,8 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home
 /** Turns on the travel spacers and starts writing `scrollState`; the returned function undoes all of it. */
 export function attachWorldScroll(win: Window = window): () => void {
   gsap.registerPlugin(ScrollTrigger);
+  // The mobile address bar changes height without changing the svh layout.
+  ScrollTrigger.config({ ignoreMobileResize: true });
   const root = win.document.documentElement;
   // Where the visitor is before the spacers expand, if the world was on earlier in this visit.
   const before = readMarks(win);

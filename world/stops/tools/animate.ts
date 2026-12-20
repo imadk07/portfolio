@@ -23,6 +23,8 @@ export function animate(
   showing: { current: boolean },
 ) {
   const { station, travel } = scrollState;
+  root.visible = (station === 3 && travel < T.hidesAfter) || (station === 2 && travel > T.showsAfter);
+  if (!root.visible && !showing.current) return;
   const blend =
     station === 2
       ? MathUtils.smoothstep(travel, T.arrive[0], T.arrive[1])
@@ -35,8 +37,6 @@ export function animate(
   const section = panel.closest('section')!;
   const top = phone && blend > T.controlsShowAbove ? section.getBoundingClientRect().top : Infinity;
   const show = blend > T.controlsShowAbove && !inspect && (!phone || Math.abs(top) < T.phoneControlsTopPx);
-  root.visible = (station === 3 && travel < T.hidesAfter) || (station === 2 && travel > T.showsAfter);
-  if (!root.visible && !showing.current) return;
   const distance = home.distanceTo(camera.position);
   const h = 2 * distance * Math.tan(MathUtils.degToRad(camera.fov / 2));
   const w = h * camera.aspect;

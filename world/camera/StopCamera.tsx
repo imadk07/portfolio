@@ -60,6 +60,8 @@ export function StopCamera({ selected }: { selected: number | null }) {
     return phone ? inspect.phone : inspect.desktop;
   }, [selected, phone]);
   useFrame(({ camera, clock, size }, delta) => {
+    // A backgrounded tab can resume with seconds of elapsed time.
+    delta = Math.min(delta, 0.08);
     const goal = inspection ?? cameraAt(scrollState.station, scrollState.travel, phone);
     const { station, travel } = scrollState;
     // At Projects the camera follows the ball down the loss landscape (world/stops/loss/descent.ts).

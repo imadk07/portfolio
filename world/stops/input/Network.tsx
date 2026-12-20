@@ -153,6 +153,7 @@ export function Network() {
   const main = useMemo(() => document.querySelector('main'), []);
   const fan = useRef<LineBasicMaterial>(null);
   const age = useRef(0);
+  const firstDraw = useRef(true);
   const pulse = useRef(0);
   useEffect(() => {
     return () => {
@@ -169,7 +170,11 @@ export function Network() {
     age.current += delta;
     pulse.current = (pulse.current + delta) % 6;
     const inspect = !!main?.hasAttribute('data-inspect');
-    updateLighting(state, age.current, pulse.current, size.width / size.height, inspect);
+    // Upload the GLB and emblem behind the opaque loader. Compiling a
+    // program alone leaves the buffers to be uploaded on first swipe.
+    const warm = firstDraw.current && !!document.querySelector('.eye-intro[data-intro="waiting"]');
+    firstDraw.current = false;
+    updateLighting(state, age.current, pulse.current, size.width / size.height, inspect, warm);
   });
   return (
     <>
@@ -190,9 +195,10 @@ function updateLighting(
   pulse: number,
   ratio: number,
   inspect: boolean,
+  warm: boolean,
 ) {
   const progress = scrollState.station === 0 ? scrollState.travel : 1;
-  state.model.visible = inspect || scrollState.station >= 2 || (progress > 0.02 && progress < 0.73);
+  state.model.visible = warm || inspect || scrollState.station >= 2 || (progress > 0.02 && progress < 0.73);
   if (!state.model.visible) return;
   state.flight.value = inspect || scrollState.station >= 2 ? 0.5 : progress;
   state.closing.value =

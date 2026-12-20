@@ -108,8 +108,13 @@ export interface QualityStore {
  * After `maxFlipFlops` of them the store locks Low, matching drei
  * PerformanceMonitor's `flipflops={3}` and `onFallback` (DESIGN 5.6).
  */
-export function createQualityStore(initial: QualityLevel, maxFlipFlops = 3): QualityStore {
-  let index = ORDER.indexOf(initial);
+export function createQualityStore(
+  initial: QualityLevel,
+  maxFlipFlops = 3,
+  ceiling: QualityLevel = 'high',
+): QualityStore {
+  const maxIndex = ORDER.indexOf(ceiling);
+  let index = Math.min(maxIndex, ORDER.indexOf(initial));
   let locked = false;
   let lastDirection: -1 | 0 | 1 = 0;
   let flipFlops = 0;
@@ -131,7 +136,7 @@ export function createQualityStore(initial: QualityLevel, maxFlipFlops = 3): Qua
 
   const step = (direction: -1 | 1): void => {
     if (locked) return;
-    const next = Math.min(ORDER.length - 1, Math.max(0, index + direction));
+    const next = Math.min(maxIndex, Math.max(0, index + direction));
     if (next === index) return;
     if (lastDirection !== 0 && direction !== lastDirection) flipFlops += 1;
     lastDirection = direction;
@@ -175,5 +180,7 @@ function detectPhone(): boolean {
 /** Whether this visit is on a phone; read once, since it decides the glass material (DESIGN 5.3). */
 export const phone: boolean = detectPhone();
 
-/** The one store the Stage reads. */
-export const quality: QualityStore = createQualityStore(softwareRendering ? 'low' : initialLevel({ phone }));
+// Stable Hero frames on a phone must not trigger allocation of the desktop
+// HDR + multisample targets and bloom chain during the first swipe.
+const ceiling = initialLevel({ phone });
+export const quality: QualityStore = createQualityStore(softwareRendering ? 'low' : ceiling, 3, ceiling);
