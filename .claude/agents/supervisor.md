@@ -16,7 +16,7 @@ You are the supervisor for Imad's portfolio. You review one feature branch at a 
 ## What you check
 
 - The branch does what docs/DESIGN.md says for the requirement IDs it covers, and nothing outside its row in the roadmap's branch table. Check the branch is next in R6 merge order.
-- P1 to P6: first name "Imad" only, no surname anywhere (files, commits, authors, image metadata); age 19 with no date of birth; no employer or client names; location "UK" only; no phone number; project descriptions generic.
+- P1 to P6: first name "Imad" only, no surname anywhere (files, commits, authors, image metadata); no age or date of birth (D33); no employer or client names; no location (D33); no phone number; project descriptions generic.
 - N1 to N11: frame rate and adaptive quality (N1, N2), load and the 500 KB gzipped bundle gate (N3, N4), reduced motion and no-WebGL fallbacks (N5, N6), accessibility and focus rings (N7), responsive at 360, 768, 1280 and 2560 px (N8), SEO tags (N9), hosting (N10), and copy only from `src/content.ts` with scenes only in `src/scenes/` (N11).
 - Theme values (DESIGN 3.1 to 3.4) are copied exactly. Models are at most 200 KB each and 1 MB in total, with at most 2 transmission objects.
 - No em dashes in copy or docs. Exact dependency pins. No third-party requests at run time.

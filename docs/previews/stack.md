@@ -1,14 +1,14 @@
 # Stack · Blender revision 2
 
-The five clusters follow the groups in `content/stack.ts`. Review the [overview](stack-v2-overview.png) and [portrait scroll study](stack-v2-phone.png). The [off-axis Web detail](stack-v2-angle.png) shows the chrome shoulders and front-to-back separation. The [first overview](stack-overview.png) is retained for comparison. Revision 2 is integrated. See the [desktop capture](stack-live-1280.jpg), [phone capture](stack-live-390-selected.jpg) and [motion recording](stack-live-motion.webp).
+The five clusters follow the groups in `content/stack.ts`. Review the overview and portrait scroll study. The off-axis Web detail shows the chrome shoulders and front-to-back separation. The first overview is retained for comparison. Revision 2 is integrated. See the desktop capture, phone capture and motion recording.
 
 Each cluster has its own tilt, open orbit and staggered logo placement. The perspective camera and bright strips emphasise depth. The portrait image is a vertical scroll study, not a browser capture.
 
-- [ML and data](stack-v2-data.png) · Python, pandas, NumPy, scikit-learn, Jupyter and ChromaDB.
-- [Web and backend](stack-v2-web.png) · React, JavaScript, TypeScript, Node.js, Express, Next.js and FastAPI.
-- [Cloud and delivery](stack-v2-cloud.png) · Docker, AWS, GitHub Actions and Git.
-- [AI engineering and agents](stack-v2-agents.png) · connected nodes for agents, brackets for tool calling, a checked chart for evaluations, a lens for retrieval, stacked layers for local models and the OpenTelemetry mark.
-- [Deep learning](stack-v2-learning.png) · PyTorch at the intersection of the clusters.
+- ML and data · Python, pandas, NumPy, scikit-learn, Jupyter and ChromaDB.
+- Web and backend · React, JavaScript, TypeScript, Node.js, Express, Next.js and FastAPI.
+- Cloud and delivery · Docker, AWS, GitHub Actions and Git.
+- AI engineering and agents · connected nodes for agents, brackets for tool calling, a checked chart for evaluations, a lens for retrieval, stacked layers for local models and the OpenTelemetry mark.
+- Deep learning · PyTorch at the intersection of the clusters.
 
 Vector outlines from [Simple Icons 13.21.0](https://www.npmjs.com/package/simple-icons/v/13.21.0) are stored beside the script with the CC0 text. Marks remain the property of their respective owners. React uses three modelled loops and ChromaDB uses three overlapping discs. The concept symbols are original geometry.
 

@@ -39,7 +39,7 @@ The Should and Could items (A5, A7 to A11) merge only after every Must animation
 ## Rules
 
 - Merge by pull request only: squash merge, linear history, CI green, supervisor approved. Never force push.
-- Hold every constraint in the roadmap's Global constraints: P1 to P6 (first name "Imad" only, age 19, UK only, no employer or client names, no phone number, generic project descriptions), exact dependency pins with the 7-day rule, no third-party requests at run time, all copy in `src/content.ts`, no em dashes in copy or docs.
+- Hold every constraint in the roadmap's Global constraints: P1 to P6 (first name "Imad" only, no age, no location (D33), no employer or client names, no phone number, generic project descriptions), exact dependency pins with the 7-day rule, no third-party requests at run time, all copy in `src/content.ts`, no em dashes in copy or docs.
 - Run the build as plain subagent-driven-development. Use a Workflow script only if Imad asks for one in his own words, because it can start many agents.
 - Never install a skill or package nobody approved. Never run `scripts/attention/extract.py` until Imad says go. Never use the Blender MCP server.
 - Stop and ask Imad for anything in the roadmap's "Steps that need Imad".
