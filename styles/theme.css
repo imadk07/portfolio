@@ -469,110 +469,145 @@ html[data-output] main:not([data-inspect]) [data-channel]::after {
   }
 }
 
-/* The pupil of the supplied portrait is at (172,163) on a 400px square. */
+/* The opening uses only the page compositor while WebGL starts. */
 .eye-intro {
-  --portrait-size: min(115vw, 90svh, 760px);
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 100;
   overflow: hidden;
-  background: #0b0918;
+  background: radial-gradient(ellipse 60% 74% at 50% 50%, #360009 0%, #600010 45%, #49000e 72%, #240007 100%);
 }
-.eye-portrait,
-.eye-signal,
 .eye-intro svg {
   position: absolute;
-  left: 50%;
-  top: 50%;
-}
-.eye-portrait {
-  width: var(--portrait-size);
-  aspect-ratio: 1;
-  translate: -43% -40.75%;
-  transform-origin: 43% 40.75%;
-  background: url('/avatar.jpg') center/cover;
-  mask-image: radial-gradient(ellipse 42% 33% at 43% 40.75%, black 15%, transparent 100%);
-}
-.eye-signal {
-  width: calc(var(--portrait-size) * 0.16);
-  aspect-ratio: 1;
   inset: 0;
   margin: auto;
-  background: radial-gradient(#fff 0%, #ff174a 7%, #ed003e77 20%, transparent 68%);
-  animation: ignite 850ms ease-in-out infinite alternate;
-}
-.eye-intro svg {
-  width: min(58vw, 54svh);
+  width: clamp(168px, min(54vw, 44svh), 480px);
   overflow: visible;
   transform-origin: center;
-  inset: 0;
-  margin: auto;
-  fill: #ff315e;
-  transform: scale(0.025);
+  filter: drop-shadow(0 0 2px #ff032991) drop-shadow(0 0 15px #ff002a70);
+  animation: breathe-mark 1.9s ease-in-out infinite alternate;
 }
-.eye-wing {
-  transform-origin: 70px 50px;
-  transform: scale(0);
+.eye-intro svg {
+  color: #ff1b37;
+}
+.eye-intro[data-intro='flying'] svg > g {
+  animation: flare-mark 1080ms ease-out forwards;
+}
+@keyframes flare-mark {
+  0%,
+  18% {
+    fill: url(#scarlet);
+    color: #ff1b37;
+  }
+  19% {
+    fill: #ff1435;
+  }
+  32% {
+    fill: #ff4351;
+    color: #ff754a;
+  }
+  57%,
+  78% {
+    fill: #ff9b9d;
+    color: #ff6e46;
+  }
+  100% {
+    fill: #ffdbce;
+    color: #ff9c60;
+  }
+}
+.intro-meter {
+  position: absolute;
+  inset-inline: 0;
+  margin: auto;
+  bottom: max(7svh, calc(env(safe-area-inset-bottom) + 26px));
+  width: min(78vw, 480px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #ff6b77;
+  font:
+    12px/1.2 ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+}
+.intro-meter > div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(32, 1fr);
+  gap: clamp(2px, 0.26vw, 4px);
+}
+.intro-meter span {
+  width: 4ch;
+  text-align: right;
+}
+.intro-meter i {
+  height: 10px;
+  background: #ff81912b;
+}
+.intro-meter i[data-lit='true'] {
+  background: currentColor;
+  animation: rise-block 140ms ease-out backwards;
 }
 .eye-intro[data-intro='flying'] {
-  animation: unveil 980ms ease-in forwards;
+  animation: unveil 1140ms ease-in forwards;
 }
-.eye-intro[data-intro='flying'] .eye-portrait {
-  animation: closeup 680ms ease-in forwards;
+.eye-intro[data-intro='flying'] .intro-meter {
+  animation: fade-meter 180ms 235ms ease-out forwards;
 }
 .eye-intro[data-intro='flying'] svg {
-  animation: flight 950ms cubic-bezier(0.42, 0, 0.58, 1) forwards;
+  animation: flight 1120ms linear forwards;
 }
-.eye-intro[data-intro='flying'] .eye-wing {
-  animation: spread 680ms ease-out forwards;
-}
-@keyframes ignite {
+@keyframes rise-block {
   from {
-    opacity: 0.4;
-    transform: scale(0.6);
+    opacity: 0.25;
+    transform: translateY(6px);
+  }
+}
+@keyframes breathe-mark {
+  from {
+    opacity: 0.86;
   }
   to {
     opacity: 1;
-    transform: scale(1.15);
   }
 }
-@keyframes closeup {
+@keyframes fade-meter {
   to {
-    transform: scale(2);
     opacity: 0;
   }
 }
-@keyframes spread {
-  40% {
-    transform: scale(0.2) rotate(32deg);
-  }
-  75% {
-    transform: scale(1.35) rotate(12deg);
-  }
-  100% {
-    transform: scale(1.85) rotate(-8deg);
-  }
-}
 @keyframes flight {
-  0% {
-    transform: scale(0.025);
-  }
-  48% {
-    transform: scale(0.72);
-  }
-  66% {
-    opacity: 1;
+  0%,
+  12% {
     transform: scale(1);
-    fill: #ff5470;
+  }
+  30% {
+    transform: translateY(3%) scale(0.95);
+  }
+  46% {
+    transform: translateY(-3%) scale(1.18);
+  }
+  59% {
+    transform: translateY(-7%) scale(1.43);
+  }
+  71% {
+    transform: translateY(-9%) scale(1.72);
+    animation-timing-function: cubic-bezier(0.55, 0.05, 0.85, 0.35);
+  }
+  84% {
+    transform: translateY(-12%) scale(3);
+    opacity: 1;
+    animation-timing-function: ease-in;
   }
   100% {
-    transform: scale(6);
+    transform: translateY(-65%) scale(12);
     opacity: 0;
   }
 }
 @keyframes unveil {
-  56% {
+  78% {
     opacity: 1;
   }
   100% {
