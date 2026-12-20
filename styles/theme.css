@@ -615,8 +615,16 @@ html[data-output] main:not([data-inspect]) [data-channel]::after {
     animation-timing-function: ease-in;
   }
   100% {
-    transform: translateY(-65%) scale(12);
+    transform: translateY(-65%) scale(var(--flight-scale, 12));
     opacity: 0;
+  }
+}
+/* At 3x pixel density a 12x filtered SVG can exceed 7500px wide.
+   The wings already clear a phone well before the final fade. */
+@media (max-width: 767px) {
+  .eye-intro[data-intro='flying'] svg {
+    --flight-scale: 4.5;
+    filter: drop-shadow(0 0 5px #ff0329aa);
   }
 }
 @keyframes unveil {

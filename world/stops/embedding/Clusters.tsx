@@ -3,7 +3,7 @@
 import { Branches } from '../../connections/Branches';
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Group, Vector3, MathUtils, PerspectiveCamera } from 'three';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { STOPS } from '../../stations';
@@ -19,10 +19,25 @@ function hideTarget(button: HTMLButtonElement) {
   button.style.display = 'none';
 }
 
-export function Clusters() {
+export function Clusters({ prepared }: { prepared: { current: boolean } }) {
   const { scene } = useGLTF('/models/about_clusters.glb', false, true);
   const entries = useMemo(() => setup(scene), [scene]);
   const group = useRef<Group>(null);
+  const get = useThree((s) => s.get);
+  useEffect(() => {
+    if (prepared.current || !group.current) return;
+    const { gl, camera, scene } = get();
+    let mounted = true;
+    const finish = () => {
+      if (mounted) prepared.current = true;
+    };
+    // The GLB can resolve after the initial scene compile. Include the
+    // studio lights and environment when compiling its material variants.
+    void gl.compileAsync(group.current, camera, scene).then(finish, finish);
+    return () => {
+      mounted = false;
+    };
+  }, [get, prepared]);
   const point = useMemo(() => new Vector3(), []);
   const home = useMemo(() => new Vector3(...STOPS[1]!.position), []);
   useEffect(() => {
@@ -52,10 +67,11 @@ export function Clusters() {
     if (!root || !(camera instanceof PerspectiveCamera)) return;
     const { station, travel } = scrollState;
     // Anchor jumps can skip the entire departure animation.
-    if (root.visible && station >= 3) {
+    const dormant = station >= 2 || (station === 1 && travel > 0.65);
+    if (root.visible && dormant) {
       for (const { button } of entries) hideTarget(button);
     }
-    root.visible = station < 3;
+    root.visible = !dormant;
     if (!root.visible) return;
     const phone = isPhoneLayout();
     const [arriveFrom, arriveTo] = phone ? arrive.phone : arrive.desktop;
@@ -67,7 +83,7 @@ export function Clusters() {
           ? 1 - MathUtils.smoothstep(travel, leaveFrom, leaveTo)
           : 0;
     const section = document.getElementById('about')!;
-    const top = blend > targetsShowAbove ? section.getBoundingClientRect().top : Infinity;
+    const top = phone && blend > targetsShowAbove ? section.getBoundingClientRect().top : Infinity;
     const inspect = !!section.closest('[data-inspect]');
     const show =
       blend > targetsShowAbove && !inspect && (!phone || (top >= phoneTargetsTopPx.min && top < phoneTargetsTopPx.max));

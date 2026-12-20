@@ -5,7 +5,7 @@ import { scrollState } from './camera/scrollState';
 import { type Group } from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { usePhoneLayout } from './layout';
-import { PHONE_MAX_DPR, quality } from './quality';
+import { PHONE_MAX_DPR, phone, quality } from './quality';
 import { QualityBridge } from './QualityBridge';
 import { Studio } from './Studio';
 import { Effects } from './Effects';
@@ -30,7 +30,13 @@ const RING_METRES = 1.6;
 const RING_PLACEMENT = { position: STOPS[0]!.position, scale: RING_METRES } as const;
 
 // Keep distant stops and their DOM projections out of the opening portrait.
-function Journey({ warm, markers, select }: { warm: boolean; markers: boolean; select: (index: number) => void }) {
+type Preparation = { prepared: { current: boolean } };
+function Journey({
+  prepared,
+  warm,
+  markers,
+  select,
+}: Preparation & { warm: boolean; markers: boolean; select: (index: number) => void }) {
   const group = useRef<Group>(null);
   const [visible, setVisible] = useState(false);
   useFrame(() => {
@@ -41,7 +47,7 @@ function Journey({ warm, markers, select }: { warm: boolean; markers: boolean; s
   return (
     <group ref={group}>
       <Backdrop />
-      <Placeholders warm={warm} />
+      <Placeholders warm={warm} prepared={prepared} />
       {visible && markers && <Hotspots select={select} />}
     </group>
   );
@@ -49,7 +55,7 @@ function Journey({ warm, markers, select }: { warm: boolean; markers: boolean; s
 type LoadProps = { advance: (blocks: number) => void };
 // Mounted inside the same Suspense boundary as the network and portrait.
 // Measure actual frames after the first upload. Never wait indefinitely on a GPU.
-function FirstFrames({ advance }: LoadProps) {
+function FirstFrames({ advance, prepared }: LoadProps & Preparation) {
   const sample = useRef({ compiled: false, frames: 0, stable: 0, slow: 0, elapsed: 0, adjusted: false, done: false });
 
   useFrame(({ gl, scene, camera }, dt) => {
@@ -60,21 +66,23 @@ function FirstFrames({ advance }: LoadProps) {
       const complete = () => {
         s.compiled = true;
       };
-      if (gl.extensions.has('KHR_parallel_shader_compile')) {
+      if (phone || gl.extensions.has('KHR_parallel_shader_compile')) {
         void gl.compileAsync(scene, camera).then(complete, complete);
       } else complete();
       return;
     }
     s.elapsed += dt;
     if (s.frames === 4) advance(26);
-    if (s.compiled && s.frames >= 4) {
-      s.stable = dt <= 0.026 ? s.stable + 1 : 0;
+    if (s.frames >= 4) {
       if (dt > 0.033) s.slow++;
       if (!s.adjusted && s.slow >= 6) {
         s.adjusted = true;
         quality.decline();
         s.stable = 0;
       }
+    }
+    if (s.compiled && prepared.current && s.frames >= 4) {
+      s.stable = dt <= 0.026 ? s.stable + 1 : 0;
       if (s.stable === 4) advance(29);
     }
     if (s.stable >= 10 || s.elapsed >= 1.45) {
@@ -87,6 +95,7 @@ function FirstFrames({ advance }: LoadProps) {
 
 export default function World({ advance }: LoadProps) {
   const narrow = usePhoneLayout();
+  const prepared = useRef(!phone);
   const [warm, setWarm] = useState(false);
   const [selected, select] = useState<number | null>(null);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -106,6 +115,7 @@ export default function World({ advance }: LoadProps) {
     <>
       <div ref={wrapper} className="fixed inset-0 -z-10" aria-hidden="true" data-quality={quality.level}>
         <Canvas
+          frameloop={phone ? 'demand' : 'always'}
           onCreated={() => advance(22)}
           dpr={narrow ? PHONE_MAX_DPR : [1, 2]}
           flat
@@ -123,13 +133,15 @@ export default function World({ advance }: LoadProps) {
           ) : (
             <StopCamera selected={selected} />
           )}
-          <Journey warm={warm} markers={!view && selected === null} select={select} />
+          <Journey prepared={prepared} warm={warm} markers={!view && selected === null} select={select} />
           <Suspense fallback={null}>
             <Network />
             <HeroCore placement={RING_PLACEMENT} />
             <FirstFrames
+              prepared={prepared}
               advance={(n) => {
-                if (n === 32) setWarm(true);
+                // Queue About during phone warm-up, before the reveal starts.
+                if (n === 32 || (phone && n === 24)) setWarm(true);
                 advance(n);
               }}
             />

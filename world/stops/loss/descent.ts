@@ -1,6 +1,7 @@
 // How far the reader is through the project cards, as the ball's progress down the loss landscape. Measured from the
-// DOM once per frame by `DescentTracker` (mounted by World), read by the camera, the landscape and the connections.
-import { useMemo } from 'react';
+// DOM on layout changes by `DescentTracker` (mounted by World), read by the camera, the landscape and the connections.
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
 import { scrollState } from '../../camera/scrollState';
@@ -22,16 +23,33 @@ export function descentWeight(station: number, travel: number): number {
 /** Updates `descent` every frame from where the project cards sit in the viewport. Renders nothing. */
 export function DescentTracker(): null {
   const projects = useMemo(() => Array.from(document.querySelectorAll<HTMLElement>('#projects article')), []);
+  const bounds = useRef({ start: 0, length: 1, dirty: true });
+  useEffect(() => {
+    const mark = () => {
+      bounds.current.dirty = true;
+    };
+    const observer = new ResizeObserver(mark);
+    for (const project of projects) observer.observe(project);
+    ScrollTrigger.addEventListener('refresh', mark);
+    return () => {
+      observer.disconnect();
+      ScrollTrigger.removeEventListener('refresh', mark);
+    };
+  }, [projects]);
   useFrame((_, delta) => {
     const { station, travel } = scrollState;
     descent.count = projects.length;
     if (descentWeight(station, travel) > 0 && projects.length > 1) {
       // 0 when the first card's centre is at the viewport centre, 1 when the last card's is.
-      const first = projects[0]!.getBoundingClientRect();
-      const last = projects[projects.length - 1]!.getBoundingClientRect();
-      const start = first.top + first.height / 2;
-      const end = last.top + last.height / 2;
-      const t = MathUtils.clamp((innerHeight / 2 - start) / Math.max(1, end - start), 0, 1);
+      const range = bounds.current;
+      if (range.dirty) {
+        const first = projects[0]!.getBoundingClientRect();
+        const last = projects[projects.length - 1]!.getBoundingClientRect();
+        range.start = scrollY + first.top + first.height / 2;
+        range.length = Math.max(1, scrollY + last.top + last.height / 2 - range.start);
+        range.dirty = false;
+      }
+      const t = MathUtils.clamp((scrollY + innerHeight / 2 - range.start) / range.length, 0, 1);
       descent.progress = MathUtils.damp(descent.progress, t, FOLLOW_LAMBDA, delta);
     } else descent.progress = station > 2 ? 1 : 0;
   });

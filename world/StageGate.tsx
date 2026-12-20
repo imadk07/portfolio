@@ -40,7 +40,8 @@ export function StageGate() {
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const webgl2 = hasWebGL2();
-    const update = () => setMount(shouldMountStage({ webgl2, reducedMotion: prefersReducedMotion() }));
+    let evicted = false;
+    const update = () => setMount(!evicted && shouldMountStage({ webgl2, reducedMotion: prefersReducedMotion() }));
     // Stop rendering in the preference event itself. Otherwise a queued
     // React update can sit behind expensive software WebGL frames.
     const onMotion = (event: MediaQueryListEvent) => {
@@ -49,7 +50,11 @@ export function StageGate() {
     };
     // Fall back to the static portrait if the browser evicts this GPU context.
     const lost = (event: Event) => {
-      if (event.target instanceof HTMLCanvasElement && event.target.closest('[data-quality]')) setMount(false);
+      if (event.target instanceof HTMLCanvasElement && event.target.closest('[data-quality]')) {
+        evicted = true;
+        setIntro('off');
+        setMount(false);
+      }
     };
     document.addEventListener('webglcontextlost', lost, true);
     update();
